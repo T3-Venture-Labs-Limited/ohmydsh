@@ -5,6 +5,7 @@ community plugins. Add a section here before tagging; the text under the version
 
 ## Unreleased
 
+- Studio: the image-provider pill is no longer shown inside the message box by default (switch it on in Studio's settings).
 - GenUI can preview social posts before they are published (temporary patch until upstream releases [omdsh-dev/dsh-genui#470](https://github.com/omdsh-dev/dsh-genui/pull/470)). `x-post` shows an X post or a whole thread the way X does, one card per post joined by the thread line, each with X's character counter (links count as 23, emoji and CJK as 2; amber near 280, red past it). `linkedin-post` shows a LinkedIn feed post cut at "…see more" (about 210 characters on desktop, 140 on mobile, or 3 lines, whichever comes first), says how many characters show above the fold, expands in place and switches between desktop and mobile. Both follow the light or dark theme; line breaks are kept exactly as typed.
 
 ## 0.1.9

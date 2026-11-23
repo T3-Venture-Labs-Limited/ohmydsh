@@ -3,12 +3,12 @@
 #
 # A patch row with an existing id replaces that plugin's whole `config`, so every field a row sets is listed.
 
-# Studio: keep the Grok subscription as the image provider and show the composer pill.
+# Studio: no provider pill inside the message box (it can be switched on in Studio's settings).
 - id: studio
   name: '@t3labs/ohmydsh-studio'
   config:
     provider: grok-sub
-    showProviderPill: true
+    showProviderPill: false
 
 # Phone app: the ohmydsh UI as an installable app; the share sheet pre-fills a draft and never sends by itself;
 # Web Push goes only to devices that subscribed in Settings > Phone app.

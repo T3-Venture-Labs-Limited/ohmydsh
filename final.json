@@ -1,9 +1,10 @@
 {
   "passed": [
-    "dsh-notify-me@1.28.3"
+    "dsh-notify-me@1.28.5",
+    "dsh-plugin-subscriptions@0.9.16"
   ],
   "failed": [],
-  "version": "0.1.15",
+  "version": "0.1.16",
   "oses": [
     "macos-latest",
     "ubuntu-latest"

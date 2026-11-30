@@ -1,17 +1,19 @@
 {
   "passed": [
-    "dsh-notify-me@1.28.3"
+    "dsh-notify-me@1.28.5",
+    "dsh-plugin-subscriptions@0.9.16"
   ],
   "failed": [],
   "runs": [
     {
       "label": "all",
       "set": [
-        "dsh-notify-me@1.28.3"
+        "dsh-notify-me@1.28.5",
+        "dsh-plugin-subscriptions@0.9.16"
       ],
       "ok": true,
       "step": null
     }
   ],
-  "version": "0.1.15"
+  "version": "0.1.16"
 }

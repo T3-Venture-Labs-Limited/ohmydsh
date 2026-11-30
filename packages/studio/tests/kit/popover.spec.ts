@@ -167,4 +167,24 @@ describe('Popover', () => {
     expect(pop.style.left).toMatch(/px$/)
     expect(['top', 'bottom', 'left', 'right']).toContain(pop.dataset.side)
   })
+  it('re-places when the anchor moves without resizing (no scroll, no resize event)', async () => {
+    mount(h(Harness))
+    const trigger = q('#trigger')
+    let left = 100
+    trigger.getBoundingClientRect = () => ({ left, right: left + 60, top: 400, bottom: 428, width: 60, height: 28, x: left, y: 400, toJSON: () => ({}) }) as DOMRect
+    click(trigger)
+    const pop = q('.dk-popover')
+    const nextFrame = async (): Promise<void> => { await act(async () => { await new Promise((resolve) => setTimeout(resolve, 40)) }) }
+    await nextFrame()
+    const before = pop.style.left
+    expect(before).toBe('100px')
+    left = 260
+    await nextFrame()
+    expect(pop.style.left).toBe('260px')
+    // Stops following once closed: moving the anchor afterwards does not touch the (removed) card.
+    click(trigger)
+    left = 10
+    await nextFrame()
+    expect(document.querySelector('.dk-popover')).toBeNull()
+  })
 })

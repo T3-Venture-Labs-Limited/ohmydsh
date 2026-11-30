@@ -45,4 +45,4 @@ export function applyIntent(intent: StudioIntent): void {
 }
 
 /** Intents the store alone cannot finish: kept pending on the bus for a mounted view to consume. */
-export const needsView = (intent: StudioIntent): boolean => intent.tab === 'video'
+export const needsViewIntent = (intent: StudioIntent): boolean => intent.tab === 'video'

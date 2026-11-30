@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { retainLive } from '../workbench/live.js'
 import { clearModeHash, parseModeHash, writeModeHash } from './hash.js'
 import { ModeOutlet } from './ModeOutlet.js'
+import { seedBridgeFromStorage } from './scope-bridge.js'
 import { useScopeSync } from './scope-sync.js'
 import type { HostHooks } from './ScopePill.js'
 import { TopBar } from './TopBar.js'
@@ -22,7 +23,10 @@ function usePageStyles(): void {
 
 const noHook = ((select: (state: never) => unknown) => select({} as never)) as HostHooks['useSessions']
 
-export interface StudioPageProps extends Partial<HostHooks> {
+export interface StudioPageProps {
+  /** DSH's `useSessions` / `useWorkspaces` selector hooks (standard props of a `main` entry). */
+  useSessions?: HostHooks['useSessions'] | undefined
+  useWorkspaces?: HostHooks['useWorkspaces'] | undefined
   /** Open Studio's settings page (Plugins → Studio). */
   openSettings?: (() => void) | undefined
 }
@@ -33,6 +37,7 @@ export function StudioPage({ useSessions = noHook, useWorkspaces = noHook as Hos
   const scope = useStudio((s) => s.scope)
   useScopeSync(useSessions, useWorkspaces)
   useEffect(() => retainLive(), [])
+  useEffect(() => { seedBridgeFromStorage() }, [])
 
   // Deep link: `#dsh-studio=<mode>` picks the mode on open; the mode is mirrored there while the panel is showing.
   useEffect(() => {

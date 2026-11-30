@@ -1,12 +1,13 @@
 // Jobs indicator: idle "Jobs", busy spinner + "N running". The popover lists running / queued / needs-attention / recently finished jobs with
 // progress, cancel (or retry), and a link to the result (puts it on the stage of its mode).
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { api, thumbUrl } from '../workbench/api.js'
 import { usd, ago } from '../workbench/format.js'
 import { dismissJobs, upsertJob, useLive } from '../workbench/live.js'
 import type { JobView } from '../workbench/types.js'
-import { Popover } from './popover.js'
+import { Popover, useDisclosure } from '../../kit/index.js'
 import { IconClose, IconJobs, IconRetry, IconSpinner } from './icons.js'
+import { walkItems } from './arrow-walk.js'
 import { pt } from './i18n.js'
 import { groupJobs, jobStatus, jobTitle, runningCount, showJob } from './jobs-util.js'
 
@@ -41,32 +42,29 @@ function JobRow({ job, onShow, onError }: { job: JobView; onShow: (job: JobView)
 
 export function JobsIndicator() {
   const { jobs } = useLive()
-  const [open, setOpen] = useState(false)
+  const { open, setOpen, anchorRef, toggle } = useDisclosure()
   const [error, setError] = useState<string | undefined>()
-  const trigger = useRef<HTMLButtonElement>(null)
   const groups = useMemo(() => groupJobs(jobs), [jobs])
   const running = runningCount(jobs)
   const busy = running > 0
   const empty = groups.attention.length + groups.running.length + groups.queued.length + groups.finished.length === 0
-  const close = (returnFocus: boolean): void => { setOpen(false); setError(undefined); if (returnFocus) trigger.current?.focus() }
-  const show = (job: JobView): void => { close(false); showJob(job) }
+  const onOpenChange = (next: boolean): void => { setOpen(next); if (!next) setError(undefined) }
+  const show = (job: JobView): void => { onOpenChange(false); showJob(job) }
   const rows = (list: JobView[]) => list.map((job) => <JobRow key={job.id} job={job} onShow={show} onError={setError} />)
 
   return (
     <span className="sv-anchor">
       <button
-        ref={trigger}
+        ref={anchorRef as React.RefObject<HTMLButtonElement>}
         type="button"
         className={`sv-jobs${busy ? ' is-busy' : ''}${open ? ' is-open' : ''}`}
-        aria-haspopup="dialog"
-        aria-expanded={open}
         data-studio-jobs=""
-        onClick={() => { setOpen((v) => !v) }}
+        onClick={toggle}
       >
         {busy ? <IconSpinner size={16} className="sv-spin" /> : <IconJobs size={16} />}
         <span className="sv-jobs-label">{busy ? pt('jobsRunning', { n: running }) : pt('jobs')}</span>
       </button>
-      <Popover open={open} onClose={close} anchorRef={trigger} label={pt('jobs')} className="sv-pop sv-pop-jobs">
+      <Popover open={open} onOpenChange={onOpenChange} anchor={anchorRef} side="bottom" align="end" label={pt('jobs')} className="sv-pop sv-pop-jobs" onKeyDown={walkItems}>
         {empty && <p className="sv-pop-hint">{pt('jobsEmpty')}</p>}
         {groups.attention.length > 0 && <><div className="sv-pop-head">{pt('jobsNeedsAttention')}</div>{rows(groups.attention)}</>}
         {groups.running.length > 0 && <><div className="sv-pop-head">{pt('jobsRunningHead', { n: groups.running.length })}</div>{rows(groups.running)}</>}

@@ -1,8 +1,9 @@
 // "Where generations are filed": the pill shows the chat (and its workspace) new generations are attributed to; its popover lists the
 // current chat, recent chats grouped by workspace, "No session", and "Follow the chat I came from" after a manual pick.
-import { useMemo, useRef, useState } from 'react'
-import { Popover } from './popover.js'
+import { useMemo } from 'react'
+import { Popover, useDisclosure } from '../../kit/index.js'
 import { IconCheck, IconChat, IconChevron, IconNoSession } from './icons.js'
+import { walkItems } from './arrow-walk.js'
 import { pt } from './i18n.js'
 import { compactAgo, deriveScope, recentSessionGroups, type SelectorHook, type SessionsLike, type WorkspacesLike } from './scope-resolve.js'
 import { bridgeStore, followChat, pickScope, useStudio } from './studio-store.js'
@@ -16,8 +17,7 @@ export function ScopePill({ useSessions, useWorkspaces }: HostHooks) {
   const byId = useSessions((s) => s.byId)
   const ids = useSessions((s) => s.ids)
   const workspaces = useWorkspaces((s) => s.items)
-  const [open, setOpen] = useState(false)
-  const trigger = useRef<HTMLButtonElement>(null)
+  const { open, setOpen, anchorRef, toggle } = useDisclosure()
 
   const sessions = useMemo<SessionsLike>(() => ({ ...(ids === undefined ? {} : { ids }), ...(byId === undefined ? {} : { byId }) }), [ids, byId])
   const wsLike = useMemo<WorkspacesLike>(() => ({ ...(workspaces === undefined ? {} : { items: workspaces }) }), [workspaces])
@@ -26,10 +26,10 @@ export function ScopePill({ useSessions, useWorkspaces }: HostHooks) {
 
   const hasSession = scope.sessionId !== undefined
   const label = hasSession ? (scope.sessionTitle ?? `Session ${scope.sessionId!.slice(0, 8)}`) : scope.source === 'none' ? pt('scopeUnknown') : pt('scopeNone')
-  const close = (returnFocus: boolean): void => { setOpen(false); if (returnFocus) trigger.current?.focus() }
+  const close = (): void => { setOpen(false) }
 
   const pick = (id: string): void => {
-    close(true)
+    close()
     if (id === bridgeId) { followChat((sid) => deriveScope(sid, sessions, wsLike)); return }
     pickScope({ sessionId: id, ...deriveScope(id, sessions, wsLike) })
   }
@@ -37,22 +37,20 @@ export function ScopePill({ useSessions, useWorkspaces }: HostHooks) {
   return (
     <span className="sv-anchor">
       <button
-        ref={trigger}
+        ref={anchorRef as React.RefObject<HTMLButtonElement>}
         type="button"
         className={`sv-scope${open ? ' is-open' : ''}`}
-        aria-haspopup="dialog"
-        aria-expanded={open}
         aria-label={pt('scopeAria', { title: label })}
         title={hasSession && scope.workspaceRoot !== undefined ? scope.workspaceRoot : undefined}
         data-studio-scope=""
-        onClick={() => { setOpen((v) => !v) }}
+        onClick={toggle}
       >
         <span className={`sv-dot${hasSession ? '' : ' is-off'}`} aria-hidden="true" />
         <span className="sv-scope-title">{label}</span>
         {hasSession && scope.workspaceTitle !== undefined && <span className="sv-scope-ws">{scope.workspaceTitle}</span>}
         <IconChevron size={14} className="sv-caret" />
       </button>
-      <Popover open={open} onClose={close} anchorRef={trigger} label={pt('scopeHead')} className="sv-pop sv-pop-scope">
+      <Popover open={open} onOpenChange={setOpen} anchor={anchorRef} side="bottom" align="end" label={pt('scopeHead')} className="sv-pop sv-pop-scope" onKeyDown={walkItems}>
         <div className="sv-pop-head">{pt('scopeHead')}</div>
         {scope.source === 'none' && <p className="sv-pop-hint">{pt('scopeUnknownSub')}</p>}
         {groups.length === 0 && <p className="sv-pop-hint">{pt('scopeNoSessions')}</p>}
@@ -76,7 +74,7 @@ export function ScopePill({ useSessions, useWorkspaces }: HostHooks) {
         ))}
         <div className="sv-pop-sep" role="separator" />
         {scope.source === 'picked' && (
-          <button type="button" className="sv-menu-row" disabled={bridgeId === undefined} onClick={() => { close(true); followChat((sid) => deriveScope(sid, sessions, wsLike)) }}>
+          <button type="button" className="sv-menu-row" disabled={bridgeId === undefined} onClick={() => { close(); followChat((sid) => deriveScope(sid, sessions, wsLike)) }}>
             <span className="sv-menu-ico"><IconChat size={16} /></span>
             <span className="sv-menu-main">
               <span className="sv-menu-title">{pt('scopeFollow')}</span>
@@ -84,7 +82,7 @@ export function ScopePill({ useSessions, useWorkspaces }: HostHooks) {
             </span>
           </button>
         )}
-        <button type="button" className={`sv-menu-row${scope.source !== 'none' && !hasSession ? ' is-current' : ''}`} aria-current={scope.source !== 'none' && !hasSession ? 'true' : undefined} onClick={() => { close(true); pickScope(undefined) }}>
+        <button type="button" className={`sv-menu-row${scope.source !== 'none' && !hasSession ? ' is-current' : ''}`} aria-current={scope.source !== 'none' && !hasSession ? 'true' : undefined} onClick={() => { close(); pickScope(undefined) }}>
           <span className="sv-menu-ico"><IconNoSession size={16} /></span>
           <span className="sv-menu-main">
             <span className="sv-menu-title">{pt('scopeNone')}</span>

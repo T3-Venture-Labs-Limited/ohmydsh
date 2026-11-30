@@ -1,0 +1,132 @@
+/* Studio page shell: top bar, dock, scope pill, jobs indicator, popover cards, placeholders. Ported from designs/css/components.css
+ * sections 2, 4 and 9 with the design's --st-* helpers mapped to --dsw-* tokens (only tokens listed in dsw-defined.txt; no literal colours).
+ * Prefix `sv-` (the old workbench owns `st-`). The look of the Endfield theme is applied by the theme plugin through the data-studio-* hooks. */
+
+:where(.sv-page) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+:where(.sv-page) button:disabled, :where(.sv-pop) button:disabled { cursor: default; }
+:where(.sv-pop) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+
+.sv-page {
+  --sv-seg-bg: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);
+  --sv-row-active: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);
+  --sv-faint: var(--dsw-alias-label-tertiary);
+  container: sv / inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  line-height: 24px;
+}
+.sv-page :focus-visible, .sv-pop :focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-alias-state-business-primary); outline-offset: 1px; }
+
+/* ---------- top bar ---------- */
+.sv-top {
+  position: relative; z-index: 20; flex: none; min-height: 56px;
+  display: grid; grid-template-columns: 1fr auto minmax(max-content, 1fr); align-items: center; column-gap: 12px;
+  padding: var(--dsh-frame-top-clearance, 0px) 16px 0 max(22px, var(--dsh-frame-leading-clearance, 0px));
+}
+.sv-top-left { display: flex; align-items: center; gap: 8px; color: var(--dsw-alias-label-secondary); min-width: 0; }
+.sv-title { margin: 0; font-size: inherit; line-height: inherit; font-weight: 600; white-space: nowrap; }
+.sv-top-right { justify-self: end; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sv-anchor { position: relative; display: inline-flex; min-width: 0; }
+
+/* dock */
+.sv-dock { height: 36px; padding: 3px; display: flex; align-items: center; gap: 2px; border-radius: 999px; background: var(--dsw-alias-bg-layer-1); box-shadow: var(--dsw-elevation-stroke); max-width: 100%; }
+.sv-dock-slot { display: inline-flex; align-items: center; flex: none; }
+.sv-dock-item { height: 30px; padding: 0 11px 0 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-secondary); white-space: nowrap; }
+.sv-dock-item:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.sv-dock-item.is-selected { background: var(--dsw-alias-button-primary-fill); color: var(--dsw-alias-bg-base); }
+.sv-dock-sep { width: 1px; height: 16px; margin: 0 4px; background: var(--dsw-alias-border-l2); }
+
+/* scope pill */
+.sv-scope { height: 32px; max-width: 270px; padding: 0 8px 0 11px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-1); min-width: 0; }
+.sv-scope:hover, .sv-scope.is-open { background: var(--dsw-alias-interactive-bg-hover-solid); }
+.sv-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dsw-alias-state-success-primary); flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-success-primary) 22%, transparent); }
+.sv-dot.is-off { background: transparent; box-shadow: inset 0 0 0 1.5px var(--dsw-alias-label-caption); }
+.sv-scope-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sv-scope-ws { color: var(--sv-faint); font-weight: 400; font-size: 12px; flex: none; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-scope-ws::before { content: "·"; margin-right: 6px; }
+.sv-caret { color: var(--dsw-alias-label-caption); flex: none; }
+
+/* jobs + icon button */
+.sv-jobs { height: 32px; padding: 0 12px 0 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-secondary); white-space: nowrap; }
+.sv-jobs:hover, .sv-jobs.is-open { background: var(--dsw-alias-interactive-bg-hover); }
+.sv-jobs.is-busy { color: var(--dsw-alias-label-primary); }
+.sv-jobs.is-busy svg { color: var(--dsw-alias-state-business-primary); }
+.sv-iconbtn { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--dsw-alias-label-secondary); flex: none; }
+.sv-iconbtn:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.sv-iconbtn:disabled { opacity: .4; }
+.sv-spin { animation: sv-spin 1s linear infinite; }
+@keyframes sv-spin { to { transform: rotate(360deg); } }
+@keyframes sv-indeterminate { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+/* ---------- outlet + placeholder ---------- */
+.sv-outlet { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; position: relative; }
+.sv-placeholder { margin: auto; padding: 32px; text-align: center; color: var(--dsw-alias-label-secondary); }
+.sv-placeholder h2 { margin: 0 0 4px; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--dsw-alias-label-primary); }
+.sv-placeholder p { margin: 0; }
+.sv-link { color: var(--dsw-alias-label-secondary); font-size: 12px; text-decoration: underline; text-underline-offset: 2px; }
+.sv-link:hover { color: var(--dsw-alias-label-primary); }
+
+/* ---------- popover cards (the kit Popover portals them to <body>: no .sv-page ancestor, so every rule here stands alone) ---------- */
+.sv-pop { --sv-seg-bg: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); --sv-faint: var(--dsw-alias-label-tertiary); display: block; }
+.sv-pop-scope { width: 330px; }
+.sv-pop-jobs { width: 360px; }
+.sv-pop-head { padding: 8px 10px 6px; font-size: 11.5px; line-height: 16px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--sv-faint); }
+.sv-pop-head--row { display: flex; align-items: center; justify-content: space-between; }
+.sv-pop-sub { padding: 8px 10px 2px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--sv-faint); }
+.sv-pop-sep { height: 1px; margin: 6px 4px; background: var(--dsw-alias-border-l1); }
+.sv-pop-hint { margin: 0; padding: 6px 10px 8px; font-size: 12px; line-height: 18px; color: var(--sv-faint); }
+.sv-pop-hint.is-bad { color: var(--dsw-alias-state-error-primary); }
+.sv-menu-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; }
+.sv-menu-row:hover:not(:disabled), .sv-menu-row.is-current { background: var(--dsw-alias-interactive-bg-hover); }
+.sv-menu-row:disabled { opacity: .5; }
+.sv-menu-ico { color: var(--sv-faint); display: flex; }
+.sv-menu-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sv-menu-title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-menu-sub { font-size: 12px; color: var(--sv-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-ok { color: var(--dsw-alias-state-business-primary); flex: none; }
+.sv-link { color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 2px; }
+
+.sv-job { display: flex; align-items: center; gap: 4px; padding: 2px 4px 2px 0; border-radius: 10px; }
+.sv-job:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.sv-job.is-done { opacity: .9; }
+.sv-job-body { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 8px; border-radius: 10px; }
+.sv-job-thumb { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; flex: none; background: var(--sv-seg-bg); }
+.sv-job-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sv-job-t { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-job-s { font-size: 12px; color: var(--sv-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-job-s.is-bad { color: var(--dsw-alias-state-error-primary); }
+.sv-job-x { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--sv-faint); flex: none; }
+.sv-job-x:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.sv-bar { display: block; height: 3px; border-radius: 3px; background: var(--dsw-alias-border-l2); overflow: hidden; margin-top: 5px; }
+.sv-bar > i { display: block; height: 100%; border-radius: 3px; background: var(--dsw-alias-state-business-primary); }
+.sv-bar.is-indeterminate > i { width: 40%; animation: sv-indeterminate 1.4s ease-in-out infinite; }
+
+/* ---------- narrow (design 15): container query on the page, phone app ~420px ---------- */
+@container sv (max-width: 640px) {
+  .sv-top { grid-template-columns: 1fr auto auto; grid-template-areas: "title jobs gear" "dock dock dock" "scope scope scope"; row-gap: 8px; padding: calc(var(--dsh-frame-top-clearance, 0px) + 8px) 12px 8px 16px; }
+  .sv-top-left { grid-area: title; }
+  .sv-top-dock { grid-area: dock; min-width: 0; margin: 0 -12px 0 -16px; padding: 0 12px 0 16px; overflow-x: auto; scrollbar-width: none; }
+  .sv-top-dock::-webkit-scrollbar { display: none; }
+  .sv-top-right { display: contents; }
+  .sv-top-scope { grid-area: scope; min-width: 0; display: flex; }
+  .sv-top-jobs { grid-area: jobs; }
+  .sv-top-gear { grid-area: gear; }
+  .sv-top-scope .sv-anchor { max-width: 100%; }
+  .sv-scope { max-width: 100%; }
+  .sv-dock { width: max-content; }
+}
+@container sv (max-width: 400px) {
+  /* Very narrow: the dock keeps scrolling but drops to icons; the selected item keeps its label. */
+  .sv-dock-item:not(.is-selected) .sv-dock-label { display: none; }
+  .sv-dock-item:not(.is-selected) { padding: 0 9px; }
+}
+@media (max-width: 640px) { .sv-pop-scope, .sv-pop-jobs { width: calc(100vw - 24px); } }
+@media (prefers-reduced-motion: reduce) { .sv-spin, .sv-bar.is-indeterminate > i { animation: none; } }

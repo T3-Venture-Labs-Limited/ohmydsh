@@ -1,6 +1,6 @@
 {
   "name": "@t3labs/ohmydsh-agent-browser",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "Native browser tools for DSH on agent-browser: snapshot+ref automation, batched actions and a live viewport panel with a small, draggable browser button. A modified build of dsh-agent-browser 0.2.7.",
   "license": "MIT",
   "type": "module",

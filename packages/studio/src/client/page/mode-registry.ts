@@ -9,9 +9,12 @@
 // through `studio-store.ts`. Views fill the area below the top bar (`.sv-outlet`, a flex column with `min-height: 0`), so they own
 // their own scrolling. A mode without an entry renders the placeholder. Keep heavy views behind `React.lazy` where it helps.
 import type { ComponentType } from 'react'
+import { GalleryView } from '../gallery/index.js'
 import type { Mode, Scope } from './studio-store.js'
 
 export interface ModeViewProps { mode: Mode; scope: Scope }
 export type ModeView = ComponentType<ModeViewProps>
 
-export const modeViews: Partial<Record<Mode, ModeView>> = {}
+export const modeViews: Partial<Record<Mode, ModeView>> = {
+  gallery: GalleryView,
+}

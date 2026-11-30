@@ -6,7 +6,7 @@ export const en = {
   emptyFiledPrefix: 'Results are filed under', emptyFiledIn: 'in',
   emptyFiledNone: 'Results are not filed under a chat. They only show up in the Gallery.',
   emptyFiledUnknown: 'Open a chat to file results under it. Until then they only show up in the Gallery.',
-  emptyHintGenerate: 'generate', emptyHintNewline: 'new line', emptyHintExample: 'Click an example to try it',
+  emptyHintExample: 'Click an example to try it',
   exampleFan: 'Examples to try', exampleUse: 'Use this example: {prompt}',
   // stage
   stage: 'Result', batchLabel: '{n} results', tileAria: 'Result {i} of {n}', openImage: 'Open image', playVideo: 'Play video',
@@ -34,8 +34,6 @@ export const en = {
   // lightbox
   lightbox: 'Preview', close: 'Close', previous: 'Previous', next: 'Next', details: 'Details', lineage: 'Lineage', prompt: 'Prompt', negativePrompt: 'Negative prompt', model: 'Model', size: 'Size', created: 'Created', cost: 'Cost', seed: 'Seed', params: 'Settings', source: 'Source', fromChat: 'Chat', openChat: 'Open chat', untitledChat: 'Untitled chat',
   parents: 'Made from', children: 'Made with this', thisAsset: 'This result', lineageEmpty: 'This result was not made from other media, and nothing was made from it yet.', unknownModel: 'Unknown model', actionsHead: 'Actions',
-  // prompt placeholder (until the prompt box lands)
-  promptPlaceholderImage: 'Describe an image and press Enter…', promptPlaceholderVideo: 'Describe a video and press Enter…',
 } as const
 export type Key = keyof typeof en
 

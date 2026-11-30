@@ -44,11 +44,7 @@ export function EmptyState({ mode, scope, children }: EmptyStateProps) {
         ))}
       </div>
       {children}
-      <div className="svs-hint" aria-hidden="true">
-        <span><kbd>Enter</kbd> {ts('emptyHintGenerate')}</span>
-        <span><kbd>Shift</kbd> + <kbd>Enter</kbd> {ts('emptyHintNewline')}</span>
-        <span>{ts('emptyHintExample')}</span>
-      </div>
+      <p className="svs-hint">{ts('emptyHintExample')}</p>
     </div>
   )
 }

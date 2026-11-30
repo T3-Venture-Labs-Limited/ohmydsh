@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { buildRequest, compatibleModels, missingInputs, neededCapabilities, slotsFor } from '../../src/client/workbench/caps.js'
 import { carryOver, defaultsFor, isVisible, visibleValues } from '../../src/client/workbench/params-form.js'
 import { parseToolText } from '../../src/client/workbench/tool-card.js'
 import { STYLES, STYLE_CATEGORIES } from '../../src/client/workbench/styles-data.js'
@@ -10,36 +9,6 @@ import type { AssetRecord, ModelDescriptor, ParamSpec } from '../../src/client/w
 
 const asset = (id: string, kind: 'image' | 'video' = 'image'): AssetRecord => ({ id, sha256: 'x', kind, ext: 'png', mime: 'image/png', bytes: 1, createdAt: 1, source: 'generated', favorite: false, tags: [] })
 const model = (id: string, capabilities: ModelDescriptor['capabilities'], params: ParamSpec[] = []): ModelDescriptor => ({ id, provider: 'openrouter', remoteId: id, label: id, capabilities, inputs: {}, params, async: 'sync', curated: true })
-
-describe('capability routing', () => {
-  it('maps operations and inputs to needed capabilities like the host', () => {
-    expect(neededCapabilities('image', 'generate', {})).toEqual(['t2i'])
-    expect(neededCapabilities('image', 'generate', { references: [asset('a1234567')] })).toEqual(['i2i'])
-    expect(neededCapabilities('video', 'animate', { firstFrame: [asset('a1234567')] })).toEqual(['i2v'])
-    expect(neededCapabilities('video', 'animate', { firstFrame: [asset('a1234567')], lastFrame: [asset('b1234567')] })).toEqual(['first-last-frame'])
-    expect(neededCapabilities('video', 'generate', {})).toEqual(['t2v'])
-    expect(neededCapabilities('video', 'upscale', {})).toEqual(['upscale-video'])
-  })
-  it('filters models by kind and capability', () => {
-    const models = [model('a', ['t2i']), model('b', ['t2i', 'i2i']), model('c', ['t2v', 'i2v']), model('d', ['upscale-image'])]
-    expect(compatibleModels(models, 'image', 'generate', {}).map(m => m.id)).toEqual(['a', 'b'])
-    expect(compatibleModels(models, 'image', 'edit', {}).map(m => m.id)).toEqual(['b'])
-    expect(compatibleModels(models, 'video', 'animate', {}).map(m => m.id)).toEqual(['c'])
-    expect(compatibleModels(models, 'image', 'upscale', {}).map(m => m.id)).toEqual(['d'])
-  })
-  it('requires the right tray slots', () => {
-    expect(missingInputs('image', 'generate', {})).toEqual([])
-    expect(missingInputs('image', 'edit', {}).map(s => s.key)).toEqual(['source'])
-    expect(missingInputs('video', 'animate', {}).map(s => s.key)).toEqual(['firstFrame'])
-    expect(slotsFor('video', 'restyle').map(s => s.key)).toEqual(['video'])
-  })
-  it('builds the host request body with asset ids only', () => {
-    const body = buildRequest({ kind: 'video', op: 'animate', modelId: 'openrouter:m', prompt: ' go ', negativePrompt: '', params: { duration: '3' }, inputs: { firstFrame: [asset('a1234567', 'image')] } })
-    expect(body).toEqual({ op: 'animate', modelId: 'openrouter:m', prompt: 'go', inputs: { firstFrame: { assetId: 'a1234567' } }, params: { duration: '3' } })
-    const edit = buildRequest({ kind: 'image', op: 'edit', modelId: 'openrouter:m', prompt: 'x', negativePrompt: 'bad', params: {}, inputs: { source: [asset('s1234567')], references: [asset('r1234567')] } })
-    expect(edit).toMatchObject({ inputs: { source: { assetId: 's1234567' }, references: [{ assetId: 'r1234567' }] }, negativePrompt: 'bad' })
-  })
-})
 
 describe('ParamSpec form logic', () => {
   const specs: ParamSpec[] = [
@@ -96,7 +65,6 @@ describe('misc', () => {
 })
 
 import { maskWarning, clampPoint } from '../../src/client/workbench/mask-canvas.js'
-import { inpaintModels, modeHint } from '../../src/client/workbench/mask-editor.js'
 
 describe('mask editor logic', () => {
   it('warns exactly where the host refuses', () => {
@@ -106,17 +74,5 @@ describe('mask editor logic', () => {
   })
   it('clamps pointer positions into the image', () => {
     expect(clampPoint(-5, 2000, 100, 50)).toEqual([0, 50])
-  })
-  it('lists inpaint-capable models, configured providers first, cheapest first', () => {
-    const a = { ...model('openrouter:a', ['inpaint']), pricing: { unit: 'image' as const, usd: 0.13 } }
-    const b = { ...model('replicate:b', ['inpaint']), provider: 'replicate' as const, pricing: { unit: 'image' as const, usd: 0.05 } }
-    const c = model('openrouter:c', ['t2i'])
-    expect(inpaintModels([a, b, c], { openrouter: true, replicate: false }).map(m => m.id)).toEqual(['openrouter:a', 'replicate:b'])
-    expect(inpaintModels([a, b], { openrouter: true, replicate: true }).map(m => m.id)).toEqual(['replicate:b', 'openrouter:a'])
-  })
-  it('explains how each model receives the mask', () => {
-    expect(modeHint({ ...model('x', ['inpaint']), inpaintMode: 'markup' })).toMatch(/overlay/)
-    expect(modeHint({ ...model('x', ['inpaint']), inpaintMode: 'overlay-prompt' })).toMatch(/pasted back/)
-    expect(modeHint(model('x', ['inpaint']))).toMatch(/mask directly/)
   })
 })

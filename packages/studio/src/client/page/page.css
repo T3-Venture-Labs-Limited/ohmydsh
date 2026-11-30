@@ -9,7 +9,7 @@
 .sv-page {
   --sv-seg-bg: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);
   --sv-row-active: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);
-  --sv-faint: var(--dsw-alias-label-tertiary);
+  --sv-faint: var(--dk-faint);
   container: sv / inline-size;
   position: relative;
   display: flex;
@@ -48,11 +48,11 @@
 .sv-scope { height: 32px; max-width: 270px; padding: 0 8px 0 11px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-1); min-width: 0; }
 .sv-scope:hover, .sv-scope.is-open { background: var(--dsw-alias-interactive-bg-hover-solid); }
 .sv-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dsw-alias-state-success-primary); flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-success-primary) 22%, transparent); }
-.sv-dot.is-off { background: transparent; box-shadow: inset 0 0 0 1.5px var(--dsw-alias-label-caption); }
+.sv-dot.is-off { background: transparent; box-shadow: inset 0 0 0 1.5px var(--dk-dim); }
 .sv-scope-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .sv-scope-ws { color: var(--sv-faint); font-weight: 400; font-size: 12px; flex: none; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sv-scope-ws::before { content: "·"; margin-right: 6px; }
-.sv-caret { color: var(--dsw-alias-label-caption); flex: none; }
+.sv-caret { color: var(--dk-dim); flex: none; }
 
 /* jobs + icon button */
 .sv-jobs { height: 32px; padding: 0 12px 0 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-secondary); white-space: nowrap; }
@@ -75,7 +75,7 @@
 .sv-link:hover { color: var(--dsw-alias-label-primary); }
 
 /* ---------- popover cards (the kit Popover portals them to <body>: no .sv-page ancestor, so every rule here stands alone) ---------- */
-.sv-pop { --sv-seg-bg: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); --sv-faint: var(--dsw-alias-label-tertiary); display: block; }
+.sv-pop { --sv-seg-bg: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); --sv-faint: var(--dk-faint); display: block; }
 .sv-pop-scope { width: 330px; }
 .sv-pop-jobs { width: 360px; }
 .sv-pop-head { padding: 8px 10px 6px; font-size: 11.5px; line-height: 16px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--sv-faint); }

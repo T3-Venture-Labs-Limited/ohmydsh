@@ -39,7 +39,8 @@ export function VersionsRail({ entries, selectedId, onPick, galleryKind }: Versi
         {entries.map((entry) => {
           const selected = entry.asset.id === selectedId
           return (
-            <button key={entry.asset.id} type="button" role="listitem" data-rail-item="" data-asset-id={entry.asset.id} data-label={entry.label} data-current={entry.current === true ? 'true' : undefined}
+            <div key={entry.asset.id} role="listitem" className="svs-rail-li">
+            <button type="button" data-rail-item="" data-asset-id={entry.asset.id} data-label={entry.label} data-current={entry.current === true ? 'true' : undefined}
               className={`svs-rail-i${selected ? ' is-selected' : ''}`} aria-current={selected ? 'true' : undefined}
               aria-label={tm('versionItem', { label: entry.label, note: entry.current === true ? ` (${tm('sourceNow')})` : '' })} title={entry.asset.prompt ?? entry.label}
               draggable onDragStart={(e) => { e.dataTransfer.setData(DRAG_MIME, entry.asset.id); e.dataTransfer.effectAllowed = 'copy' }}
@@ -48,6 +49,7 @@ export function VersionsRail({ entries, selectedId, onPick, galleryKind }: Versi
               <span className="svm-rail-b">{entry.label}</span>
               {entry.current === true && <span className="svm-rail-dot" aria-hidden="true" />}
             </button>
+            </div>
           )
         })}
       </div>

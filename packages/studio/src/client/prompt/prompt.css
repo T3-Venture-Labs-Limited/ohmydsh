@@ -2,8 +2,8 @@
  * Ported from designs/css/components.css section 3-4 with the design's --st-* helpers mapped to --dsw-* tokens. Tokens only; artwork
  * (text over thumbnails) is fenced for the linter. Popover content lives in <body> (kit Popover portal), so its classes are global `svp-`. */
 
-.svp, .dk-popover { --svp-faint: var(--dsw-alias-label-tertiary); --svp-seg-bg: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); }
-.svp { container: svp / inline-size; width: 100%; max-width: var(--dsh-composer-card-max-width, 774px); margin-inline: auto; display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; --svp-faint: var(--dsw-alias-label-tertiary); --svp-seg-bg: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); }
+.svp, .dk-popover { --svp-faint: var(--dk-faint); --svp-seg-bg: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); }
+.svp { container: svp / inline-size; width: 100%; max-width: var(--dsh-composer-card-max-width, 774px); margin-inline: auto; display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; --svp-faint: var(--dk-faint); --svp-seg-bg: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); }
 .svp :focus-visible, .svp-pop :focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-alias-state-business-primary); outline-offset: 1px; }
 
 /* ---------- card = the chat composer ---------- */
@@ -33,7 +33,7 @@
 .svp-plus:disabled { opacity: 0.4; }
 .svp-vsep { width: 1px; height: 14px; margin: 0 4px; background: var(--dsw-alias-border-l2); flex: none; }
 .svp-chip-val { color: var(--dsw-alias-label-primary); }
-.svp-chip-dim { color: var(--dsw-alias-label-tertiary); }
+.svp-chip-dim { color: var(--dk-faint); }
 .svp-chips .dk-chip { flex: none; }
 .svp-chips .dk-chip--chevron { padding-inline-end: 4px; }
 .svp-chip-icon-only { padding: 0 6px; }

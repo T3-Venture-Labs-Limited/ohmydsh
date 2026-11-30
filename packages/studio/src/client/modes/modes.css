@@ -3,7 +3,7 @@
  * stage's (`svs-view`, `svs-body`, `svs-dock`, `svs-rail`), so these views line up with the image and video views. Chrome that sits on photographs
  * (glass chips, view bar, the mask tint, the brush ring) is artwork and marked below. The Endfield look comes from the theme plugin via data-* hooks. */
 
-.svm-view { --svm-glass: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 72%, transparent); --svm-faint: var(--dsw-alias-label-tertiary); --svm-hover: var(--dsw-alias-interactive-bg-hover); }
+.svm-view { --svm-glass: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 72%, transparent); --svm-faint: var(--dk-faint); --svm-hover: var(--dsw-alias-interactive-bg-hover); }
 :where(.svm-view) :where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
 :where(.svm-view) :where(button):disabled { cursor: default; }
 .svm-view :focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-alias-state-business-primary); outline-offset: 1px; }

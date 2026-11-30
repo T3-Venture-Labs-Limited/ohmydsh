@@ -13,7 +13,7 @@ import { studioBus } from '../../../src/client/studio-bus.js'
 import { setShowHelpers } from '../../../src/client/gallery/helpers.js'
 import { assetCache } from '../../../src/client/workbench/gallery-data.js'
 import { liveStore } from '../../../src/client/workbench/live.js'
-import { installHost, installLayout, makeAssets, type FakeHost } from './helpers.js'
+import { installHost, installLayout, makeAssets, NOW, type FakeHost } from './helpers.js'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -35,13 +35,14 @@ describe('GalleryView', () => {
   const key = (target: Element | Document, k: string, init: KeyboardEventInit = {}): void => { target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init })) }
 
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(NOW) // "Today" / "Yesterday" must not depend on the real clock
     installMemoryStorage(); resetStudioStore(); clearDetailCache(); resetSeenModels()
     assetCache.set({}); localFilters.set({ tag: '', collection: '', noSession: false, pin: undefined })
     liveStore.set({ jobs: {}, connected: false, loaded: true })
     restoreLayout = installLayout(1000, 800)
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
   })
-  afterEach(() => { act(() => { root.unmount() }); host.remove(); restoreLayout(); vi.unstubAllGlobals(); document.head.querySelectorAll('style').forEach((s) => s.remove()); studioBus.setChatOpener(undefined) })
+  afterEach(() => { act(() => { root.unmount() }); host.remove(); restoreLayout(); vi.unstubAllGlobals(); vi.useRealTimers(); document.head.querySelectorAll('style').forEach((s) => s.remove()); studioBus.setChatOpener(undefined) })
 
   it('renders a window of a long list: day headers with counts, not every tile', async () => {
     fake = installHost(makeAssets(400, () => ({ sessionId: 's1' }))); await mount()

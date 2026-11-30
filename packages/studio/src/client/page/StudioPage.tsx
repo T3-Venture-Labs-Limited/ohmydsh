@@ -1,6 +1,7 @@
 // The Studio page: the keyed `main` panel `dsh-studio` (global panel in the left menu, no session needed).
 // Top bar + ModeOutlet. State lives in studio-store.ts; views are registered in mode-registry.ts.
 import { useEffect } from 'react'
+import { useKitStyles } from '../../kit/index.js'
 import { retainLive } from '../workbench/live.js'
 import { clearModeHash, parseModeHash, writeModeHash } from './hash.js'
 import { ModeOutlet } from './ModeOutlet.js'
@@ -32,6 +33,7 @@ export interface StudioPageProps {
 }
 
 export function StudioPage({ useSessions = noHook, useWorkspaces = noHook as HostHooks['useWorkspaces'], openSettings }: StudioPageProps) {
+  useKitStyles() // the page's own CSS reads the kit's tone variables (--dk-faint …)
   usePageStyles()
   const mode = useStudio((s) => s.mode)
   const scope = useStudio((s) => s.scope)

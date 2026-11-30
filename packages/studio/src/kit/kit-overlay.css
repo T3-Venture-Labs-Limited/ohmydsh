@@ -50,7 +50,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dk-faint);
 }
 .dk-menu__separator { height: 0; margin: 6px 4px; border-top: 0.5px solid var(--dsw-alias-border-l2); }
 .dk-menu__label + .dk-menu__separator, .dk-menu__separator + .dk-menu__separator { display: none; }
@@ -85,8 +85,8 @@
 .dk-menu__item[data-danger] .dk-menu__icon { color: var(--dsw-alias-state-error-primary); }
 .dk-menu__main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .dk-menu__title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dk-menu__desc { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dk-menu__shortcut { flex: none; font-size: 12px; color: var(--dsw-alias-label-tertiary); }
+.dk-menu__desc { font-size: 12px; line-height: 18px; color: var(--dk-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-menu__shortcut { flex: none; font-size: 12px; color: var(--dk-faint); }
 .dk-menu__check { flex: none; color: var(--dsw-alias-state-business-primary); }
 
 /* ---------- Combobox / SearchList ---------- */
@@ -101,7 +101,7 @@
   padding: 0 12px;
   border-radius: var(--dsw-radius-md);
   background: var(--dsw-alias-interactive-bg-hover);
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dk-faint);
 }
 .dk-combo__search:focus-within { box-shadow: inset 0 0 0 1px var(--dsw-alias-state-business-primary); }
 .dk-combo__input {
@@ -115,7 +115,7 @@
   font: inherit;
   font-size: 13px;
 }
-.dk-combo__input::placeholder { color: var(--dsw-alias-label-caption); }
+.dk-combo__input::placeholder { color: var(--dk-placeholder); }
 .dk-combo__viewport { min-height: 0; overflow-x: hidden; overflow-y: auto; outline: none; }
 .dk-combo__viewport:focus-visible { box-shadow: inset 0 0 0 var(--dsw-focus-ring-width) var(--dsw-alias-state-business-primary); border-radius: var(--dsw-radius-md); }
 .dk-combo__option {
@@ -143,9 +143,9 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dk-faint);
 }
-.dk-combo__empty { padding: 20px 12px; text-align: center; color: var(--dsw-alias-label-tertiary); }
+.dk-combo__empty { padding: 20px 12px; text-align: center; color: var(--dk-faint); }
 .dk-combo__footer {
   display: flex;
   align-items: center;
@@ -155,5 +155,5 @@
   padding: 8px 10px 2px;
   border-top: 0.5px solid var(--dsw-alias-border-l2);
   font-size: 12px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dk-faint);
 }

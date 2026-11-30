@@ -1,3 +1,8 @@
+/* Text tones that stay readable (WCAG AA) in every theme: the DSH tertiary / caption tokens are too faint on light surfaces
+ * (stock light: 3.7:1 and 2.1:1; Endfield light 3.8:1), so light schemes step one token up. */
+:root { --dk-faint: var(--dsw-alias-label-tertiary); --dk-dim: var(--dsw-alias-label-caption); --dk-placeholder: var(--dsw-alias-label-tertiary); }
+body:not([data-ds-dark-theme]) { --dk-faint: var(--dsw-alias-label-secondary); --dk-dim: var(--dsw-alias-label-tertiary); --dk-placeholder: var(--dsw-alias-label-secondary); }
+
 /* dsh-kit stylesheet. Every class is prefixed `dk-`. Colours come only from `--dsw-*` theme tokens
  * (see lint/dsw-defined.txt); there are no literal colours here. Markup, sizes and behaviour are copied
  * from @deepseek-ai/dsh-client-ui-primitives (Button, Switch, SegmentedControl, Input, Modal, Tooltip). */
@@ -146,7 +151,7 @@
 }
 .dk-segmented__tab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .dk-segmented__icon { display: inline-flex; flex: none; width: 16px; height: 16px; align-items: center; justify-content: center; }
-.dk-segmented__count { font-size: 11.5px; line-height: 16px; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-tertiary); }
+.dk-segmented__count { font-size: 11.5px; line-height: 16px; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--dk-faint); }
 .dk-segmented__tab[aria-selected='true'] { color: var(--dsw-alias-label-primary); }
 .dk-segmented__tab:disabled { cursor: default; opacity: 0.4; }
 .dk-segmented__tab:focus-visible {
@@ -164,7 +169,7 @@
 .dk-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .dk-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .dk-field__label { font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--dsw-alias-label-primary); }
-.dk-field__hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-tertiary); }
+.dk-field__hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--dk-faint); }
 .dk-field__error { margin: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-state-error-primary); }
 .dk-input {
   box-sizing: border-box;
@@ -180,7 +185,7 @@
 .dk-input:focus-within { border-color: var(--dsw-alias-state-business-primary); }
 .dk-input[data-invalid='true'] { border-color: var(--dsw-alias-state-error-primary); }
 .dk-input[data-disabled='true'] { opacity: 0.6; }
-.dk-input__icon { display: inline-flex; width: 16px; height: 16px; align-items: center; justify-content: center; color: var(--dsw-alias-label-tertiary); }
+.dk-input__icon { display: inline-flex; width: 16px; height: 16px; align-items: center; justify-content: center; color: var(--dk-faint); }
 .dk-input__control {
   flex: 1;
   min-width: 0;
@@ -194,7 +199,7 @@
   color: var(--dsw-alias-label-primary);
 }
 .dk-input__control::placeholder { color: var(--dsw-alias-label-dimmed); }
-.dk-input__control:disabled { color: var(--dsw-alias-label-tertiary); cursor: default; }
+.dk-input__control:disabled { color: var(--dk-faint); cursor: default; }
 .dk-select { position: relative; }
 .dk-select .dk-input__control { appearance: none; padding-inline-end: 22px; cursor: pointer; }
 .dk-select .dk-input__control option { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
@@ -204,7 +209,7 @@
   top: 50%;
   transform: translateY(-50%);
   display: inline-flex;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--dk-faint);
   pointer-events: none;
 }
 
@@ -294,7 +299,7 @@
 .dk-page__description { margin: 4px 0 0; font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-secondary); }
 .dk-section { display: flex; flex-direction: column; gap: 8px; }
 .dk-section__title { margin: 0; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-secondary); }
-.dk-section__description { margin: 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
+.dk-section__description { margin: 0; font-size: 12px; line-height: 18px; color: var(--dk-faint); }
 .dk-card {
   box-sizing: border-box;
   display: flex;
@@ -329,7 +334,7 @@
 
 /* ---------- EmptyState ---------- */
 .dk-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 40px 24px; text-align: center; }
-.dk-empty__icon { display: inline-flex; color: var(--dsw-alias-label-tertiary); }
+.dk-empty__icon { display: inline-flex; color: var(--dk-faint); }
 .dk-empty[data-tone='error'] .dk-empty__icon { color: var(--dsw-alias-state-error-primary); }
 .dk-empty__title { margin: 0; font-size: 14px; line-height: 22px; font-weight: 500; color: var(--dsw-alias-label-primary); }
 .dk-empty__description { margin: 0; max-width: 360px; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }

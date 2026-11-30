@@ -113,6 +113,8 @@ export interface AssetQuery {
   workspaceRoot?: string
   /** Only assets that belong to no session (imports, renders, legacy). */
   noSession?: boolean
+  /** Leave out assets carrying ANY of these tags (the gallery's "helper" masks and grown canvases). */
+  excludeTags?: readonly string[]
   /** `newest` (default) or `oldest` first. */
   sort?: 'newest' | 'oldest'
   /** Cursor: continue after this position in the sort order (`<createdAt>` or `<createdAt>:<id>`). */
@@ -121,6 +123,9 @@ export interface AssetQuery {
   limit?: number
   offset?: number
 }
+
+/** SQL for "carries none of these tags" (placeholders for `count` tags). */
+const excludeClause = (idColumn: string, count: number): string => `NOT EXISTS(SELECT 1 FROM tags x WHERE x.asset_id=${idColumn} AND x.tag IN (${Array.from({ length: count }, () => '?').join(',')}))`
 
 export class StudioDb {
   readonly db: DatabaseSync
@@ -272,6 +277,7 @@ export class StudioDb {
     if (q.source !== undefined) { where.push('a.source=?'); args.push(q.source) }
     if (q.fromChats === true) where.push("(a.source='agent' OR a.session_id IS NOT NULL)")
     if (q.tag !== undefined) { where.push('EXISTS(SELECT 1 FROM tags t WHERE t.asset_id=a.id AND t.tag=?)'); args.push(q.tag.toLowerCase()) }
+    if (q.excludeTags !== undefined && q.excludeTags.length > 0) { where.push(excludeClause('a.id', q.excludeTags.length)); args.push(...q.excludeTags.map(t => t.toLowerCase())) }
     if (q.modelId !== undefined) { where.push('a.model_id=?'); args.push(q.modelId) }
     if (q.provider !== undefined) { where.push('a.provider=?'); args.push(q.provider) }
     if (q.sessionId !== undefined) { where.push('a.session_id=?'); args.push(q.sessionId) }
@@ -313,15 +319,17 @@ export class StudioDb {
   }
 
   /** The galleries "scopes": sessions and workspaces that own assets, and how many assets belong to no session. Live assets only. */
-  scopes(limit = 200): { sessions: { id: string; workspaceRoot?: string; count: number; lastAt: number }[]; workspaces: { root: string; count: number; lastAt: number }[]; noSession: number } {
+  scopes(limit = 200, excludeTags: readonly string[] = []): { sessions: { id: string; workspaceRoot?: string; count: number; lastAt: number }[]; workspaces: { root: string; count: number; lastAt: number }[]; noSession: number } {
     const cap = Math.min(Math.max(limit, 1), 1000)
+    const skip = excludeTags.length === 0 ? '' : ` AND ${excludeClause('a.id', excludeTags.length)}`
+    const skipArgs = excludeTags.map(t => t.toLowerCase())
     const sessions = (this.stmt(`SELECT a.session_id AS id, COUNT(*) AS count, MAX(a.created_at) AS lastAt,
         (SELECT b.workspace_root FROM assets b WHERE b.session_id = a.session_id AND b.deleted_at IS NULL AND b.workspace_root IS NOT NULL ORDER BY b.created_at DESC LIMIT 1) AS workspaceRoot
-      FROM assets a WHERE a.deleted_at IS NULL AND a.session_id IS NOT NULL GROUP BY a.session_id ORDER BY lastAt DESC, id LIMIT ?`).all(cap) as { id: string; count: number; lastAt: number; workspaceRoot: string | null }[])
+      FROM assets a WHERE a.deleted_at IS NULL AND a.session_id IS NOT NULL${skip} GROUP BY a.session_id ORDER BY lastAt DESC, id LIMIT ?`).all(...skipArgs, cap) as { id: string; count: number; lastAt: number; workspaceRoot: string | null }[])
       .map(r => ({ id: r.id, count: r.count, lastAt: r.lastAt, ...(r.workspaceRoot === null ? {} : { workspaceRoot: r.workspaceRoot }) }))
-    const workspaces = this.stmt(`SELECT workspace_root AS root, COUNT(*) AS count, MAX(created_at) AS lastAt FROM assets
-      WHERE deleted_at IS NULL AND workspace_root IS NOT NULL GROUP BY workspace_root ORDER BY lastAt DESC, root LIMIT ?`).all(cap) as { root: string; count: number; lastAt: number }[]
-    const noSession = (this.stmt('SELECT COUNT(*) AS n FROM assets WHERE deleted_at IS NULL AND session_id IS NULL').get() as { n: number }).n
+    const workspaces = this.stmt(`SELECT a.workspace_root AS root, COUNT(*) AS count, MAX(a.created_at) AS lastAt FROM assets a
+      WHERE a.deleted_at IS NULL AND a.workspace_root IS NOT NULL${skip} GROUP BY a.workspace_root ORDER BY lastAt DESC, root LIMIT ?`).all(...skipArgs, cap) as { root: string; count: number; lastAt: number }[]
+    const noSession = (this.stmt(`SELECT COUNT(*) AS n FROM assets a WHERE a.deleted_at IS NULL AND a.session_id IS NULL${skip}`).get(...skipArgs) as { n: number }).n
     return { sessions, workspaces, noSession }
   }
 

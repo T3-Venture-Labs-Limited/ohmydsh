@@ -354,6 +354,80 @@ describe('GET /scopes', () => {
   })
 })
 
+describe('excludeTags (GET /assets and GET /scopes)', () => {
+  let rootA: string; let keep: AssetRecord[]; let mask: AssetRecord; let outpaint: AssetRecord; let both: AssetRecord; let other: AssetRecord
+  beforeEach(() => {
+    rootA = normalizeRoot(ws)!
+    keep = [1, 2, 3, 4, 5, 6].map(i => seed({ createdAt: i * 1000, sessionId: 'sess-a', workspaceRoot: rootA, ...(i === 2 ? { favorite: true } : {}) }))
+    mask = seed({ createdAt: 2500, sessionId: 'sess-a', workspaceRoot: rootA, tags: ['mask'], favorite: true })
+    outpaint = seed({ createdAt: 3500, sessionId: 'sess-a', workspaceRoot: rootA, tags: ['outpaint'] })
+    both = seed({ createdAt: 4500, sessionId: 'sess-b', workspaceRoot: normalizeRoot(ws2)!, tags: ['mask', 'outpaint'] })
+    other = seed({ createdAt: 5500, sessionId: 'sess-b', workspaceRoot: normalizeRoot(ws2)!, tags: ['keeper'] })
+    seed({ createdAt: 600, source: 'import', tags: ['mask'] }); seed({ createdAt: 700, source: 'import' })
+  })
+  type Page = { items: AssetRecord[]; total: number; nextBefore?: string }
+  const page = (q: string) => get<Page>(`/assets${q}`)
+
+  it('drops assets carrying ANY listed tag; unknown tags and an empty list change nothing', async () => {
+    const r = await page('?excludeTags=mask,outpaint&limit=100')
+    expect(r.body.items.map(a => a.id)).not.toEqual(expect.arrayContaining([mask.id])); expect(r.body.total).toBe(8)
+    expect(r.body.items.some(a => [mask, outpaint, both].some(h => h.id === a.id))).toBe(false)
+    expect((await page('?excludeTags=mask&limit=100')).body.total).toBe(9)       // only the mask carriers go
+    expect((await page('?excludeTags=nothing-has-this&limit=100')).body.total).toBe(12)
+    expect((await page('?excludeTags=&limit=100')).body.total).toBe(12)
+    expect((await page('?excludeTags=%20MASK%20,,outpaint&limit=100')).body.total).toBe(8)   // trimmed, case-insensitive like tags
+    expect((await page('?excludeTags=keeper&limit=100')).body.items.some(a => a.id === other.id)).toBe(false)
+  })
+
+  it('composes with scope, kind, favourite, tag, model and text filters', async () => {
+    const ex = 'excludeTags=mask,outpaint'
+    expect((await page(`?${ex}&session=sess-a`)).body.total).toBe(6)
+    expect((await page(`?${ex}&session=sess-b`)).body.total).toBe(1)
+    expect((await page(`?${ex}&workspace=${encodeURIComponent(rootA)}`)).body.total).toBe(6)
+    expect((await page(`?${ex}&noSession=1`)).body.total).toBe(1)
+    expect((await page(`?${ex}&favorite=1`)).body.items.map(a => a.id)).toEqual([keep[1]!.id])
+    expect((await page(`?${ex}&kind=video`)).body.total).toBe(0)
+    expect((await page(`?${ex}&tag=keeper`)).body.items.map(a => a.id)).toEqual([other.id])
+    expect((await page(`?${ex}&tag=mask`)).body.total).toBe(0)                     // asking for a tag you also exclude is empty, not an error
+  })
+
+  it('pages and totals stay consistent: no short pages, no gaps, with the cursor in both directions', async () => {
+    for (const sort of ['newest', 'oldest']) {
+      const seen: string[] = []; let cursor: string | undefined; let pages = 0
+      for (; pages < 20; pages++) {
+        const r = await page(`?excludeTags=mask,outpaint&sort=${sort}&limit=3${cursor === undefined ? '' : `&before=${encodeURIComponent(cursor)}`}`)
+        expect(r.body.total).toBe(8)
+        cursor = r.body.nextBefore
+        if (cursor !== undefined) expect(r.body.items).toHaveLength(3)           // every non-final page is full: nothing hidden after the fact
+        seen.push(...r.body.items.map(a => a.id))
+        if (cursor === undefined) break
+      }
+      expect(seen).toHaveLength(8); expect(new Set(seen).size).toBe(8); expect(pages).toBe(2)
+      expect(seen.every(id => ![mask, outpaint, both].some(h => h.id === id))).toBe(true)
+    }
+  })
+
+  it('validates like tags: capped at 20 names, names over 40 characters are ignored', async () => {
+    const many = Array.from({ length: 25 }, (_, i) => `t${String(i)}`)
+    expect((await page(`?excludeTags=${[...many.slice(0, 19), 'mask', ...many.slice(19)].join(',')}&limit=100`)).body.total).toBe(9) // mask is name #20: still applied
+    expect((await page(`?excludeTags=${[...many.slice(0, 20), 'mask'].join(',')}&limit=100`)).body.total).toBe(12)      // name #21 is dropped
+    expect((await page(`?excludeTags=${'x'.repeat(41)}&limit=100`)).body.total).toBe(12)
+  })
+
+  it('GET /scopes applies it to sessions, workspaces and noSession', async () => {
+    type Scopes = { sessions: { id: string; count: number }[]; workspaces: { root: string; count: number }[]; noSession: number }
+    const all = (await get<Scopes>('/scopes')).body
+    expect(all.sessions.find(s => s.id === 'sess-a')!.count).toBe(8); expect(all.sessions.find(s => s.id === 'sess-b')!.count).toBe(2); expect(all.noSession).toBe(2)
+    const clean = (await get<Scopes>('/scopes?excludeTags=mask,outpaint')).body
+    expect(clean.sessions.find(s => s.id === 'sess-a')!.count).toBe(6); expect(clean.sessions.find(s => s.id === 'sess-b')!.count).toBe(1)
+    expect(clean.workspaces.find(w => w.root === rootA)!.count).toBe(6); expect(clean.noSession).toBe(1)
+    // A session whose every asset is a helper disappears from the list.
+    seed({ createdAt: 9000, sessionId: 'sess-nocwd', tags: ['mask'] })
+    expect((await get<Scopes>('/scopes?excludeTags=mask')).body.sessions.some(s => s.id === 'sess-nocwd')).toBe(false)
+    expect((await get<Scopes>('/scopes')).body.sessions.some(s => s.id === 'sess-nocwd')).toBe(true)
+  })
+})
+
 describe('push frames carry the scope', () => {
   it('job and asset frames include sessionId and workspaceRoot', async () => {
     const abort = new AbortController(); const frames: JobsFrame[] = []

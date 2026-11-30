@@ -38,6 +38,8 @@ export function installHost(assets: AssetRecord[], options: { scopes?: Scopes; c
       let list = host.assets.filter((a) => !host.deleted.includes(a.id))
       if (p.get('session') !== null) list = list.filter((a) => a.sessionId === p.get('session'))
       if (p.get('workspace') !== null) list = list.filter((a) => a.workspaceRoot === p.get('workspace'))
+      const skip = (p.get('excludeTags') ?? '').split(',').filter(Boolean)
+      if (skip.length > 0) list = list.filter((a) => !a.tags.some((t) => skip.includes(t)))
       if (p.get('kind') !== null) list = list.filter((a) => a.kind === p.get('kind'))
       if (p.get('sort') === 'oldest') list = [...list].reverse()
       const limit = Number(p.get('limit') ?? 60)

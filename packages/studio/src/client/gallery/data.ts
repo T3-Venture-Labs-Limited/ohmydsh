@@ -4,10 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../workbench/api.js'
 import { cacheAssets, matches, patchCached } from '../workbench/gallery-data.js'
 import { onAsset } from '../workbench/live.js'
-import { isHelperAsset } from './helpers.js'
+import { HELPER_TAGS } from './helpers.js'
 import type { AssetPage, AssetQuery, AssetRecord, Scopes } from '../workbench/types.js'
 
 export const PAGE_SIZE = 60
+
+/** The `excludeTags` the host is asked for while helper images are hidden (counts, totals and pages then agree). */
+export const helperExclusion = (hide: boolean): string[] | undefined => (hide ? [...HELPER_TAGS] : undefined)
 
 export interface ListSlice { items: AssetRecord[]; total: number }
 
@@ -23,9 +26,9 @@ export function mergePage(prev: ListSlice, page: AssetPage, replace: boolean): L
  * a new one that matches the filters is inserted by time (newest first). Search and collection filters resolve server-side, so a push never
  * inserts under them; `sort=oldest` is never touched (a new asset belongs to the end, which is not loaded).
  */
-export function applyLive(prev: ListSlice, asset: AssetRecord, query: AssetQuery, hideHelpers = false): ListSlice {
+export function applyLive(prev: ListSlice, asset: AssetRecord, query: AssetQuery): ListSlice {
   const at = prev.items.findIndex((i) => i.id === asset.id)
-  if (asset.deletedAt !== undefined || (hideHelpers && isHelperAsset(asset))) {
+  if (asset.deletedAt !== undefined || (query.excludeTags ?? []).some((tag) => asset.tags.includes(tag))) {
     if (at < 0) return prev
     return { items: prev.items.filter((i) => i.id !== asset.id), total: Math.max(0, prev.total - 1) }
   }
@@ -57,41 +60,31 @@ export interface GalleryList {
 }
 
 /**
- * `hideHelpers` drops mask / grown-canvas assets client-side (see helpers.ts). They are counted out of `total` as pages arrive, so the
- * numbers shown match what is listed; the scope counts from /scopes still include them (a server-side exclusion would fix that).
+ * `hideHelpers` asks the host to leave helper (mask / grown-canvas) assets out (`excludeTags`), so pages, `total` and the scope counts all agree;
+ * a pushed helper is kept out by `matches()`.
  */
-export function useGalleryList(query: AssetQuery, enabled = true, hideHelpers = false): GalleryList {
+export function useGalleryList(rawQuery: AssetQuery, enabled = true, hideHelpers = false): GalleryList {
   const [slice, setSlice] = useState<ListSlice>({ items: [], total: 0 })
   const [loading, setLoading] = useState(enabled)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | undefined>()
   const cursor = useRef<string | undefined>(undefined)
   const generation = useRef(0)
+  const excludeTags = helperExclusion(hideHelpers)
+  const query = useMemo<AssetQuery>(() => (excludeTags === undefined ? rawQuery : { ...rawQuery, excludeTags }), [rawQuery, hideHelpers]) // eslint-disable-line react-hooks/exhaustive-deps
   const queryRef = useRef(query)
   queryRef.current = query
-  const hideRef = useRef(hideHelpers)
-  hideRef.current = hideHelpers
-  const hidden = useRef(0)
-  const key = JSON.stringify([query, hideHelpers])
-  const visible = (page: AssetPage): AssetPage => {
-    if (!hideRef.current) return page
-    const items = page.items.filter((item) => !isHelperAsset(item))
-    hidden.current += page.items.length - items.length
-    return { ...page, items, total: Math.max(items.length, page.total - hidden.current) }
-  }
-
+  const key = JSON.stringify(query)
   const first = useCallback(async (reset: boolean) => {
     const mine = ++generation.current
     cursor.current = undefined
-    hidden.current = 0
     setLoading(true); setLoadingMore(false)
     if (reset) setSlice({ items: [], total: 0 })
     try {
-      const raw = await api.assets(queryRef.current, { limit: PAGE_SIZE })
+      const page = await api.assets(queryRef.current, { limit: PAGE_SIZE })
       if (mine !== generation.current) return
-      cacheAssets(raw.items)
-      const page = visible(raw)
-      cursor.current = raw.nextBefore
+      cacheAssets(page.items)
+      cursor.current = page.nextBefore
       setSlice((prev) => mergePage(prev, page, true))
       setError(undefined)
     } catch (e) {
@@ -108,11 +101,10 @@ export function useGalleryList(query: AssetQuery, enabled = true, hideHelpers = 
     if (before === undefined || loadingMore || loading) return
     const mine = generation.current
     setLoadingMore(true)
-    void api.assets(queryRef.current, { limit: PAGE_SIZE, before }).then((raw) => {
+    void api.assets(queryRef.current, { limit: PAGE_SIZE, before }).then((page) => {
       if (mine !== generation.current) return
-      cacheAssets(raw.items)
-      const page = visible(raw)
-      cursor.current = raw.nextBefore
+      cacheAssets(page.items)
+      cursor.current = page.nextBefore
       setSlice((prev) => mergePage(prev, page, false))
     }, (e: unknown) => {
       if (mine === generation.current) setError(e instanceof Error ? e.message : String(e))
@@ -121,7 +113,7 @@ export function useGalleryList(query: AssetQuery, enabled = true, hideHelpers = 
 
   useEffect(() => onAsset((asset) => {
     cacheAssets([asset])
-    setSlice((prev) => applyLive(prev, asset, queryRef.current, hideRef.current))
+    setSlice((prev) => applyLive(prev, asset, queryRef.current))
   }), [])
 
   const update = useCallback((id: string, patch: Partial<AssetRecord>) => {
@@ -145,11 +137,11 @@ export function useGalleryList(query: AssetQuery, enabled = true, hideHelpers = 
 /* ---------------------------------- side lookups ---------------------------------- */
 
 /** Counts per scope (GET /scopes). Refreshed on mount, when `refreshKey` changes, and (debounced) after a pushed asset. No polling. */
-export function useScopes(refreshKey: string): Scopes | undefined {
+export function useScopes(refreshKey: string, hideHelpers = false): Scopes | undefined {
   const [scopes, setScopes] = useState<Scopes | undefined>()
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const alive = useRef(true)
-  const load = useCallback(() => { void api.scopes({ limit: 1000 }).then((s) => { if (alive.current) setScopes(s) }, () => undefined) }, [])
+  const load = useCallback(() => { const excludeTags = helperExclusion(hideHelpers); void api.scopes({ limit: 1000, ...(excludeTags === undefined ? {} : { excludeTags }) }).then((s) => { if (alive.current) setScopes(s) }, () => undefined) }, [hideHelpers])
   useEffect(() => { alive.current = true; load(); return () => { alive.current = false } }, [load, refreshKey])
   useEffect(() => onAsset(() => {
     if (timer.current !== undefined) clearTimeout(timer.current)

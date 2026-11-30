@@ -56,6 +56,8 @@ export interface AssetQuery {
   workspace?: string
   /** Only assets that belong to no session (imports, renders, legacy). */
   noSession?: boolean
+  /** Leave out assets carrying ANY of these tags (done by the host; e.g. the Gallery's `mask` / `outpaint` helpers). */
+  excludeTags?: string[]
   /** `newest` (default) or `oldest` first. */
   sort?: 'newest' | 'oldest'
 }

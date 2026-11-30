@@ -182,6 +182,9 @@ async function expandAsset(core: StudioCore, req: IncomingMessage, res: ServerRe
   return json(res, 201, { image, mask, width: expanded.width, height: expanded.height })
 }
 
+/** `a,b` → trimmed, non-empty, at most 40 chars each, first 20 (same rules as the import `tags`). */
+export const parseTagList = (raw: string | null): string[] => (raw ?? '').split(',').map(t => t.trim()).filter(t => t.length > 0 && t.length <= 40).slice(0, 20)
+
 /** /assets, /assets/:id, /assets/:id/(file|thumb|poster|lineage|tags|collections), /tags, /collections, /spend, /stats */
 export async function serveAssetApi(core: StudioCore, req: IncomingMessage, res: ServerResponse, path: string, agent?: { sessionTitle(id: string): Promise<string | undefined> }): Promise<void> {
   const u = url(req); const method = req.method ?? 'GET'
@@ -210,6 +213,7 @@ export async function serveAssetApi(core: StudioCore, req: IncomingMessage, res:
         if (session !== null) throw new HttpError(400, 'invalid-request', 'session and noSession cannot be combined')
         q.noSession = true
       }
+      const excluded = parseTagList(p.get('excludeTags')); if (excluded.length > 0) q.excludeTags = excluded
       const sort = p.get('sort'); if (sort !== null) { if (sort !== 'newest' && sort !== 'oldest') throw new HttpError(400, 'invalid-request', 'sort must be newest or oldest'); q.sort = sort }
       const before = p.get('before')
       if (before !== null) {

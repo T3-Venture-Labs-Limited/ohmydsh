@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { PALETTE_KEYS } from '../src/shared/omarchy.ts'
 import { ThemeController, LOOK_URL } from '../src/client/controller.ts'
 import type { ControllerDeps } from '../src/client/controller.ts'
 import { endfieldLookCss } from '../src/client/endfield-look-css.ts'
@@ -94,7 +95,7 @@ describe('Endfield own tokens (colours on Stock)', () => {
 // ---- controller ----
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 
-function rig(o: { hostDefault?: 'stock' | 'endfield'; stored?: Record<string, string>; endfieldPresent?: boolean; hostname?: string } = {}) {
+function rig(o: { hostDefault?: 'stock' | 'endfield'; stored?: Record<string, string>; endfieldPresent?: boolean; hostname?: string; omarchy?: unknown } = {}) {
   let scheme: 'light' | 'dark' = 'dark'
   const listeners = new Set<(s: unknown) => void>()
   const layers = new Map<string, Record<string, { light: string; dark: string }>>()
@@ -103,6 +104,7 @@ function rig(o: { hostDefault?: 'stock' | 'endfield'; stored?: Record<string, st
   const css: (string | undefined)[] = []
   const fetchImpl = (async (url: string) => {
     if (url === LOOK_URL) return { ok: true, text: async () => JSON.stringify({ look: o.hostDefault ?? 'stock' }) }
+    if (url === '/api/dsh-theme/omarchy' && o.omarchy !== undefined) return { ok: true, text: async () => JSON.stringify(o.omarchy) }
     return { ok: false, text: async () => '' }
   }) as unknown as typeof fetch
   const deps = {
@@ -163,6 +165,30 @@ describe('Endfield look in the controller', () => {
     expect(r.layers.get('dsh-theme')?.['--edge-accent']?.dark).toBe(paletteById('catppuccin-mocha')!.colors.accent)
     expect(r.layers.get('dsh-theme')?.['--edge-row-fill']).toBeDefined()
     expect(r.mounted()).toBe(true)
+  })
+  it('engages on a loopback host whose colour choice defaults to Omarchy but no palette ever arrives (Stock fallback)', async () => {
+    const r = rig({ hostDefault: 'endfield', hostname: '127.0.0.1' }); r.c.start(); await tick(); await tick()
+    expect(r.c.getSnapshot().choice).toBe('omarchy')
+    expect(r.c.getSnapshot().omarchy).toBeUndefined()
+    expect(r.mounted()).toBe(true)
+    expect(r.layers.get('dsh-theme')?.['--edge-accent']?.dark).toBe('#fff500')
+    expect(r.layers.get('dsh-theme')?.['--dsw-alias-bg-base']?.dark).toBe('#101110')
+  })
+  it('an explicit per-browser look also engages with Omarchy colours and no palette', async () => {
+    const r = rig({ stored: { 'dsh-theme.choice': 'omarchy', 'dsh-theme.look': 'endfield' } }); r.c.start(); await tick()
+    expect(r.mounted()).toBe(true)
+  })
+  it('Omarchy colours with no palette and the look off still apply nothing', async () => {
+    const r = rig({ hostname: '127.0.0.1' }); r.c.start(); await tick(); await tick()
+    expect(r.layers.size).toBe(0)
+    expect(r.mounted()).toBe(false)
+  })
+  it('a real Omarchy palette wins over the Stock fallback once it arrives', async () => {
+    const colors = Object.fromEntries(PALETTE_KEYS.map((k) => [k, k === 'accent' ? '#123456' : '#778899']))
+    const snapshot = { available: true, generation: 'g1', name: 'x', mode: 'dark', colors }
+    const r = rig({ hostDefault: 'endfield', hostname: '127.0.0.1', omarchy: snapshot }); r.c.start(); await tick(); await tick(); await tick()
+    expect(r.c.getSnapshot().status).toBe('live')
+    expect(r.layers.get('dsh-theme')?.['--edge-accent']?.dark).toBe('#123456')
   })
   it('stays off while the real dsh-theme-endfield plugin is on the page', async () => {
     const r = rig({ hostDefault: 'endfield', endfieldPresent: true, stored: { 'dsh-theme.choice': 'catppuccin-mocha' } }); r.c.start(); await tick(); await tick()

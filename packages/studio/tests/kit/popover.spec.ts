@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useState } from 'react'
 import { Popover } from '../../src/kit/Popover.tsx'
 import { act } from 'react'
-import { cleanup, click, fire, h, key, mount, q } from './helpers.ts'
+import { cleanup, click, focus, fire, h, key, mount, q } from './helpers.ts'
 
 afterEach(cleanup)
 
@@ -49,7 +49,7 @@ describe('Popover', () => {
   it('moves focus to the first focusable on open and back to the trigger on Escape', () => {
     const changes: string[] = []
     mount(h(Harness, { onChange: (open, reason) => changes.push(`${open}:${reason}`) }))
-    q('#trigger').focus()
+    focus(q('#trigger'))
     click(q('#trigger'))
     expect(document.activeElement).toBe(q('#a'))
     key(document.activeElement, 'Escape')
@@ -73,7 +73,7 @@ describe('Popover', () => {
   it('does not steal focus back when the user pressed another focusable', () => {
     mount(h(Harness))
     click(q('#trigger'))
-    q('#other').focus()
+    focus(q('#other'))
     fire(q('#other'), new MouseEvent('pointerdown', { bubbles: true }))
     expect(document.activeElement).toBe(q('#other'))
   })
@@ -82,8 +82,8 @@ describe('Popover', () => {
     const changes: string[] = []
     mount(h(Harness, { onChange: (open, reason) => changes.push(`${open}:${reason}`) }))
     click(q('#trigger'))
-    q('#a').focus()
-    q('#other').focus()
+    focus(q('#a'))
+    focus(q('#other'))
     expect(changes).toEqual(['false:focus-out'])
   })
 
@@ -91,7 +91,7 @@ describe('Popover', () => {
     mount(h(Harness, { trap: true }))
     click(q('#trigger'))
     expect(document.activeElement).toBe(q('#a'))
-    q('#b').focus()
+    focus(q('#b'))
     const forward = key(document.activeElement, 'Tab')
     expect(forward.defaultPrevented).toBe(true)
     expect(document.activeElement).toBe(q('#a'))

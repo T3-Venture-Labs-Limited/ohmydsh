@@ -13,6 +13,7 @@ import { GalleryView } from '../gallery/index.js'
 import type { Mode, Scope } from './studio-store.js'
 import { ImageView } from '../stage/image/index.js'
 import { VideoView } from '../stage/video/index.js'
+import { EditView, EnhanceView, RestyleView } from '../modes/index.js'
 
 export interface ModeViewProps { mode: Mode; scope: Scope }
 export type ModeView = ComponentType<ModeViewProps>
@@ -20,5 +21,8 @@ export type ModeView = ComponentType<ModeViewProps>
 export const modeViews: Partial<Record<Mode, ModeView>> = {
   image: ImageView,
   video: VideoView,
+  edit: EditView,
+  enhance: EnhanceView,
+  restyle: RestyleView,
   gallery: GalleryView,
 }

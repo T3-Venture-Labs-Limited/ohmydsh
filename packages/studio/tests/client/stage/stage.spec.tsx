@@ -164,7 +164,7 @@ describe('stage views', () => {
       const clip = asset('v1', { kind: 'video', ext: 'mp4', mime: 'video/mp4', op: 'animate', durationMs: 6000, hasAudio: true, width: 1280, height: 720 })
       seedAssets(clip); setStage('video', { jobIds: [], assetIds: ['v1'] }); await mount('video')
       expect(q('video')?.getAttribute('poster')).toContain('/assets/v1/poster')
-      expect(qa('[data-send]').map((b) => b.getAttribute('data-send'))).toEqual(['restyle', 'extend', 'enhance'])
+      expect(qa('[data-actions] [data-send]').map((b) => b.getAttribute('data-send'))).toEqual(['restyle', 'extend', 'enhance'])
       await send('restyle'); expect(getState().mode).toBe('restyle'); expect(getState().drafts.restyle.inputs).toEqual([{ role: 'video', assetId: 'v1' }])
       await mount('video'); await send('extend')
       expect(getState().mode).toBe('video'); expect(getState().drafts.video.op).toBe('extend'); expect(getState().drafts.video.inputs).toEqual([{ role: 'video', assetId: 'v1' }])

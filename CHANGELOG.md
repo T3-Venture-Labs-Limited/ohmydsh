@@ -9,49 +9,30 @@ community plugins. Add a section here before tagging; the text under the version
 - Studio (`@t3labs/ohmydsh-studio` 0.2.0): Studio is now its own page in the left menu instead of a tab inside a chat or the right sidebar. It has a chat-style prompt box (Enter to generate, chips for model, shape, count, style, references and the model's own options), five modes (Image, Video, Edit, Enhance, Restyle), a recent-results rail, a jobs indicator and a Gallery with filters, multi-select, a detail view and lineage. Results follow the chat you opened Studio from: they are filed under its session and workspace, and the Gallery can show all sessions, this workspace or this session. Tool cards in the chat have an "Open in Studio" button. The old tab-based workbench and its browser-side gallery store are gone, and the boot part of the plugin is smaller (about 140 kB instead of 195 kB; the page itself loads on first open).
 - Studio: the first start after the update upgrades your library database once (a quick local step: it adds the workspace of each result). Results made before the update are attributed to their workspace in the background a few seconds after start-up; nothing is deleted or moved. Back up `~/.dsh/studio` first if you want a way back.
 - Studio: importing your own files no longer fails for files the browser describes oddly (empty or generic type, `image/jpg`, `.mkv`, `.avif`); HEIC photos get a clear message instead of a generic error, and a database or disk problem is reported as such.
-- Theme (`@t3labs/ohmydsh-theme` 0.1.4): the Endfield look and its glass composer now switch on whatever the colour choice is. On a computer that follows Omarchy by default but has no Omarchy colours (Omarchy not running, a fresh profile), the look now falls back to Endfield's own colours instead of doing nothing.
-
+- Theme (`@t3labs/ohmydsh-theme` 0.1.5): the Endfield look and its glass composer now switch on whatever the colour choice is. On a computer that follows Omarchy by default but has no Omarchy colours (Omarchy not running, a fresh profile), the look now falls back to Endfield's own colours instead of doing nothing.
 ## 0.1.16
-
 Automatic follow-up release. Everything below passed the full install, boot and upgrade test before it was released.
-
 - dsh-notify-me 1.28.3 -> 1.28.5 ([npm](https://www.npmjs.com/package/dsh-notify-me/v/1.28.5))
 - dsh-plugin-subscriptions 0.9.15 -> 0.9.16 ([npm](https://www.npmjs.com/package/dsh-plugin-subscriptions/v/0.9.16))
-
 ## 0.1.15
-
 Automatic follow-up release. Everything below passed the full install, boot and upgrade test before it was released.
-
 - dsh-notify-me 1.28.2 -> 1.28.3 ([npm](https://www.npmjs.com/package/dsh-notify-me/v/1.28.3))
-
 ## 0.1.14
-
 Automatic follow-up release. Everything below passed the full install, boot and upgrade test before it was released.
-
 - dsh-context 0.87.2 -> 0.88.0 ([npm](https://www.npmjs.com/package/dsh-context/v/0.88.0))
-
 ## 0.1.13
-
 Automatic follow-up release. Everything below passed the full install, boot and upgrade test before it was released.
-
 - dsh-notify-me 1.27.1 -> 1.28.2 ([npm](https://www.npmjs.com/package/dsh-notify-me/v/1.28.2))
-
 ## 0.1.12
-
 Automatic follow-up release. Everything below passed the full install, boot and upgrade test before it was released.
-
 - dsh-context 0.87.1 -> 0.87.2 ([npm](https://www.npmjs.com/package/dsh-context/v/0.87.2))
 - dsh-notify-me 1.25.0 -> 1.27.1 ([npm](https://www.npmjs.com/package/dsh-notify-me/v/1.27.1))
-
 ## 0.1.11
-
 Automatic follow-up release. Everything below passed the full install, boot and upgrade test before it was released.
-
 - dsh-better-sidebar 0.32.1 -> 0.33.0 ([npm](https://www.npmjs.com/package/dsh-better-sidebar/v/0.33.0))
 - dsh-notify-me 1.24.0 -> 1.25.0 ([npm](https://www.npmjs.com/package/dsh-notify-me/v/1.25.0))
-
 ## 0.1.10
-
+- Theme (`@t3labs/ohmydsh-theme` 0.1.5): a Glass setting is back, and now works with any look and any colours. Settings > Theme > Look > Glass picks Off, Subtle, Standard or Strong for this browser, or set `glass: auto | off | subtle | standard | strong` on the `dsh-theme` row for every device. The composer, the sidebar and the open right panel become see-through (the open panel also blurs what is behind it; the composer never blurs, so the send-button tooltip stays put), in the colours of your Omarchy theme or palette. The default `auto` changes nothing: Standard with the Endfield look, Off with the Stock look. Honours reduce-transparency. Credit: the tiers follow the community theme dsh-theme-endfield (see the theme's NOTICE).
 - GenUI can preview social posts before they are published (temporary patch until upstream releases [omdsh-dev/dsh-genui#470](https://github.com/omdsh-dev/dsh-genui/pull/470)). `x-post` shows an X post or a whole thread the way X does, one card per post joined by the thread line, each with X's character counter (links count as 23, emoji and CJK as 2; amber near 280, red past it). `linkedin-post` shows a LinkedIn feed post cut at "…see more" (about 210 characters on desktop, 140 on mobile, or 3 lines, whichever comes first), says how many characters show above the fold, expands in place and switches between desktop and mobile. Both follow the light or dark theme; line breaks are kept exactly as typed.
 
 ### Followed upstream

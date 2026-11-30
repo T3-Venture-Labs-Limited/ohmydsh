@@ -28,7 +28,7 @@ export type StudioIntent =
 interface Bus {
   pending: StudioIntent | undefined
   listeners: Set<(intent: StudioIntent) => void>
-  /** Registered by the boot bundle: reveals the Studio surface (the right-sidebar tab). */
+  /** Registered by the boot bundle: delivers the intent to the page store and opens the Studio panel (`selectPanel`). */
   opener: ((intent: StudioIntent) => void) | undefined
   /** Registered by the boot bundle when the workspace navigation service exists: opens a chat by session id. */
   chatOpener?: ((sessionId: string) => void) | undefined
@@ -37,11 +37,15 @@ interface Bus {
 const bus = (): Bus => sharedState<Bus>('studioBus', () => ({ pending: undefined, listeners: new Set(), opener: undefined }))
 
 export const studioBus = {
-  /** Ask Studio to do something; reveals the surface when nothing is mounted. */
+  /**
+   * Ask Studio to do something. The opener (boot bundle) applies the intent to the page store and opens the panel, so nothing needs
+   * to be mounted. Listeners (views that need more than the store) get it too; an intent the store cannot finish alone
+   * (`video`: the HyperFrames hand-off) stays pending until a listener subscribes.
+   */
   emit(intent: StudioIntent): void {
     const b = bus()
-    if (b.listeners.size === 0) { b.pending = intent; b.opener?.(intent); return }
     b.opener?.(intent)
+    if (b.listeners.size === 0) { if (b.opener === undefined || intent.tab === 'video') b.pending = intent; return }
     for (const listener of b.listeners) listener(intent)
   },
   /** A mounted workbench consumes intents; a pending one (emitted before mount) is delivered on subscribe. */

@@ -52,10 +52,11 @@ import {
 } from '../shared.js'
 import { validateComfyUIWorkflowJson } from '../comfyui-workflow.js'
 import type { LocaleService } from './locale-service.js'
-import { StudioSurface, StudioToolView } from './workbench-loader.js'
+import { StudioToolView } from './workbench-loader.js'
+import { registerPlacement, type PlacementCtx } from './page/placement.js'
 import { createPushTransport } from '../kit/push/transport.js'
 import { sharedState } from './shared-state.js'
-import { studioBus, type StudioIntent } from './studio-bus.js'
+import { studioBus } from './studio-bus.js'
 import { DICT, type DictKey } from './plugin-i18n.js'
 import { PLUGIN_STYLE } from './plugin-style.js'
 import { STUDIO_STYLE } from './studio-style.js'
@@ -137,29 +138,6 @@ interface SettingsFace {
 }
 type SettingsCardProps = PropsRuntime<'settings.plugins.tab'> & InjectFace<SettingsFace>
 type SlotInject = (key: string, factory: () => () => void) => void
-
-/** Right-sidebar tab-type registration id (DSH 0.1.5 `sidebarRightTabs`). */
-const SIDEBAR_STUDIO_TAB_ID = 'dsh-studio/studio'
-/** The tab kind: a page type opened by kind, recognizing no resource address. */
-const SIDEBAR_STUDIO_TAB_KIND = 'dsh-studio-studio'
-/**
- * Runtime face of DSH 0.1.5's `sidebarRightTabs` service (stage one of a
- * right-sidebar tab type's registration). Kept local and duck-typed: hosts
- * without the service never reach this code (deferred inject).
- */
-interface SidebarRightTabsFace {
-  register(definition: {
-    id: string
-    kind: string
-    priority?: string
-    title: (address: string) => string
-    guide?: ReadonlyArray<{ order: number; title: () => string; description?: () => string }>
-  }): () => void
-}
-
-
-
-
 
 /**
  * Required browser services. The settings form reader is deliberately absent:
@@ -344,45 +322,9 @@ export function apply(ctx: Context): void {
     }, (props: { phase: 'preparing' | 'start' | 'result'; block: unknown }) => <StudioToolView toolName={key} phase={props.phase} block={props.block} />))
   }
 
-  // 4. Full workbench as a conversation view tab.
-  ;(ctx.slots.inject as SlotInject)('conversation.view', () => register({
-    name: 'conversation.view',
-    id: 'studio',
-    order: 20,
-    label: () => 'Studio',
-  }, () => <StudioSurface inSidebar={false} />))
-
-  // 5. Right-sidebar Studio tab: the compact workbench (composer + jobs + recent + gallery) beside the conversation.
-  // Two-stage registration as ui-sidebar-documentpreview does it: the type into `sidebarRightTabs`, the body into the
-  // keyed seat. Deferred injection keeps hosts without the service booting; the conversation view stays available.
-  ;(ctx.inject as unknown as (services: string[], callback: (owner: Context) => void) => void)(
-    ['sidebarRightTabs'],
-    (owner) => {
-      const sidebarTabs = owner.get('sidebarRightTabs') as SidebarRightTabsFace
-      const sidebarTitle = (): string => 'Studio'
-      owner.effect(() => sidebarTabs.register({
-        id: SIDEBAR_STUDIO_TAB_ID,
-        kind: SIDEBAR_STUDIO_TAB_KIND,
-        priority: 'extension',
-        title: () => sidebarTitle(),
-        guide: [{ order: 100, title: () => sidebarTitle() }],
-      }), 'dsh-studio: sidebar studio tab type')
-      const ownerRegister = owner.slots.register.bind(owner.slots) as unknown as (options: object, component: unknown) => () => void
-      ;(owner.slots.inject as (key: string, factory: () => () => void) => void)('sidebar.right.pane.tab', () => ownerRegister({
-        name: 'sidebar.right.pane.tab',
-        key: SIDEBAR_STUDIO_TAB_ID,
-      }, () => <StudioSurface inSidebar />))
-      // "Open in Studio" from tool cards and other surfaces: reveal the sidebar tab, then deliver the intent.
-      ;(owner.inject as unknown as (services: string[], callback: (o: Context) => void) => void)(['sidebarRight'], (srOwner) => {
-        const sidebar = srOwner.get('sidebarRight') as { openTab?: (kind: string) => void } | undefined
-        if (typeof sidebar?.openTab !== 'function') return
-        srOwner.effect(() => {
-          studioBus.setOpener((_intent: StudioIntent) => { try { sidebar.openTab!(SIDEBAR_STUDIO_TAB_KIND) } catch { /* tab type not registered yet */ } })
-          return () => { studioBus.setOpener(undefined) }
-        }, 'dsh-studio: open-in-studio bridge')
-      })
-    },
-  )
+  // 4. Studio lives in its own page: a left-menu entry + keyed `main` panel (no conversation tab, no right-sidebar tab), the scope bridge
+  // and the "Open in Studio" opener. See page/placement.tsx.
+  registerPlacement(ctx as unknown as PlacementCtx)
 }
 
 function asCredentialsRemote(value: unknown): CredentialsRemote | undefined {

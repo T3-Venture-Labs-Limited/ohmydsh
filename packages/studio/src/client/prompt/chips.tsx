@@ -5,7 +5,7 @@ import { STYLES, type StylePrompt } from '../workbench/styles-data.js'
 import type { ParamSpec, ParamValue } from '../workbench/types.js'
 import { gridKeyDown } from './grid-nav.js'
 import { prt } from './i18n.js'
-import { IconAspect, IconAudio, IconCheck, IconGauge, IconImagePlus, IconMove, IconSettings, IconStyle, IconTimer } from './icons.js'
+import { IconAudio, IconCheck, IconGauge, IconImagePlus, IconMove, IconSettings, IconStyle, IconTimer } from './icons.js'
 import { isVisible } from '../workbench/params-form.js'
 import { ratioBox, type CountRange, type DurationSteps, type EditMode, type ScaleOption } from './params.js'
 

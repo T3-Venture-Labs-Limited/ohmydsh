@@ -9,6 +9,7 @@ import { defineTool, type ToolResult } from '@deepseek-ai/dsh-tools'
 import { AdapterError, ACTIVE_JOB_STATES, type ProviderId, capabilitiesFor, mediaKindOf, type AssetRecord, type JobRecord, type MediaKind, type Operation } from '../contracts.js'
 import type { StudioCore } from '../core.js'
 import { parseOperationRequest } from '../request.js'
+import { normalizeRoot } from '../sessions.js'
 import { expandCanvas } from '../assets/masks.js'
 import { HttpError } from '../routes/http.js'
 
@@ -57,6 +58,8 @@ export interface ReferenceSelectors { source_attachment_id?: string; source_atta
 interface ToolEnv {
   ctx: Context; core: StudioCore
   sessionOf(exec: unknown): string | undefined
+  /** The session's working directory (its workspace), when the host can tell. Recorded on what the tool makes as `workspaceRoot`. */
+  workspaceOf?(exec: unknown): string | undefined
   attachImage?(asset: AssetRecord): Promise<ImageAttachmentRef | undefined>
   /** Resolve conversation attachments, or workspace files to image bytes (the legacy studio_edit sources). */
   resolveReferences?(selectors: ReferenceSelectors, exec: unknown): Promise<{ data: Uint8Array; mediaType: string }[]>
@@ -184,7 +187,7 @@ export function registerV2Tools(env: ToolEnv): void {
       let request
       try {
         const placeholder = body.modelId ?? 'auto:auto'
-        request = parseOperationRequest({ ...body, modelId: placeholder }, 'agent', env.sessionOf(exec))
+        request = parseOperationRequest({ ...body, modelId: placeholder }, 'agent', env.sessionOf(exec), env.sessionOf(exec) === undefined ? undefined : normalizeRoot(env.workspaceOf?.(exec)))
       } catch (error) { throw new Error(error instanceof HttpError ? `${error.code}: ${error.message}` : String(error)) }
       if (args.model === undefined) {
         const kind: MediaKind = args.op === 'animate' || args.op === 'extend' || args.op === 'restyle' ? 'video' : (str(args.source) !== undefined && (core.db.getAsset(str(args.source)!)?.kind === 'video')) ? 'video' : ('duration' in paramsIn) ? 'video' : 'image'

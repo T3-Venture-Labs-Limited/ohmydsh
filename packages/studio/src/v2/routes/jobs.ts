@@ -4,6 +4,7 @@ import { AdapterError, type JobRecord } from '../contracts.js'
 import type { StudioCore } from '../core.js'
 import { HttpError, fail, json, readJson, sameOrigin, url } from './http.js'
 import { parseOperationRequest } from '../request.js'
+import { SESSION_ID, type SessionDirectory } from '../sessions.js'
 
 /** Compact view for lists and SSE: never includes the full request body (it can contain large params). */
 export function jobView(job: JobRecord) {
@@ -11,26 +12,45 @@ export function jobView(job: JobRecord) {
     id: job.id, state: job.state, op: job.op, modelId: job.modelId, provider: job.provider, createdAt: job.createdAt, updatedAt: job.updatedAt,
     ...(job.startedAt === undefined ? {} : { startedAt: job.startedAt }), ...(job.finishedAt === undefined ? {} : { finishedAt: job.finishedAt }),
     ...(job.progress === undefined ? {} : { progress: job.progress }), ...(job.message === undefined ? {} : { message: job.message }), ...(job.error === undefined ? {} : { error: job.error }),
-    assetIds: job.assetIds, origin: job.origin, prompt: job.request.prompt ?? '', ...(job.estimateUsd === undefined ? {} : { estimateUsd: job.estimateUsd }),
+    assetIds: job.assetIds, origin: job.origin, ...(job.sessionId === undefined ? {} : { sessionId: job.sessionId }), ...(job.request.workspaceRoot === undefined ? {} : { workspaceRoot: job.request.workspaceRoot }), prompt: job.request.prompt ?? '', ...(job.estimateUsd === undefined ? {} : { estimateUsd: job.estimateUsd }),
     ...(job.costUsd === undefined ? {} : { costUsd: job.costUsd, costSource: job.costSource }), attempt: job.attempt,
   }
 }
 
-export async function serveJobApi(core: StudioCore, req: IncomingMessage, res: ServerResponse, path: string): Promise<void> {
+/**
+ * The session a UI request says it belongs to, checked against the host's own session list. Absent means "no session". The workspace is
+ * NOT taken from the body: it is the working directory the host knows for that session.
+ */
+async function sessionScope(raw: unknown, sessions: SessionDirectory | undefined): Promise<{ sessionId?: string; workspaceRoot?: string }> {
+  const id = typeof raw === 'object' && raw !== null ? (raw as { sessionId?: unknown }).sessionId : undefined
+  if (id === undefined || id === null) return {}
+  if (typeof id !== 'string' || !SESSION_ID.test(id)) throw new HttpError(400, 'invalid-request', 'sessionId must be a session id')
+  const session = await sessions?.get(id)
+  if (session === undefined) throw new HttpError(400, 'unknown-session', 'The host does not know this session')
+  return { sessionId: session.id, ...(session.cwd === undefined ? {} : { workspaceRoot: session.cwd }) }
+}
+
+export async function serveJobApi(core: StudioCore, req: IncomingMessage, res: ServerResponse, path: string, sessions?: SessionDirectory): Promise<void> {
   const method = req.method ?? 'GET'
   if (method !== 'GET' && method !== 'HEAD' && !sameOrigin(req)) return fail(res, 403, 'origin-rejected')
   try {
     if (path === '/jobs' && method === 'GET') {
       const p = url(req).searchParams
       const states = p.get('state')?.split(',').filter(Boolean) as JobRecord['state'][] | undefined
-      return json(res, 200, { jobs: core.db.listJobs({ ...(states === undefined ? {} : { states }), limit: Number(p.get('limit') ?? 100) }).map(jobView) })
+      const session = p.get('session')
+      if (session !== null && !SESSION_ID.test(session)) throw new HttpError(400, 'invalid-request', 'session must be a session id')
+      return json(res, 200, { jobs: core.db.listJobs({ ...(states === undefined ? {} : { states }), ...(session === null ? {} : { sessionId: session }), limit: Number(p.get('limit') ?? 100) }).map(jobView) })
     }
     if (path === '/estimate' && method === 'POST') {
-      const request = parseOperationRequest(await readJson(req), 'ui')
+      const body = await readJson(req)
+      const scope = await sessionScope(body, sessions)
+      const request = parseOperationRequest(body, 'ui', scope.sessionId, scope.workspaceRoot)
       return json(res, 200, await core.runner.preview(request))
     }
     if (path === '/jobs' && method === 'POST') {
-      const request = parseOperationRequest(await readJson(req), 'ui')
+      const body = await readJson(req)
+      const scope = await sessionScope(body, sessions)
+      const request = parseOperationRequest(body, 'ui', scope.sessionId, scope.workspaceRoot)
       const job = await core.runner.submit(request)
       return json(res, 202, { job: jobView(job) })
     }

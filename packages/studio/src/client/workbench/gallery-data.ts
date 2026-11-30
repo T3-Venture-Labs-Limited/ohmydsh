@@ -16,8 +16,16 @@ export function patchCached(id: string, patch: Partial<AssetRecord>): void {
   assetCache.set(state => (state[id] === undefined ? state : { ...state, [id]: { ...state[id]!, ...patch } }))
 }
 
+/** Same normalisation the host applies to a workspace root, minus the filesystem part: no trailing slash. */
+export const sameRoot = (a: string | undefined, b: string | undefined): boolean => a !== undefined && b !== undefined && a.replace(/\/+$/, '') === b.replace(/\/+$/, '')
+
 export function matches(asset: AssetRecord, query: AssetQuery): boolean {
   if (asset.deletedAt !== undefined) return false
+  // A new asset is the newest one: with oldest-first it belongs to the end of the list, which is not loaded yet.
+  if (query.sort === 'oldest') return false
+  if (query.session !== undefined && asset.sessionId !== query.session) return false
+  if (query.workspace !== undefined && !sameRoot(asset.workspaceRoot, query.workspace)) return false
+  if (query.noSession === true && asset.sessionId !== undefined) return false
   if (query.kind !== undefined && asset.kind !== query.kind) return false
   if (query.favorite === true && !asset.favorite) return false
   if (query.fromChats === true && asset.source !== 'agent' && asset.sessionId === undefined) return false

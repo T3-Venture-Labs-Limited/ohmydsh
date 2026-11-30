@@ -4,9 +4,12 @@ import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import type { AssetEdge, AssetRecord, EdgeRole, JobRecord, JobState, MediaKind, OperationRequest } from '../contracts.js'
 
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
 
-const MIGRATIONS: readonly string[] = [
+/** A migration is SQL text or a function that runs inside the migration transaction (for steps that must look at the current shape first). */
+type Migration = string | ((db: DatabaseSync) => void)
+
+export const MIGRATIONS: readonly Migration[] = [
   `
   CREATE TABLE assets(
     id TEXT PRIMARY KEY, sha256 TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('image','video')),
@@ -67,7 +70,27 @@ const MIGRATIONS: readonly string[] = [
   CREATE INDEX assets_source_created ON assets(source, created_at DESC);
   CREATE INDEX assets_session ON assets(session_id) WHERE session_id IS NOT NULL;
   `,
+  // v3: `workspace_root` is the session's working directory at the time the asset was made (the "This workspace" filter); `workspace_path`
+  // goes back to meaning what it says, the file the image was saved to. Cheap and local to SQLite: rows that only a live session lookup can
+  // attribute are filled in later by the background scope backfill (scope-backfill.ts), never here, so the first start stays fast.
+  migrateToV3,
 ]
+
+function migrateToV3(db: DatabaseSync): void {
+  const columns = db.prepare('PRAGMA table_info(assets)').all() as { name: string }[]
+  if (!columns.some(c => c.name === 'workspace_root')) db.exec('ALTER TABLE assets ADD COLUMN workspace_root TEXT')
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS assets_workspace ON assets(workspace_root, created_at DESC) WHERE workspace_root IS NOT NULL;
+    CREATE INDEX IF NOT EXISTS jobs_session ON jobs(session_id, updated_at DESC) WHERE session_id IS NOT NULL;
+  `)
+  // Agent capture used to store the session's cwd in `workspace_path`: that is the workspace root, not a saved file.
+  db.exec(`UPDATE assets SET workspace_root = rtrim(workspace_path, '/'), workspace_path = NULL
+    WHERE workspace_root IS NULL AND source = 'agent' AND workspace_path IS NOT NULL AND substr(workspace_path, 1, 1) = '/' AND rtrim(workspace_path, '/') <> ''`)
+  // Legacy gallery imports carried the workspace path of the old gallery, which was the workspace root as well (it stays in workspace_path too).
+  db.exec(`UPDATE assets SET workspace_root = rtrim(workspace_path, '/')
+    WHERE workspace_root IS NULL AND workspace_path IS NOT NULL AND substr(workspace_path, 1, 1) = '/' AND rtrim(workspace_path, '/') <> ''
+      AND EXISTS(SELECT 1 FROM tags t WHERE t.asset_id = assets.id AND t.tag = 'legacy')`)
+}
 
 export interface AssetQuery {
   query?: string
@@ -84,6 +107,16 @@ export interface AssetQuery {
   source?: AssetRecord['source']
   /** Assets that came out of a chat: collected from an agent tool result, or made by a Studio tool call with a session. */
   fromChats?: boolean
+  /** Only assets made in this session. */
+  sessionId?: string
+  /** Only assets made in this workspace (the session's cwd, normalised). */
+  workspaceRoot?: string
+  /** Only assets that belong to no session (imports, renders, legacy). */
+  noSession?: boolean
+  /** `newest` (default) or `oldest` first. */
+  sort?: 'newest' | 'oldest'
+  /** Cursor: continue after this position in the sort order (`<createdAt>` or `<createdAt>:<id>`). */
+  before?: { createdAt: number; id?: string }
   includeDeleted?: boolean
   limit?: number
   offset?: number
@@ -113,7 +146,8 @@ export class StudioDb {
     for (let v = row.user_version; v < MIGRATIONS.length; v++) {
       this.db.exec('BEGIN')
       try {
-        this.db.exec(MIGRATIONS[v]!)
+        const step = MIGRATIONS[v]!
+        if (typeof step === 'string') this.db.exec(step); else step(this.db)
         this.db.exec(`PRAGMA user_version = ${String(v + 1)}`)
         this.db.exec('COMMIT')
       } catch (error) { this.db.exec('ROLLBACK'); throw error }
@@ -128,14 +162,14 @@ export class StudioDb {
   // ---------- assets ----------
   insertAsset(asset: AssetRecord, edges: readonly AssetEdge[] = []): void {
     this.transaction(() => {
-      this.stmt(`INSERT INTO assets(id,sha256,kind,ext,mime,bytes,width,height,duration_ms,fps,has_audio,codec,poster_sha,created_at,source,job_id,op,provider,model_id,prompt,negative_prompt,params_json,seed,cost_usd,title,favorite,rating,deleted_at,session_id,workspace_path,notes,origin_json)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+      this.stmt(`INSERT INTO assets(id,sha256,kind,ext,mime,bytes,width,height,duration_ms,fps,has_audio,codec,poster_sha,created_at,source,job_id,op,provider,model_id,prompt,negative_prompt,params_json,seed,cost_usd,title,favorite,rating,deleted_at,session_id,workspace_path,notes,origin_json,workspace_root)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
         asset.id, asset.sha256, asset.kind, asset.ext, asset.mime, asset.bytes,
         asset.width ?? null, asset.height ?? null, asset.durationMs ?? null, asset.fps ?? null, asset.hasAudio === undefined ? null : asset.hasAudio ? 1 : 0, asset.codec ?? null, asset.posterSha ?? null,
         asset.createdAt, asset.source, asset.jobId ?? null, asset.op ?? null, asset.provider ?? null, asset.modelId ?? null,
         asset.prompt ?? null, asset.negativePrompt ?? null, asset.params === undefined ? null : JSON.stringify(asset.params), asset.seed ?? null,
         asset.costUsd ?? null, asset.title ?? null, asset.favorite ? 1 : 0, asset.rating ?? null, asset.deletedAt ?? null,
-        asset.sessionId ?? null, asset.workspacePath ?? null, asset.notes ?? null, asset.origin === undefined ? null : JSON.stringify(asset.origin))
+        asset.sessionId ?? null, asset.workspacePath ?? null, asset.notes ?? null, asset.origin === undefined ? null : JSON.stringify(asset.origin), asset.workspaceRoot ?? null)
       for (const edge of edges) this.addEdge(edge)
       for (const tag of asset.tags) this.stmt('INSERT OR IGNORE INTO tags(asset_id,tag) VALUES(?,?)').run(asset.id, tag)
       this.reindex(asset.id)
@@ -166,13 +200,14 @@ export class StudioDb {
     return row === undefined ? undefined : this.toAsset(row)
   }
 
-  updateAsset(id: string, patch: { title?: string | null; favorite?: boolean; rating?: number | null; notes?: string | null; workspacePath?: string | null; posterSha?: string | null }): void {
+  updateAsset(id: string, patch: { title?: string | null; favorite?: boolean; rating?: number | null; notes?: string | null; workspacePath?: string | null; workspaceRoot?: string | null; posterSha?: string | null }): void {
     const sets: string[] = []; const values: (string | number | null)[] = []
     if (patch.title !== undefined) { sets.push('title=?'); values.push(patch.title) }
     if (patch.favorite !== undefined) { sets.push('favorite=?'); values.push(patch.favorite ? 1 : 0) }
     if (patch.rating !== undefined) { sets.push('rating=?'); values.push(patch.rating) }
     if (patch.notes !== undefined) { sets.push('notes=?'); values.push(patch.notes) }
     if (patch.workspacePath !== undefined) { sets.push('workspace_path=?'); values.push(patch.workspacePath) }
+    if (patch.workspaceRoot !== undefined) { sets.push('workspace_root=?'); values.push(patch.workspaceRoot) }
     if (patch.posterSha !== undefined) { sets.push('poster_sha=?'); values.push(patch.posterSha) }
     if (sets.length === 0) return
     this.db.prepare(`UPDATE assets SET ${sets.join(',')} WHERE id=?`).run(...values, id)
@@ -224,7 +259,7 @@ export class StudioDb {
     return { nodes, edges }
   }
 
-  queryAssets(q: AssetQuery): { items: AssetRecord[]; total: number } {
+  queryAssets(q: AssetQuery): { items: AssetRecord[]; total: number; nextBefore?: string } {
     const where: string[] = []; const args: (string | number)[] = []
     let from = 'assets a'
     if (q.query !== undefined && q.query.trim().length > 0) {
@@ -239,15 +274,31 @@ export class StudioDb {
     if (q.tag !== undefined) { where.push('EXISTS(SELECT 1 FROM tags t WHERE t.asset_id=a.id AND t.tag=?)'); args.push(q.tag.toLowerCase()) }
     if (q.modelId !== undefined) { where.push('a.model_id=?'); args.push(q.modelId) }
     if (q.provider !== undefined) { where.push('a.provider=?'); args.push(q.provider) }
+    if (q.sessionId !== undefined) { where.push('a.session_id=?'); args.push(q.sessionId) }
+    if (q.workspaceRoot !== undefined) { where.push('a.workspace_root=?'); args.push(q.workspaceRoot) }
+    if (q.noSession === true) where.push('a.session_id IS NULL')
     if (q.since !== undefined) { where.push('a.created_at>=?'); args.push(q.since) }
     if (q.until !== undefined) { where.push('a.created_at<?'); args.push(q.until) }
     if (q.collection !== undefined) { where.push('EXISTS(SELECT 1 FROM collection_items ci WHERE ci.asset_id=a.id AND ci.collection_id=?)'); args.push(q.collection) }
     if (q.parentOf !== undefined) { where.push('EXISTS(SELECT 1 FROM asset_edges e WHERE e.child_id=a.id AND e.parent_id=?)'); args.push(q.parentOf) }
     const clause = where.length === 0 ? '' : `WHERE ${where.join(' AND ')}`
     const total = (this.db.prepare(`SELECT COUNT(*) AS n FROM ${from} ${clause}`).get(...args) as { n: number }).n
+    // The cursor only narrows the page, not the total: `total` stays "everything this filter matches".
+    const oldest = q.sort === 'oldest'
+    const page = [...where]; const pageArgs = [...args]
+    if (q.before !== undefined) {
+      const op = oldest ? '>' : '<'
+      if (q.before.id === undefined) { page.push(`a.created_at${op}?`); pageArgs.push(q.before.createdAt) }
+      else { page.push(`(a.created_at${op}? OR (a.created_at=? AND a.id${op}?))`); pageArgs.push(q.before.createdAt, q.before.createdAt, q.before.id) }
+    }
     const limit = Math.min(Math.max(q.limit ?? 50, 1), 500)
-    const rows = this.db.prepare(`SELECT a.* FROM ${from} ${clause} ORDER BY a.created_at DESC, a.id DESC LIMIT ? OFFSET ?`).all(...args, limit, q.offset ?? 0) as unknown as Row[]
-    return { items: rows.map(row => this.toAsset(row)), total }
+    const order = oldest ? 'a.created_at ASC, a.id ASC' : 'a.created_at DESC, a.id DESC'
+    const rows = this.db.prepare(`SELECT a.* FROM ${from} ${page.length === 0 ? '' : `WHERE ${page.join(' AND ')}`} ORDER BY ${order} LIMIT ? OFFSET ?`).all(...pageArgs, limit + 1, q.offset ?? 0) as unknown as Row[]
+    // One extra row tells whether another page follows; the cursor is the last row of THIS page.
+    const more = rows.length > limit
+    const items = rows.slice(0, limit).map(row => this.toAsset(row))
+    const last = items[items.length - 1]
+    return { items, total, ...(more && last !== undefined ? { nextBefore: `${String(last.createdAt)}:${last.id}` } : {}) }
   }
 
   /** Spend per UTC day and provider over assets with a recorded cost. */
@@ -259,6 +310,28 @@ export class StudioDb {
   storageStats(): { count: number; bytes: number; images: number; videos: number } {
     const r = this.stmt(`SELECT COUNT(*) AS count, COALESCE(SUM(bytes),0) AS bytes, SUM(kind='image') AS images, SUM(kind='video') AS videos FROM assets WHERE deleted_at IS NULL`).get() as { count: number; bytes: number; images: number | null; videos: number | null }
     return { count: r.count, bytes: r.bytes, images: r.images ?? 0, videos: r.videos ?? 0 }
+  }
+
+  /** The galleries "scopes": sessions and workspaces that own assets, and how many assets belong to no session. Live assets only. */
+  scopes(limit = 200): { sessions: { id: string; workspaceRoot?: string; count: number; lastAt: number }[]; workspaces: { root: string; count: number; lastAt: number }[]; noSession: number } {
+    const cap = Math.min(Math.max(limit, 1), 1000)
+    const sessions = (this.stmt(`SELECT a.session_id AS id, COUNT(*) AS count, MAX(a.created_at) AS lastAt,
+        (SELECT b.workspace_root FROM assets b WHERE b.session_id = a.session_id AND b.deleted_at IS NULL AND b.workspace_root IS NOT NULL ORDER BY b.created_at DESC LIMIT 1) AS workspaceRoot
+      FROM assets a WHERE a.deleted_at IS NULL AND a.session_id IS NOT NULL GROUP BY a.session_id ORDER BY lastAt DESC, id LIMIT ?`).all(cap) as { id: string; count: number; lastAt: number; workspaceRoot: string | null }[])
+      .map(r => ({ id: r.id, count: r.count, lastAt: r.lastAt, ...(r.workspaceRoot === null ? {} : { workspaceRoot: r.workspaceRoot }) }))
+    const workspaces = this.stmt(`SELECT workspace_root AS root, COUNT(*) AS count, MAX(created_at) AS lastAt FROM assets
+      WHERE deleted_at IS NULL AND workspace_root IS NOT NULL GROUP BY workspace_root ORDER BY lastAt DESC, root LIMIT ?`).all(cap) as { root: string; count: number; lastAt: number }[]
+    const noSession = (this.stmt('SELECT COUNT(*) AS n FROM assets WHERE deleted_at IS NULL AND session_id IS NULL').get() as { n: number }).n
+    return { sessions, workspaces, noSession }
+  }
+
+  /** Session ids that have assets without a workspace yet (input of the background scope backfill). */
+  sessionsWithoutWorkspace(limit = 5000): string[] {
+    return (this.stmt('SELECT DISTINCT session_id AS id FROM assets WHERE session_id IS NOT NULL AND workspace_root IS NULL ORDER BY id LIMIT ?').all(limit) as { id: string }[]).map(r => r.id)
+  }
+  /** Give every asset of a session that has no workspace yet this root. Returns how many rows changed. */
+  setSessionWorkspace(sessionId: string, root: string): number {
+    return Number(this.stmt('UPDATE assets SET workspace_root=? WHERE session_id=? AND workspace_root IS NULL').run(root, sessionId).changes)
   }
 
   // ---------- collections ----------
@@ -303,10 +376,11 @@ export class StudioDb {
       job.error === undefined ? null : JSON.stringify(job.error), job.attempt, JSON.stringify(job.assetIds), job.agentJobId ?? null, job.estimateUsd ?? null, job.costUsd ?? null, job.costSource ?? null, job.id)
   }
   getJob(id: string): JobRecord | undefined { const r = this.stmt('SELECT * FROM jobs WHERE id=?').get(id) as JobRow | undefined; return r === undefined ? undefined : toJob(r) }
-  listJobs(options: { states?: readonly JobState[]; since?: number; limit?: number } = {}): JobRecord[] {
+  listJobs(options: { states?: readonly JobState[]; since?: number; limit?: number; sessionId?: string } = {}): JobRecord[] {
     const where: string[] = []; const args: (string | number)[] = []
     if (options.states !== undefined && options.states.length > 0) { where.push(`state IN (${options.states.map(() => '?').join(',')})`); args.push(...options.states) }
     if (options.since !== undefined) { where.push('updated_at > ?'); args.push(options.since) }
+    if (options.sessionId !== undefined) { where.push('session_id = ?'); args.push(options.sessionId) }
     const clause = where.length === 0 ? '' : `WHERE ${where.join(' AND ')}`
     return (this.db.prepare(`SELECT * FROM jobs ${clause} ORDER BY updated_at DESC LIMIT ?`).all(...args, Math.min(options.limit ?? 100, 500)) as unknown as JobRow[]).map(toJob)
   }
@@ -338,6 +412,7 @@ export class StudioDb {
     if (row.deleted_at !== null) opt.deletedAt = row.deleted_at
     if (row.session_id !== null) opt.sessionId = row.session_id
     if (row.workspace_path !== null) opt.workspacePath = row.workspace_path
+    if (row.workspace_root !== null) opt.workspaceRoot = row.workspace_root
     if (row.notes !== null) opt.notes = row.notes
     if (row.origin_json !== null) { try { opt.origin = JSON.parse(row.origin_json) } catch { /* unreadable origin: show the asset without it */ } }
     return asset
@@ -349,7 +424,7 @@ interface Row {
   fps: number | null; has_audio: number | null; codec: string | null; poster_sha: string | null; created_at: number; source: AssetRecord['source']
   job_id: string | null; op: string | null; provider: string | null; model_id: string | null; prompt: string | null; negative_prompt: string | null
   params_json: string | null; seed: number | null; cost_usd: number | null; title: string | null; favorite: number; rating: number | null; deleted_at: number | null
-  session_id: string | null; workspace_path: string | null; notes: string | null; origin_json: string | null
+  session_id: string | null; workspace_path: string | null; notes: string | null; origin_json: string | null; workspace_root: string | null
 }
 interface EdgeRow { child_id: string; parent_id: string; role: EdgeRole; ord: number }
 const toEdge = (r: EdgeRow): AssetEdge => ({ childId: r.child_id, parentId: r.parent_id, role: r.role, ord: r.ord })

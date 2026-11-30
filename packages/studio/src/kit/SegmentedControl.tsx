@@ -1,5 +1,6 @@
-// SegmentedControl: a tablist of equal-width segments with one sliding indicator (WAI-ARIA tabs keyboard model).
-import { useEffect, useRef } from 'react'
+// SegmentedControl: a tablist of segments with one sliding indicator (WAI-ARIA tabs keyboard model). Segments are equal-width by
+// default; `sizing="content"` lets each segment take its own width and the indicator follows the measured selected tab.
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { cx } from './cx.ts'
 
@@ -48,14 +49,35 @@ export interface SegmentedControlProps<Value extends string> {
   label: string
   disabled?: boolean
   className?: string | undefined
+  /** `equal` (default): every segment the same width. `content`: each segment as wide as its label, icon and count. */
+  sizing?: 'equal' | 'content'
 }
 
 /** Controlled segmented control; `onChange` never fires with the value already selected. */
 export function SegmentedControl<Value extends string>({
-  id, value, options, onChange, label, disabled = false, className,
+  id, value, options, onChange, label, disabled = false, className, sizing = 'equal',
 }: SegmentedControlProps<Value>) {
   const list = useRef<HTMLDivElement>(null)
   const selected = options.findIndex((option) => option.value === value)
+  const content = sizing === 'content'
+  const [box, setBox] = useState<{ x: number; w: number } | undefined>(undefined)
+
+  // Content-sized segments are unequal, so the indicator is placed from the selected tab's measured box.
+  useLayoutEffect(() => {
+    const root = list.current
+    if (!content || root === null) return
+    const measure = (): void => {
+      const tab = root.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+      const next = tab === null ? undefined : { x: tab.offsetLeft, w: tab.offsetWidth }
+      setBox((prev) => (prev?.x === next?.x && prev?.w === next?.w ? prev : next))
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(root)
+    for (const tab of root.querySelectorAll('[role="tab"]')) observer.observe(tab)
+    return () => { observer.disconnect() }
+  }, [content, value, options])
 
   // Keep keyboard focus on the selected tab after a walk key changes the value.
   useEffect(() => {
@@ -71,10 +93,14 @@ export function SegmentedControl<Value extends string>({
     if (target !== undefined && target.value !== value) onChange(target.value)
   }
 
-  const indicator = { '--dk-segment-count': String(options.length), '--dk-segment-index': String(Math.max(0, selected)) } as CSSProperties
+  const indicator = {
+    '--dk-segment-count': String(options.length),
+    '--dk-segment-index': String(Math.max(0, selected)),
+    ...(content && box !== undefined ? { '--dk-indicator-x': `${box.x}px`, '--dk-indicator-w': `${box.w}px` } : {}),
+  } as CSSProperties
 
   return (
-    <div ref={list} role="tablist" aria-label={label} className={cx('dk-segmented', className)} style={indicator}>
+    <div ref={list} role="tablist" aria-label={label} className={cx('dk-segmented', content && 'dk-segmented--content', className)} style={indicator}>
       <span aria-hidden="true" className="dk-segmented__indicator" />
       {options.map((option) => {
         const active = option.value === value

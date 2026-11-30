@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GAP, HEADER_HEIGHT, aspectOf, dayKey, dayLabel, justifyRows, layoutSections, locate, renderedTileCount, verticalNeighbour, visibleRows, visibleSections } from '../../../src/client/gallery/layout.js'
+import { GAP, HEADER_HEIGHT, anchorAt, anchorShift, aspectOf, dayKey, dayLabel, justifyRows, layoutSections, locate, renderedTileCount, verticalNeighbour, visibleRows, visibleSections } from '../../../src/client/gallery/layout.js'
 
 const ars = (n: number): number[] => Array.from({ length: n }, (_, i) => [1.5, 1, 0.75, 1.78, 1.33][i % 5]!)
 
@@ -87,5 +87,25 @@ describe('sections and the virtualisation window', () => {
     const lastRow = layout.sections[0]!.rows.length - 1
     const bottom = layout.sections[0]!.rows[lastRow]!.tiles[0]!
     expect(verticalNeighbour(layout, at.get(bottom.id)!, 1)).toBeUndefined()
+  })
+})
+
+describe('scroll anchor', () => {
+  const asset = (i: number, day = 0) => ({ id: `a${String(i)}`, createdAt: new Date(2026, 10, 30 - day, 12, 0, 60 - i).getTime(), width: 400, height: 300, kind: 'image' as const })
+  it('anchors on the first tile whose row reaches below the offset and reports how far it moved', () => {
+    const before = layoutSections(Array.from({ length: 30 }, (_, i) => asset(i)), 1000, 200, GAP)
+    const y = before.sections[0]!.top + HEADER_HEIGHT + before.sections[0]!.rows[3]!.top + 5
+    const anchor = anchorAt(before, y)
+    expect(anchor?.id).toBe(before.sections[0]!.rows[3]!.tiles[0]!.id)
+    // one new item at the top re-justifies; the anchor tile moves, and the shift is exactly its movement
+    const after = layoutSections([asset(99), ...Array.from({ length: 30 }, (_, i) => asset(i))], 1000, 200, GAP)
+    const shift = anchorShift(anchor, locate(after))
+    expect(shift).toBe(locate(after).get(anchor!.id)!.top - anchor!.top)
+    expect(anchorShift(anchor, locate(before))).toBe(0)
+    expect(anchorShift({ id: 'gone', top: 10 }, locate(after))).toBe(0)
+    expect(anchorShift(undefined, locate(after))).toBe(0)
+  })
+  it('has no anchor past the end', () => {
+    expect(anchorAt(layoutSections([], 1000, 200, GAP), 10)).toBeUndefined()
   })
 })

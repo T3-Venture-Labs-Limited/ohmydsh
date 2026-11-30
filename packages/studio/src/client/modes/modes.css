@@ -145,7 +145,6 @@
   .svm-expand .svm-hud { bottom: -46px; }
   .svm-viewbar { right: 8px; bottom: 8px; gap: 4px; }
   .svm-viewbar .svm-roundbtn { display: none; }
-  .svm-view .svs-btn[data-send="reference"] span { display: inline; }
   .svm-seg-b { padding: 0 9px; }
 }
 @media (prefers-reduced-motion: reduce) { .svm-drop { transition: none; } }

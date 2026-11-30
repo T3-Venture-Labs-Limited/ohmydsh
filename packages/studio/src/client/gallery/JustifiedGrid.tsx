@@ -6,7 +6,7 @@ import { IconCheck } from '../page/icons.js'
 import { IconMinus } from './icons.js'
 import { gt } from './i18n.js'
 import {
-  GAP, HEADER_HEIGHT, SKELETON_ARS, dayLabel, justifyRows, layoutSections, locate, verticalNeighbour, visibleRows, visibleSections,
+  GAP, HEADER_HEIGHT, SKELETON_ARS, anchorAt, anchorShift, dayLabel, justifyRows, layoutSections, locate, verticalNeighbour, visibleRows, visibleSections,
   type GridLayout, type Located,
 } from './layout.js'
 import type { SendTarget } from './send.js'
@@ -85,11 +85,26 @@ export const JustifiedGrid = forwardRef<GridHandle, JustifiedGridProps>(function
   }, [size.width, target])
 
   /* -------- scroll -------- */
+  // Scroll anchor: the tile at the top of the viewport. A live insert above it (or a re-justify) moves that tile, so the scroller is
+  // shifted by the same amount and what the user is looking at stays put. At the very top nothing is anchored: a new item shows up.
+  const layoutRef = useRef(layout)
+  const anchor = useRef<{ id: string; top: number } | undefined>(undefined)
+  const anchorFrom = (el: HTMLElement, from: GridLayout): { id: string; top: number } | undefined => (el.scrollTop > 0 ? anchorAt(from, el.scrollTop + HEADER_HEIGHT) : undefined)
   const onScroll = useCallback(() => {
     const el = scroller.current
-    if (el !== null) setScrollTop(el.scrollTop)
+    if (el === null) return
+    anchor.current = anchorFrom(el, layoutRef.current)
+    setScrollTop(el.scrollTop)
   }, [])
-  useEffect(() => { const el = scroller.current; if (el !== null) { el.scrollTop = 0; setScrollTop(0) } }, [resetKey])
+  useLayoutEffect(() => {
+    const el = scroller.current
+    layoutRef.current = layout
+    if (el === null) return
+    const shift = anchorShift(anchor.current, located)
+    if (shift !== 0 && el.scrollTop > 0) { el.scrollTop += shift; setScrollTop(el.scrollTop) }
+    anchor.current = anchorFrom(el, layout)
+  }, [layout, located])
+  useEffect(() => { const el = scroller.current; if (el !== null) { el.scrollTop = 0; setScrollTop(0); anchor.current = undefined } }, [resetKey])
 
   // Near the end of what is loaded: ask for the next page (also fills a viewport that is taller than the first page).
   useEffect(() => {

@@ -25,9 +25,8 @@
 .svgal-r2 { flex-wrap: wrap; row-gap: 8px; }
 .svgal-scope { min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .svgal-scope::-webkit-scrollbar { display: none; }
-/* The kit's indicator assumes equal columns; the counts make the labels unequal, so give the control a fixed width and let 1fr equalise them. */
-.svgal-scope .dk-segmented { width: 440px; min-width: max-content; }
-.svgal-scope .dk-segmented__tab { padding: 0 12px; }
+.svgal-scope .dk-segmented { min-width: max-content; }
+.svgal-scope .dk-segmented__tab { padding: 0 14px; }
 .svgal-search { width: 280px; flex: none; }
 .svgal-search .dk-input { height: 36px; }
 .svgal-chips { display: flex; gap: 8px; }
@@ -43,7 +42,7 @@
 
 /* ---------- grid ---------- */
 .svgal-body { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
-.svgal-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 24px; position: relative; scrollbar-color: var(--dsw-alias-scrollbar-bg-l1) transparent; }
+.svgal-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overflow-anchor: none; padding: 0 24px; position: relative; scrollbar-color: var(--dsw-alias-scrollbar-bg-l1) transparent; }
 .svgal-content { position: relative; min-width: 0; padding-bottom: 96px; }
 .svgal-section { position: relative; }
 .svgal-day { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 0 0 2px; font-size: 14px; line-height: 20px; font-weight: 600; background: var(--dsw-alias-bg-base); }
@@ -108,8 +107,11 @@
 .svgal-select-wrap { position: absolute; left: 12px; right: 12px; bottom: 22px; z-index: 8; display: flex; justify-content: center; pointer-events: none; }
 .svgal-select { pointer-events: auto; min-width: 0; max-width: 100%; min-height: 48px; padding: 0 8px 0 18px; display: flex; align-items: center; gap: 4px; border-radius: 16px; background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 94%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: var(--dsw-elevation-prominent); border: 1px solid var(--dsw-alias-border-l1); }
 .svgal-select-n { font-weight: 600; margin-right: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.svgal-select-acts { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 4px 0; }
-.svgal-select-acts::-webkit-scrollbar { display: none; }
+.svgal-select-acts { display: flex; align-items: center; gap: 2px; min-width: 0; padding: 4px 0; }
+/* tiers 2 and 3 (see SelectBar.tsx): icon-only buttons, the label stays as the accessible name and tooltip */
+.svgal-select[data-tier='2'] .svgal-act-l, .svgal-select[data-tier='3'] .svgal-act-l { display: none; }
+.svgal-select[data-tier='2'] .svgal-act, .svgal-select[data-tier='3'] .svgal-act { padding: 0 9px; }
+.svgal-select[data-tier='3'] .svgal-select-n { margin-right: 2px; }
 .svgal-act { height: 34px; padding: 0 10px; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); flex: none; }
 .svgal-act:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
 .svgal-act:disabled { opacity: .45; }
@@ -234,8 +236,6 @@
   .svgal-select-wrap { bottom: 12px; }
   .svgal-select { padding: 0 6px 0 12px; }
   .svgal-select-n { margin-right: 4px; }
-  .svgal-act-l { display: none; }
-  .svgal-act { padding: 0 9px; }
   .svgal-det { flex-direction: column; overflow-y: auto; }
   .svgal-det-view { flex: none; height: 56vh; padding: 52px 12px 34px; }
   .svgal-nav { width: 36px; height: 36px; margin-top: -18px; }

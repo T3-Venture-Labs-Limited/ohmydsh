@@ -99,7 +99,7 @@ export const FilterBar = forwardRef<HTMLInputElement, FilterBarProps>(function F
     <div className="svgal-bar" data-gallery-bar="">
       <div className="svgal-r1">
         <div className="svgal-scope">
-          <SegmentedControl<ScopeKind> id="svgal-scope" label={gt('scopeLabel')} value={shown} options={scopeOptions} onChange={(value) => { onFilters({ scope: value }); if (extra.pinWorkspace !== undefined) onExtra('clear-pin') }} />
+          <SegmentedControl<ScopeKind> id="svgal-scope" sizing="content" label={gt('scopeLabel')} value={shown} options={scopeOptions} onChange={(value) => { onFilters({ scope: value }); if (extra.pinWorkspace !== undefined) onExtra('clear-pin') }} />
         </div>
         <span className="svgal-grow" />
         <div className="svgal-search">

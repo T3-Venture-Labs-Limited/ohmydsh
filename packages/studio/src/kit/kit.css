@@ -124,6 +124,8 @@
   transition: transform 160ms ease;
   pointer-events: none;
 }
+.dk-segmented--content { grid-auto-columns: minmax(max-content, 1fr); }
+.dk-segmented--content .dk-segmented__indicator { left: 0; width: var(--dk-indicator-w, 0px); transform: translateX(var(--dk-indicator-x, 0px)); }
 .dk-segmented__tab {
   box-sizing: border-box;
   position: relative;

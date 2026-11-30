@@ -42,3 +42,41 @@ describe('SegmentedControl icon and count', () => {
     expect(q('#scope-ws').getAttribute('aria-selected')).toBe('true')
   })
 })
+
+describe('SegmentedControl content sizing', () => {
+  function Content({ sizing }: { sizing?: 'equal' | 'content' }) {
+    const [value, setValue] = useState<'a' | 'b'>('a')
+    return h(SegmentedControl<'a' | 'b'>, {
+      id: 'c', label: 'Content', value, onChange: setValue, ...(sizing === undefined ? {} : { sizing }),
+      options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'A much longer label', count: 12 }],
+    })
+  }
+
+  it('is equal-width by default and keeps the calc-driven indicator', () => {
+    mount(h(Content, {}))
+    const root = q('[role="tablist"]')
+    expect(root.classList.contains('dk-segmented--content')).toBe(false)
+    expect(root.style.getPropertyValue('--dk-indicator-x')).toBe('')
+  })
+
+  it('measures the selected tab for the indicator in content mode and follows the selection', () => {
+    const box = (el: HTMLElement) => (el.id === 'c-b' ? { left: 60, width: 140 } : { left: 4, width: 56 })
+    const origLeft = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetLeft')
+    const origWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
+    Object.defineProperty(HTMLElement.prototype, 'offsetLeft', { configurable: true, get() { return box(this as HTMLElement).left } })
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, get() { return box(this as HTMLElement).width } })
+    try {
+      mount(h(Content, { sizing: 'content' }))
+      const root = q('[role="tablist"]')
+      expect(root.classList.contains('dk-segmented--content')).toBe(true)
+      expect(root.style.getPropertyValue('--dk-indicator-x')).toBe('4px')
+      expect(root.style.getPropertyValue('--dk-indicator-w')).toBe('56px')
+      click(q('#c-b'))
+      expect(root.style.getPropertyValue('--dk-indicator-x')).toBe('60px')
+      expect(root.style.getPropertyValue('--dk-indicator-w')).toBe('140px')
+    } finally {
+      if (origLeft !== undefined) Object.defineProperty(HTMLElement.prototype, 'offsetLeft', origLeft)
+      if (origWidth !== undefined) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', origWidth)
+    }
+  })
+})

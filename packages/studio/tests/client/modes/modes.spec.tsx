@@ -377,6 +377,12 @@ describe('enhance: compare stage', () => {
     const actions = q('[data-actions]')
     expect(actions.textContent).toContain('Download')
     expect(qa('[data-send]', actions).map((b) => b.getAttribute('data-send'))).toEqual(['edit', 'video', 'reference'])
+    // every "Send to" button carries an icon and an accessible name that survives the icon-only narrow layout
+    for (const b of qa('[data-send]', actions)) {
+      expect(b.querySelector('svg')).not.toBeNull()
+      expect(b.getAttribute('aria-label')).toBe(b.textContent)
+    }
+    expect(q('[data-send="reference"]', actions).getAttribute('aria-label')).toBe('Use as reference')
     click(q('[data-send="edit"]', actions))
     expect(getState().mode).toBe('edit')
     expect(getState().drafts.edit.inputs).toEqual([{ role: 'source', assetId: 'u1' }])

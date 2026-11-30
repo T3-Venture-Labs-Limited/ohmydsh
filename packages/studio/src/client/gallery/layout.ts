@@ -198,6 +198,25 @@ export function renderedTileCount(layout: GridLayout, scrollTop: number, viewpor
 
 /* ---------------------------------- geometry of one tile ---------------------------------- */
 
+/** The tile that sits at (or just under) the scroller offset `y`: its id and absolute top. The scroll anchor of the grid. */
+export function anchorAt(layout: GridLayout, y: number): { id: string; top: number } | undefined {
+  for (const section of layout.sections) {
+    if (section.top + section.height <= y) continue
+    for (const row of section.rows) {
+      const top = section.top + HEADER_HEIGHT + row.top
+      if (top + row.height > y) { const tile = row.tiles[0]; return tile === undefined ? undefined : { id: tile.id, top } }
+    }
+  }
+  return undefined
+}
+
+/** How far the scroller must move so the anchor stays where the user saw it after the layout changed (0 when it is gone or unmoved). */
+export function anchorShift(anchor: { id: string; top: number } | undefined, located: ReadonlyMap<string, { top: number }>): number {
+  if (anchor === undefined) return 0
+  const now = located.get(anchor.id)
+  return now === undefined ? 0 : now.top - anchor.top
+}
+
 export interface Located { section: number; row: number; slot: number; x: number; w: number; top: number; height: number }
 
 /** Where a tile sits (absolute top in the scroller). Built once per layout; O(n). */

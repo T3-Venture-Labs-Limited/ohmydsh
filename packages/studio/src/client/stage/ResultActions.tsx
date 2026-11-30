@@ -7,7 +7,7 @@ import { IconEdit, IconEnhance, IconRestyle, IconRetry, IconVideo } from '../pag
 import { copyText, downloadAll, sendAssetTo, sendTargets, startVariation, type SendTarget } from './actions.js'
 import { useDeleteFlow } from './delete-flow.js'
 import { ts } from './i18n.js'
-import { IconCopy, IconDownload, IconExtend, IconTrash, IconVariations } from './icons.js'
+import { IconCopy, IconDownload, IconExtend, IconImagePlus, IconTrash, IconVariations } from './icons.js'
 import { errorMessage, toast } from './toast.js'
 
 export type ActionId = 'reuse' | 'variations' | 'copyPrompt' | 'download' | 'delete'
@@ -30,7 +30,7 @@ export interface ResultActionsProps {
 }
 
 const TARGET_ICON: Record<SendTarget, ReactNode> = {
-  video: <IconVideo size={15} />, edit: <IconEdit size={15} />, enhance: <IconEnhance size={15} />, restyle: <IconRestyle size={15} />, extend: <IconExtend size={15} />, reference: null,
+  video: <IconVideo size={15} />, edit: <IconEdit size={15} />, enhance: <IconEnhance size={15} />, restyle: <IconRestyle size={15} />, extend: <IconExtend size={15} />, reference: <IconImagePlus size={15} />,
 }
 const TARGET_LABEL: Record<SendTarget, 'toVideo' | 'toEdit' | 'toEnhance' | 'toRestyle' | 'extend' | 'useAsReference'> = {
   video: 'toVideo', edit: 'toEdit', enhance: 'toEnhance', restyle: 'toRestyle', extend: 'extend', reference: 'useAsReference',
@@ -62,18 +62,18 @@ export function ResultActions({ mode, assets, job, focusId, hide = [], targets, 
   return (
     <div className="svs-actions" role="group" aria-label={ts('actions')} data-actions="">
       <div className="svs-act-l">
-        {shown('reuse') && <button type="button" className="svs-btn" data-action="reuse" disabled={busy !== undefined} onClick={() => { void doReuse() }}><IconRetry size={15} /><span>{ts('reuse')}</span></button>}
-        {shown('variations') && <button type="button" className="svs-btn" data-action="variations" disabled={busy !== undefined || jobId === undefined} onClick={() => { void doVariations() }}><IconVariations size={15} /><span>{ts('variations')}</span></button>}
-        {shown('copyPrompt') && <button type="button" className="svs-btn" data-action="copy-prompt" disabled={prompt === undefined || prompt === ''} onClick={() => { void doCopy() }}><IconCopy size={15} /><span>{ts('copyPrompt')}</span></button>}
-        {shown('download') && <button type="button" className="svs-btn" data-action="download" disabled={busy !== undefined} onClick={() => { void doDownload() }}><IconDownload size={15} /><span>{assets.length > 1 ? ts('downloadAll') : ts('download')}</span></button>}
-        {shown('delete') && <button type="button" className="svs-btn is-danger" data-action="delete" onClick={() => { ask(assets) }}><IconTrash size={15} /><span>{ts('delete')}</span></button>}
+        {shown('reuse') && <button type="button" className="svs-btn" data-action="reuse" title={ts('reuse')} aria-label={ts('reuse')} disabled={busy !== undefined} onClick={() => { void doReuse() }}><IconRetry size={15} /><span>{ts('reuse')}</span></button>}
+        {shown('variations') && <button type="button" className="svs-btn" data-action="variations" title={ts('variations')} aria-label={ts('variations')} disabled={busy !== undefined || jobId === undefined} onClick={() => { void doVariations() }}><IconVariations size={15} /><span>{ts('variations')}</span></button>}
+        {shown('copyPrompt') && <button type="button" className="svs-btn" data-action="copy-prompt" title={ts('copyPrompt')} aria-label={ts('copyPrompt')} disabled={prompt === undefined || prompt === ''} onClick={() => { void doCopy() }}><IconCopy size={15} /><span>{ts('copyPrompt')}</span></button>}
+        {shown('download') && <button type="button" className="svs-btn" data-action="download" title={assets.length > 1 ? ts('downloadAll') : ts('download')} aria-label={assets.length > 1 ? ts('downloadAll') : ts('download')} disabled={busy !== undefined} onClick={() => { void doDownload() }}><IconDownload size={15} /><span>{assets.length > 1 ? ts('downloadAll') : ts('download')}</span></button>}
+        {shown('delete') && <button type="button" className="svs-btn is-danger" data-action="delete" title={ts('delete')} aria-label={ts('delete')} onClick={() => { ask(assets) }}><IconTrash size={15} /><span>{ts('delete')}</span></button>}
         {extra}
       </div>
       {kinds.length > 0 && target !== undefined && (
         <div className="svs-sendto" role="group" aria-label={ts('sendTo')}>
           <span className="svs-sendto-l">{ts('sendTo')}</span>
           {kinds.map((kind) => (
-            <button key={kind} type="button" className="svs-btn is-outline" data-send={kind} onClick={() => { sendAssetTo(kind, target) }}>{TARGET_ICON[kind]}<span>{ts(TARGET_LABEL[kind])}</span></button>
+            <button key={kind} type="button" className="svs-btn is-outline" data-send={kind} title={ts(TARGET_LABEL[kind])} aria-label={ts(TARGET_LABEL[kind])} onClick={() => { sendAssetTo(kind, target) }}>{TARGET_ICON[kind]}<span>{ts(TARGET_LABEL[kind])}</span></button>
           ))}
         </div>
       )}

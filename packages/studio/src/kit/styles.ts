@@ -1,7 +1,10 @@
 // Ref-counted stylesheet injection: the first mounted kit component appends one <style data-dk-styles> to <head>,
 // the last unmount removes it, so disabling a plugin leaves no CSS behind.
 import { useEffect } from 'react'
-import kitCss from './kit.css?inline'
+import baseCss from './kit.css?inline'
+import overlayCss from './kit-overlay.css?inline'
+
+const kitCss = [baseCss, overlayCss].join('\n')
 
 let mounted = 0
 let tag: HTMLStyleElement | null = null

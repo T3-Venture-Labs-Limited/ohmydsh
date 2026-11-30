@@ -2,6 +2,7 @@
  * Ported from designs/css/components.css section 3-4 with the design's --st-* helpers mapped to --dsw-* tokens. Tokens only; artwork
  * (text over thumbnails) is fenced for the linter. Popover content lives in <body> (kit Popover portal), so its classes are global `svp-`. */
 
+.svp, .dk-popover { --svp-faint: var(--dsw-alias-label-tertiary); --svp-seg-bg: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); }
 .svp { container: svp / inline-size; width: 100%; max-width: var(--dsh-composer-card-max-width, 774px); margin-inline: auto; display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; --svp-faint: var(--dsw-alias-label-tertiary); --svp-seg-bg: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); }
 .svp :focus-visible, .svp-pop :focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-alias-state-business-primary); outline-offset: 1px; }
 
@@ -12,6 +13,7 @@
   --dsw-elevation-stroke-color: var(--dsw-alias-border-l2); box-shadow: var(--dsw-elevation-soft);
   font-size: var(--dsh-content-font-size, 14px); line-height: 24px; color: var(--dsw-alias-label-primary);
 }
+.svp .svp-input:focus-visible { outline: none; }
 .svp-card[data-dragging] { box-shadow: var(--dsw-elevation-soft), inset 0 0 0 1.5px var(--dsw-alias-state-business-primary); }
 .svp-input.dk-autotext { padding: 4px 8px 0 14px; min-height: 36px; max-height: var(--dsh-composer-text-max-height, 336px); }
 .svp[data-variant='hero'] .svp-input.dk-autotext { min-height: 52px; }
@@ -80,8 +82,8 @@ button.svp-cost:hover { background: var(--dsw-alias-interactive-bg-hover); }
 .svp-pop-foot { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px 4px; margin-top: 4px; border-top: 1px solid var(--dsw-alias-border-l1); font-size: 12px; color: var(--svp-faint); }
 .svp-linkbtn { display: inline-flex; align-items: center; gap: 3px; color: var(--dsw-alias-label-secondary); }
 .svp-linkbtn:hover { color: var(--dsw-alias-label-primary); }
-:where(.svp-pop, .svp-card) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
-:where(.svp-pop, .svp-card) button:disabled { cursor: default; }
+:where(.svp-pop, .svp-card, .svp-panel) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+:where(.svp-pop, .svp-card, .svp-panel) button:disabled { cursor: default; }
 .svp-card .dk-chip, .svp-card .dk-segmented__tab { font-size: 13px; }
 
 /* model picker */
@@ -107,6 +109,7 @@ body:not([data-ds-dark-theme]) .svp-mono { color: hsl(var(--svp-h, 220) 70% 32%)
 .svp-aspect { width: 342px; max-width: 100%; }
 .svp-ar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 0 4px 4px; }
 .svp-ar { height: 56px; border-radius: var(--dsw-radius-md); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 14px; }
+.svp-ar-shape { display: flex; align-items: center; justify-content: center; width: 24px; height: 22px; }
 .svp-ar i { display: block; border: 1.6px solid currentColor; border-radius: 3px; }
 .svp-ar:hover { background: var(--dsw-alias-interactive-bg-hover); }
 .svp-ar[aria-checked='true'] { background: var(--dsw-alias-button-primary-fill); color: var(--dsw-alias-bg-base); }
@@ -131,7 +134,7 @@ body:not([data-ds-dark-theme]) .svp-mono { color: hsl(var(--svp-h, 220) 70% 32%)
 
 /* compact kit controls inside the chip row */
 .svp-chips .dk-segmented { padding: 2px; gap: 1px; height: 28px; box-sizing: border-box; border-radius: var(--dsw-radius-sm); background: var(--svp-seg-bg); flex: none; }
-.svp-chips .dk-segmented__indicator { top: 2px; left: 2px; width: calc((100% - 4px - 1px * (var(--dk-segment-count) - 1)) / var(--dk-segment-count)); height: calc(100% - 4px); border-radius: 6px; background: var(--dsw-alias-bg-layer-3, var(--dsw-alias-bg-layer-2)); transform: translateX(calc(var(--dk-segment-index) * (100% + 1px))); }
+.svp-chips .dk-segmented__indicator { top: 2px; left: 2px; width: calc((100% - 4px - 1px * (var(--dk-segment-count) - 1)) / var(--dk-segment-count)); height: calc(100% - 4px); border-radius: 6px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 15%, transparent); box-shadow: none; transform: translateX(calc(var(--dk-segment-index) * (100% + 1px))); }
 .svp-chips .dk-segmented__tab { height: 24px; padding: 0 9px; font-size: 12.5px; border-radius: 6px; }
 .svp-stepper { display: inline-flex; align-items: center; gap: 2px; color: var(--dsw-alias-label-secondary); flex: none; }
 .svp-stepper .dk-stepper__value { min-width: 30px; }

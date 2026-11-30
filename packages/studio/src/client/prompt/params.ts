@@ -36,7 +36,7 @@ export function promotedKeys(mode: MakeMode): readonly string[] {
     case 'image': return ['aspect_ratio', 'n']
     case 'video': return ['duration', 'aspect_ratio', 'resolution', 'generate_audio']
     case 'edit': return ['strength']
-    case 'enhance': return ['upscale_factor', 'target_resolution', 'creativity']
+    case 'enhance': return [...SCALE_KEYS, 'target_resolution', 'creativity']
     case 'restyle': return ['strength', 'keep_motion', 'resolution']
   }
 }
@@ -92,15 +92,16 @@ export function durationSteps(specs: readonly ParamSpec[]): DurationSteps | unde
   return undefined
 }
 
-/** Scale choices for Enhance (2×/4×): from an enum like ['2x','4x','6x'] or a numeric range. */
+/** Scale choices for Enhance (2×/4×): from an enum like ['2x','4x','6x'] / ['2','4'] or a numeric range, under whichever key the model uses. */
 export interface ScaleOption { value: ParamValue; label: string }
-export function scaleOptions(specs: readonly ParamSpec[]): ScaleOption[] | undefined {
-  const spec = specOf(specs, 'upscale_factor')
+export const SCALE_KEYS: readonly string[] = ['upscale_factor', 'desired_increase']
+export function scaleOptions(specs: readonly ParamSpec[]): { key: string; options: ScaleOption[] } | undefined {
+  const spec = specs.find((s) => SCALE_KEYS.includes(s.key))
   if (spec === undefined) return undefined
-  if (spec.type === 'enum') return spec.values.map((v) => ({ value: v, label: v.replace(/x$/i, '×') }))
+  if (spec.type === 'enum') return { key: spec.key, options: spec.values.map((v) => ({ value: v, label: `${v.replace(/x$/i, '')}×` })) }
   if (spec.type === 'number' || spec.type === 'integer') {
     const wanted = [2, 4, 6, 8].filter((n) => n >= spec.min && n <= spec.max)
-    return wanted.length > 0 ? wanted.map((n) => ({ value: n, label: `${n}×` })) : undefined
+    return wanted.length > 0 ? { key: spec.key, options: wanted.map((n) => ({ value: n, label: `${n}×` })) } : undefined
   }
   return undefined
 }

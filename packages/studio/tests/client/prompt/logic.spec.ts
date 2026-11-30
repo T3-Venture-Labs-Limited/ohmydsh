@@ -59,8 +59,9 @@ describe('param helpers', () => {
     expect(durationSteps(VIDEO_MODELS[1]!.params)).toEqual({ steps: [3, 5, 8], asString: true })
   })
   it('offers 2×/4× from an enum or a numeric range', () => {
-    expect(scaleOptions([enumSpec('upscale_factor', ['2x', '4x', '6x'])])?.map((o) => o.label)).toEqual(['2×', '4×', '6×'])
-    expect(scaleOptions([{ key: 'upscale_factor', label: 'f', type: 'number', min: 1, max: 4 }])?.map((o) => o.value)).toEqual([2, 4])
+    expect(scaleOptions([enumSpec('upscale_factor', ['2x', '4x', '6x'])])?.options.map((o) => o.label)).toEqual(['2×', '4×', '6×'])
+    expect(scaleOptions([{ key: 'upscale_factor', label: 'f', type: 'number', min: 1, max: 4 }])?.options.map((o) => o.value)).toEqual([2, 4])
+    expect(scaleOptions([enumSpec('desired_increase', ['2', '4'])])).toEqual({ key: 'desired_increase', options: [{ value: '2', label: '2×' }, { value: '4', label: '4×' }] })
   })
   it('draws ratio shapes with the long side fixed', () => {
     expect(ratioBox('16:9', 20)).toEqual({ w: 20, h: 11 })

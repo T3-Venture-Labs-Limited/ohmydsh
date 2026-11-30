@@ -67,7 +67,7 @@ export function badgesFor(model: ModelDescriptor): string[] {
 export function describeModel(model: ModelDescriptor): string {
   if (isSubscription(model.provider)) return prt('descSub', { provider: providerName(model.provider) })
   const note = model.pricing?.note
-  if (note !== undefined && note !== '') return note.charAt(0).toUpperCase() + note.slice(1)
+  if (note !== undefined && note.length >= 18) return note.charAt(0).toUpperCase() + note.slice(1)
   return model.tier === 'quality' ? prt('descQuality') : model.tier === 'draft' ? prt('descDraft') : prt('descValue')
 }
 

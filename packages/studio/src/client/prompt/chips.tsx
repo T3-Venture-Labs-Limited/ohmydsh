@@ -37,15 +37,15 @@ function Shape({ ratio, long }: { ratio: string; long: number }) {
 export function AspectChip({ values, value, onChange }: { values: readonly string[]; value: string | undefined; onChange: (value: string) => void }) {
   const shown = value ?? values[0] ?? ''
   return (
-    <PopChip label={`${prt('aspect')}: ${shown}`} icon={<Shape ratio={shown} long={14} />} width={342}
+    <PopChip label={`${prt('aspect')}: ${shown}`} icon={<Shape ratio={shown} long={14} />} width={Math.max(176, Math.min(values.length, 5) * 66 + 16)}
       content={(close) => (
-        <div className="svp-pop svp-aspect">
+        <div className="svp-pop svp-aspect" style={{ width: 'auto' }}>
           <div className="svp-pop-head" id="svp-aspect-head">{prt('aspect')}</div>
-          <div className="svp-ar-grid" role="radiogroup" aria-labelledby="svp-aspect-head" onKeyDown={(e) => { gridKeyDown(e, 5) }}>
+           <div className="svp-ar-grid" style={{ gridTemplateColumns: `repeat(${Math.min(values.length, 5)}, 1fr)` }} role="radiogroup" aria-labelledby="svp-aspect-head" onKeyDown={(e) => { gridKeyDown(e, 5) }}>
             {values.map((v) => (
               <button key={v} type="button" role="radio" aria-checked={v === shown} aria-label={v} data-nav="" data-autofocus={v === shown ? '' : undefined} className="svp-ar"
                 onClick={() => { onChange(v); close() }}>
-                <Shape ratio={v} long={20} />{v}
+                <span className="svp-ar-shape"><Shape ratio={v} long={20} /></span>{v}
               </button>
             ))}
           </div>

@@ -230,7 +230,7 @@ export function PromptBox({ mode, variant = 'docked', placeholder }: PromptBoxPr
   /* ---- cost chip ---- */
   const costLabel = ((): { kind: 'button' | 'text'; text: string } | undefined => {
     if (model === undefined) return undefined
-    if (keyMissing) return { kind: 'button', text: prt('costAddKey') }
+    if (keyMissing) return { kind: 'button', text: isSubscription(model.provider) ? prt('costSignIn') : prt('costAddKey') }
     if (isSubscription(model.provider)) return { kind: 'text', text: prt('costIncluded') }
     if (total !== undefined) return { kind: 'text', text: `≈ ${formatUsd(total)}` }
     return pending ? { kind: 'text', text: prt('costEstimating') } : undefined
@@ -240,7 +240,7 @@ export function PromptBox({ mode, variant = 'docked', placeholder }: PromptBoxPr
   if (error !== undefined) hints.push({ tone: 'error', text: error })
   if (blocker !== undefined && blocker.kind !== 'prompt' && !(blocker.kind === 'key')) hints.push({ tone: 'info', text: blocker.kind === 'model' && status === 'ready' ? prt('modelEmpty') : blockerText(blocker) })
   if (issues.length > 0) hints.push({ tone: 'warn', text: issues.slice(0, 2).map((i) => i.message).join(' · ') })
-  if (keyMissing && model !== undefined) hints.push({ tone: 'warn', text: prt('needKey', { provider: providerName(model.provider) }) })
+  if (keyMissing && model !== undefined) hints.push({ tone: 'warn', text: prt(isSubscription(model.provider) ? 'needSignIn' : 'needKey', { provider: providerName(model.provider) }) })
 
   const pickerUploadFor = useRef<SlotSpec | undefined>(undefined)
 

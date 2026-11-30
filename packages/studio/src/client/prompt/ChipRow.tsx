@@ -90,7 +90,7 @@ export function ChipRow(p: ChipRowProps) {
       <>
         {picker}
         {(scales !== undefined || target !== undefined || creativity !== undefined) && <Sep />}
-        {scales !== undefined && <ScaleSegment options={scales} value={val('upscale_factor')} onChange={(v) => { p.onParam('upscale_factor', v) }} />}
+        {scales !== undefined && <ScaleSegment options={scales.options} value={val(scales.key)} onChange={(v) => { p.onParam(scales.key, v) }} />}
         {target?.type === 'enum' && <EnumChip label={prt('target')} values={target.values} value={typeof val('target_resolution') === 'string' ? (val('target_resolution') as string) : undefined} onChange={(v) => { p.onParam('target_resolution', v) }} />}
         {creativity !== undefined && (creativity.type === 'number' || creativity.type === 'integer') && (
           <SliderChip label={prt('creativity')} icon={<CreativityIcon />} value={typeof val('creativity') === 'number' ? (val('creativity') as number) : creativity.min} min={creativity.min} max={creativity.max} step={creativity.type === 'integer' ? 1 : (creativity.type === 'number' ? creativity.step ?? 0.05 : 1)}

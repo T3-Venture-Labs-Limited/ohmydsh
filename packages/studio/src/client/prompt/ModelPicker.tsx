@@ -5,7 +5,7 @@ import { Chip, Combobox, type ComboboxOption } from '../../kit/index.js'
 import type { ModelDescriptor } from '../workbench/types.js'
 import { prt } from './i18n.js'
 import { IconCheck } from './icons.js'
-import { monogram, type PickerEntry } from './models.js'
+import { isSubscription, monogram, type PickerEntry } from './models.js'
 import { openStudioSettings } from './settings.js'
 
 export function Mono({ label, large = false }: { label: string; large?: boolean }) {
@@ -39,13 +39,13 @@ export function ModelPicker({ entries, current, onPick }: { entries: readonly Pi
                 {e.alsoVia.length > 0 && <span className="svp-badge" data-kind="also">{prt('alsoVia', { providers: e.alsoVia.join(', ') })}</span>}
               </span>
             </span>
-            {!e.configured && <span className="svp-addkey" title={prt('noKeyHint')}>{prt('addKey')}</span>}
+            {!e.configured && <span className="svp-addkey" title={isSubscription(e.model.provider) ? prt('noSignInHint') : prt('noKeyHint')}>{isSubscription(e.model.provider) ? prt('signIn') : prt('addKey')}</span>}
             {e.configured && selected && <IconCheck className="svp-mcheck" size={16} />}
           </div>
         )
       }}
       footer={(
-        <div className="svp-pop-foot" style={{ margin: 0, borderTop: 0, padding: '4px 6px 0' }}>
+        <div className="svp-pop svp-pop-foot" style={{ margin: 0, borderTop: 0, padding: '4px 6px 0', width: '100%', boxSizing: 'border-box' }}>
           <span>{prt('modelCount', { n: entries.length })}</span>
           <button type="button" className="svp-linkbtn" onClick={() => { openStudioSettings() }}>{prt('modelManage')} ↗</button>
         </div>

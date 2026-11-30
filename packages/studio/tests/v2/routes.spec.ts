@@ -161,6 +161,38 @@ describe('import and estimate routes', () => {
     expect((await fetch(`${base}/assets/import`, { method: 'POST', headers: { 'content-type': 'image/png', origin: 'https://evil.example' }, body: PNG })).status).toBe(403)
   })
 
+  describe('real files, whatever the browser or tool declares', () => {
+    const dir = join(__dirname, 'fixtures', 'media')
+    const files: [string, string][] = [['t.jpg', 'image/jpeg'], ['t.png', 'image/png'], ['t.webp', 'image/webp'], ['t.gif', 'image/gif'], ['t.avif', 'image/avif'], ['t.mp4', 'video/mp4'], ['t.webm', 'video/webm'], ['t.mov', 'video/quicktime'], ['t.mkv', 'video/x-matroska']]
+    const declared: Record<string, string | undefined> = { exact: undefined, 'image/jpg': 'image/jpg', 'video/x-quicktime': 'video/x-quicktime', 'application/octet-stream': 'application/octet-stream', missing: '', 'wrong family': 'image/png' }
+    for (const [file, mime] of files) {
+      it.each(Object.keys(declared))(`${file} declared as %s is stored as ${mime}`, async (label) => {
+        const { readFile } = await import('node:fs/promises')
+        const bytes = await readFile(join(dir, file))
+        const type = label === 'exact' ? mime : declared[label]!
+        const response = await fetch(`${base}/assets/import?title=${file.toUpperCase()}`, { method: 'POST', headers: type === '' ? {} : { 'content-type': type }, body: bytes })
+        expect(response.status, await response.clone().text()).toBe(201)
+        expect(((await response.json()) as { asset: { mime: string } }).asset.mime).toBe(mime)
+      })
+    }
+    it('says why a HEIC photo is refused and keeps non-media refused whatever the type', async () => {
+      const heic = Uint8Array.from([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63, 0, 0, 0, 0, 0x6d, 0x69, 0x66, 0x31, 0x68, 0x65, 0x69, 0x63])
+      const refused = await fetch(`${base}/assets/import`, { method: 'POST', headers: { 'content-type': 'image/heic' }, body: heic })
+      expect(refused.status).toBe(400)
+      expect(await refused.json()).toMatchObject({ error: 'unsupported-media', message: expect.stringMatching(/HEIC/) })
+      expect((await fetch(`${base}/assets/import`, { method: 'POST', headers: {}, body: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) })).status).toBe(400)
+      expect((await fetch(`${base}/assets/import`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: PNG })).status).toBe(415)
+    })
+    it('a storage failure is a 500, not an "unsupported media" blamed on the file', async () => {
+      const spy = vi.spyOn(core.db, 'insertAsset').mockImplementation(() => { throw new Error('disk I/O error') })
+      try {
+        const response = await fetch(`${base}/assets/import`, { method: 'POST', headers: { 'content-type': 'image/png' }, body: PNG })
+        expect(response.status).toBe(500)
+        expect(await response.json()).toMatchObject({ error: 'import-failed' })
+      } finally { spy.mockRestore() }
+    })
+  })
+
   it('estimate prices and validates a request without creating a job', async () => {
     const good = await post('/estimate', { op: 'generate', modelId: model.id, prompt: 'x', inputs: {}, params: {} })
     expect(await good.json()).toMatchObject({ ok: true, configured: true, issues: [], model: { id: model.id, async: 'sync' } })

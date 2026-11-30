@@ -30,8 +30,20 @@ export function sniffMediaType(b: Uint8Array): string | undefined {
   if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg'
   if (b.length >= 12 && at(0, 'RIFF') && at(8, 'WEBP')) return 'image/webp'
   if (b.length >= 6 && (at(0, 'GIF87a') || at(0, 'GIF89a'))) return 'image/gif'
-  if (b.length >= 12 && at(4, 'ftyp')) return at(8, 'avif') || at(8, 'avis') ? 'image/avif' : at(8, 'qt  ') ? 'video/quicktime' : 'video/mp4'
-  if (b.length >= 4 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return 'video/webm'
+  if (b.length >= 12 && at(4, 'ftyp')) {
+    // ISO base media: the major brand tells video (isom, mp42, avc1, qt, 3gp…) from stills (HEIC/HEIF) and audio-only files (M4A).
+    if (at(8, 'avif') || at(8, 'avis')) return 'image/avif'
+    if (at(8, 'qt  ')) return 'video/quicktime'
+    if (['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx', 'hevm', 'hevs', 'mif1', 'msf1'].some(brand => at(8, brand))) return undefined
+    if (at(8, 'M4A ') || at(8, 'M4B ') || at(8, 'M4P ') || at(8, 'F4A ')) return undefined
+    return 'video/mp4'
+  }
+  // QuickTime files from some cameras and editors start with an atom other than ftyp.
+  if (b.length >= 12 && ['moov', 'mdat', 'wide', 'free', 'skip', 'pnot'].some(atom => at(4, atom))) return 'video/quicktime'
+  if (b.length >= 4 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) {
+    const doc = new TextDecoder('latin1').decode(b.subarray(0, 64))
+    return doc.includes('matroska') ? 'video/x-matroska' : 'video/webm'
+  }
   const head = new TextDecoder().decode(b.subarray(0, 256)).trimStart().toLowerCase()
   if (head.startsWith('<svg') || (head.startsWith('<?xml') && head.includes('<svg'))) return 'image/svg+xml'
   return undefined

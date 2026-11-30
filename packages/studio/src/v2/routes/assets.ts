@@ -3,6 +3,7 @@ import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { sniffMediaType } from '../assets/blobs.js'
+import { AdapterError } from '../contracts.js'
 import { newId } from '../assets/service.js'
 import { expandCanvas, normalizeMask } from '../assets/masks.js'
 import { ZipStreamWriter, ZipTooLargeError } from '../../zip-stream.js'
@@ -61,7 +62,10 @@ async function importAsset(core: StudioCore, req: IncomingMessage, res: ServerRe
   const declared = Number(req.headers['content-length'] ?? 0)
   if (declared > MAX) throw new HttpError(413, 'body-too-large')
   const type = (req.headers['content-type'] ?? '').split(';')[0]!.trim().toLowerCase()
-  if (!type.startsWith('image/') && !type.startsWith('video/')) throw new HttpError(415, 'media-required')
+  // The bytes decide, not the header: browsers send an empty or generic type for .mkv/.mov/.avif and friends, and some tools say image/jpg.
+  // Only types that are clearly something else (text, JSON, forms) are refused up front.
+  const generic = type === '' || type === 'application/octet-stream' || type === 'binary/octet-stream'
+  if (!generic && !type.startsWith('image/') && !type.startsWith('video/')) throw new HttpError(415, 'media-required')
   const chunks: Buffer[] = []; let total = 0
   for await (const chunk of req) {
     const b = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as string)
@@ -74,11 +78,18 @@ async function importAsset(core: StudioCore, req: IncomingMessage, res: ServerRe
   const title = p.get('title')?.slice(0, 120)
   const bytes = new Uint8Array(Buffer.concat(chunks))
   // User uploads must be recognisable media: the declared Content-Type alone is never enough.
-  if (sniffMediaType(bytes) === undefined) throw new HttpError(400, 'unsupported-media', 'The file is not a recognised image or video')
+  if (sniffMediaType(bytes) === undefined) {
+    const heif = bytes.length >= 12 && String.fromCharCode(...bytes.subarray(4, 8)) === 'ftyp' && /^(hei|hev|mif1|msf1)/.test(String.fromCharCode(...bytes.subarray(8, 12)))
+    throw new HttpError(400, 'unsupported-media', heif ? 'HEIC/HEIF photos are not supported yet: export the photo as JPEG or PNG first' : 'The file is not a recognised image or video')
+  }
   let asset
   try {
     asset = await core.assets.ingestBytes(bytes, type, { source: 'import', tags, ...(title === null || title === undefined || title === '' ? {} : { title }) })
-  } catch (error) { throw new HttpError(400, 'unsupported-media', error instanceof Error ? error.message : undefined) }
+  } catch (error) {
+    // Only "this is not usable media" is the client's problem; a database or disk failure is ours and must not be reported as a bad file.
+    if (error instanceof AdapterError && error.kind === 'invalid') throw new HttpError(400, 'unsupported-media', error.message)
+    throw new HttpError(500, 'import-failed', error instanceof Error ? error.message : undefined)
+  }
   return json(res, 201, { asset })
 }
 
@@ -262,7 +273,7 @@ export async function serveAssetApi(core: StudioCore, req: IncomingMessage, res:
     }
     return fail(res, 404, 'not-found')
   } catch (error) {
-    if (error instanceof HttpError) return fail(res, error.status, error.code)
+    if (error instanceof HttpError) return fail(res, error.status, error.code, error.message === error.code ? undefined : error.message)
     return fail(res, 500, 'server-error', error instanceof Error ? error.message : String(error))
   }
 }

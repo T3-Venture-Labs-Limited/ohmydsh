@@ -46,6 +46,9 @@ describe('StudioPage', () => {
   })
 
   it('switches mode through the dock, mirrors it in the #hash, and clears the hash on unmount', () => {
+    // The gallery view is registered by now: take it out so the dock test keeps checking the placeholder path.
+    const galleryView = modeViews.gallery
+    delete modeViews.gallery
     mount()
     click(host.querySelector('[data-mode="gallery"]'))
     expect(getState().mode).toBe('gallery')
@@ -54,6 +57,7 @@ describe('StudioPage', () => {
     expect(host.querySelector('#sv-outlet')?.getAttribute('aria-labelledby')).toBe('sv-dock-gallery')
     act(() => { root.unmount() }); root = createRoot(host)
     expect(location.hash).toBe('')
+    if (galleryView !== undefined) modeViews.gallery = galleryView
   })
 
   it('opens on the mode named in the hash', () => {

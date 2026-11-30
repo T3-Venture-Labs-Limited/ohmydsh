@@ -3,6 +3,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactElement } from 'react'
 import type { AssetRecord } from '../workbench/types.js'
 import { IconCheck } from '../page/icons.js'
+import { IconMinus } from './icons.js'
 import { gt } from './i18n.js'
 import {
   GAP, HEADER_HEIGHT, SKELETON_ARS, dayLabel, justifyRows, layoutSections, locate, verticalNeighbour, visibleRows, visibleSections,
@@ -211,8 +212,8 @@ export const JustifiedGrid = forwardRef<GridHandle, JustifiedGridProps>(function
     nodes.push(
       <section key={section.key} className="svgal-section" style={{ height: section.height }} data-day={section.key} aria-label={label}>
         <div className="svgal-day" style={{ height: HEADER_HEIGHT }}>
-          <button type="button" role="checkbox" aria-checked={all ? true : picked > 0 ? 'mixed' : false} aria-label={all ? gt('deselectDay', { day: label }) : gt('selectDay', { day: label })} className="svgal-day-chk" data-on={picked > 0 ? '' : undefined} onClick={() => { onSelectDay(sectionIds) }}>
-            {picked > 0 && <IconCheck size={13} />}
+          <button type="button" role="checkbox" aria-checked={all ? true : picked > 0 ? 'mixed' : false} aria-label={all ? gt('deselectDay', { day: label }) : gt('selectDay', { day: label })} className="svgal-day-chk" data-on={all ? '' : picked > 0 ? 'mixed' : undefined} onClick={() => { onSelectDay(sectionIds) }}>
+            {all ? <IconCheck size={13} /> : picked > 0 ? <IconMinus size={13} /> : null}
           </button>
           <span className="svgal-day-t">{label}</span>
           <span className="svgal-day-n">{isLast && hasMore ? gt('itemsMore', { n: section.count }) : section.count === 1 ? gt('itemN') : gt('itemsN', { n: section.count })}</span>

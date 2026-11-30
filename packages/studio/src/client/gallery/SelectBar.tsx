@@ -35,6 +35,7 @@ export function SelectBar({ count, busy, collections, onZip, onSend, onHyperFram
   ]
   const moreItems: MenuEntry[] = [{ id: 'tag', label: gt('addTag') }, { id: 'favourite', label: gt('favouriteAll') }]
   return (
+    <div className="svgal-select-wrap">
     <div className="svgal-select" role="toolbar" aria-label={gt('selectionActions')} data-gallery-selectbar="">
       <b className="svgal-select-n" aria-live="polite">{gt('selectedN', { n: count })}</b>
       <div className="svgal-select-acts">
@@ -49,10 +50,11 @@ export function SelectBar({ count, busy, collections, onZip, onSend, onHyperFram
         <Menu label={gt('moreActions')} items={moreItems} onSelect={(id) => { onMore(id as 'tag' | 'favourite') }} side="top" align="center">
           <button type="button" className="svgal-act" title={gt('moreActions')} aria-label={gt('moreActions')} data-select-action="more"><IconEllipsis size={15} /></button>
         </Menu>
-        <span className="svgal-select-sep" aria-hidden="true" />
-        <Action id="delete" icon={<IconTrash size={15} />} label={gt('delete')} onClick={onDelete} danger />
-        <Action id="clear" icon={<IconClose size={15} />} label={gt('clear')} onClick={onClear} />
       </div>
+      <span className="svgal-select-sep" aria-hidden="true" />
+      <Action id="delete" icon={<IconTrash size={15} />} label={gt('delete')} onClick={onDelete} danger />
+      <Action id="clear" icon={<IconClose size={15} />} label={gt('clear')} onClick={onClear} />
+    </div>
     </div>
   )
 }

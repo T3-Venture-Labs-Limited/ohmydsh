@@ -26,6 +26,8 @@ export interface TileProps {
   onKeyDown: (event: KeyboardEvent<HTMLElement>, asset: AssetRecord) => void
 }
 
+/** Same type the prompt box accepts (prompt/AttachmentTiles.tsx DRAG_MIME): drop a tile on the prompt to attach it. */
+export const DRAG_MIME = 'application/x-studio-asset'
 const titleOf = (asset: AssetRecord): string => asset.title ?? asset.prompt ?? gt('untitled')
 /** Hover preview delay: scrolling past a video must not start downloading it. */
 const PREVIEW_DELAY_MS = 250
@@ -56,6 +58,8 @@ export function Tile({ asset, x, w, h, selected, selecting, active, onClick, onC
       className="svgal-t"
       style={{ left: x, width: w, height: h }}
       data-asset-id={asset.id}
+      draggable
+      onDragStart={(event) => { event.dataTransfer.setData(DRAG_MIME, asset.id); event.dataTransfer.effectAllowed = 'copy' }}
       data-kind={asset.kind}
       data-picked={selected ? '' : undefined}
       data-selecting={selecting ? '' : undefined}

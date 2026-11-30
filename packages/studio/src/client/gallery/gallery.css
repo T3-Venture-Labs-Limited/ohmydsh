@@ -10,9 +10,9 @@
   position: relative; flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column;
   color: var(--dsw-alias-label-primary);
 }
-.svgal :where(button, input) { font: inherit; }
-.svgal :where(button) { color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
-.svgal :where(button:disabled) { cursor: default; }
+:where(.svgal) :where(button, input) { font: inherit; }
+:where(.svgal) :where(button) { color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+:where(.svgal) :where(button:disabled) { cursor: default; }
 .svgal :focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--svgal-accent); outline-offset: 1px; }
 .svgal-main-col { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .svgal-grow { flex: 1; }
@@ -25,6 +25,9 @@
 .svgal-r2 { flex-wrap: wrap; row-gap: 8px; }
 .svgal-scope { min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .svgal-scope::-webkit-scrollbar { display: none; }
+/* The kit's indicator assumes equal columns; the counts make the labels unequal, so give the control a fixed width and let 1fr equalise them. */
+.svgal-scope .dk-segmented { width: 440px; min-width: max-content; }
+.svgal-scope .dk-segmented__tab { padding: 0 12px; }
 .svgal-search { width: 280px; flex: none; }
 .svgal-search .dk-input { height: 36px; }
 .svgal-chips { display: flex; gap: 8px; }
@@ -49,6 +52,7 @@
 .svgal-day-chk { width: 0; height: 22px; margin-top: 6px; border-radius: 7px; border: 1.6px solid var(--dsw-alias-label-caption); display: flex; align-items: center; justify-content: center; color: var(--dsw-alias-bg-base); opacity: 0; overflow: hidden; transition: width 120ms ease, opacity 120ms ease, margin 120ms ease; flex: none; }
 .svgal-day:hover .svgal-day-chk, .svgal-day-chk:focus-visible, .svgal-day-chk[data-on], [data-selecting] .svgal-day-chk { width: 22px; opacity: 1; margin-right: 2px; }
 .svgal-day-chk[data-on] { background: var(--svgal-accent); border-color: var(--svgal-accent); }
+.svgal-day-chk[data-on='mixed'] { background: var(--svgal-accent); }
 .svgal-rows { position: relative; }
 .svgal-row { position: absolute; left: 0; right: 0; }
 .svgal-t { position: absolute; top: 0; border-radius: var(--dsw-radius-sm); overflow: hidden; background: var(--dsw-alias-bg-layer-1); contain: layout paint; }
@@ -101,7 +105,8 @@
 .svgal-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---------- select bar ---------- */
-.svgal-select { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 8; max-width: calc(100% - 24px); min-height: 48px; padding: 0 8px 0 18px; display: flex; align-items: center; gap: 4px; border-radius: 16px; background: var(--dsw-menu-surface-fill); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: var(--dsw-elevation-prominent); border: 1px solid var(--dsw-alias-border-l1); }
+.svgal-select-wrap { position: absolute; left: 12px; right: 12px; bottom: 22px; z-index: 8; display: flex; justify-content: center; pointer-events: none; }
+.svgal-select { pointer-events: auto; min-width: 0; max-width: 100%; min-height: 48px; padding: 0 8px 0 18px; display: flex; align-items: center; gap: 4px; border-radius: 16px; background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 94%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: var(--dsw-elevation-prominent); border: 1px solid var(--dsw-alias-border-l1); }
 .svgal-select-n { font-weight: 600; margin-right: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .svgal-select-acts { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 4px 0; }
 .svgal-select-acts::-webkit-scrollbar { display: none; }
@@ -217,13 +222,17 @@
   .svgal-r1 { flex-direction: column; align-items: stretch; }
   .svgal-r1 .svgal-grow { display: none; }
   .svgal-search { width: 100%; }
+  .svgal-scope .dk-segmented { width: 100%; min-width: 0; }
+  .svgal-scope .dk-segmented__tab { padding: 0 4px; font-size: 12.5px; gap: 4px; }
+  .svgal-scope { overflow-x: visible; }
   .svgal-r2 { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .svgal-r2::-webkit-scrollbar { display: none; }
   .svgal-r2 > * { flex: none; }
   .svgal-r2 .svgal-grow { display: none; }
   .svgal-size { display: none; }
   .svgal-scroll { padding: 0 12px; }
-  .svgal-select { bottom: 12px; padding: 0 6px 0 12px; }
+  .svgal-select-wrap { bottom: 12px; }
+  .svgal-select { padding: 0 6px 0 12px; }
   .svgal-select-n { margin-right: 4px; }
   .svgal-act-l { display: none; }
   .svgal-act { padding: 0 9px; }

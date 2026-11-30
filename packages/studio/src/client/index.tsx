@@ -54,7 +54,6 @@ import { sharedState } from './shared-state.js'
 import { studioBus } from './studio-bus.js'
 import { DICT, type DictKey } from './plugin-i18n.js'
 import { PLUGIN_STYLE } from './plugin-style.js'
-import { STUDIO_STYLE } from './studio-style.js'
 import { parseExtraFields, parseSizeTable } from './output-settings.js'
 import { DEFAULT_COMPAT_QUALITIES, validateOfficialSize } from '../openai-output.js'
 import { ImageProviderPill, PROVIDER_PILL_STYLE, type ProviderPillFace } from './provider-pill.js'
@@ -187,7 +186,7 @@ export function apply(ctx: Context): void {
   ctx.effect(() => {
     const style = document.createElement('style')
     style.dataset.plugin = 'dsh-studio'
-    style.textContent = `${PLUGIN_STYLE}\n${STUDIO_STYLE}\n${PROVIDER_PILL_STYLE}`
+    style.textContent = `${PLUGIN_STYLE}\n${PROVIDER_PILL_STYLE}`
     document.head.appendChild(style)
     return () => {
       style.remove()

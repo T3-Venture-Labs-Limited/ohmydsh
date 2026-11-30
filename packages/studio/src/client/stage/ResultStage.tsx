@@ -21,6 +21,8 @@ import { errorMessage, toast } from './toast.js'
 
 /** Vertical room kept under the result for the meta line and the action row. */
 export const RESERVED_HEIGHT = 132
+/** A single player does not grow beyond this (the design's 880 px, a little roomier for wide stages). */
+export const VIDEO_MAX_WIDTH = 960
 const isVideoMode = (mode: MakeMode): boolean => mode === 'video' || mode === 'restyle'
 
 export interface ResultStageProps { mode: MakeMode; scope: Scope }
@@ -48,7 +50,7 @@ export function ResultStageView({ mode, scope, batch }: ResultStageProps & { bat
   const params = request?.params ?? loaded[0]?.params
   const ar = batchAspect(loaded, params, video ? 16 / 9 : 1)
   const total = Math.max(1, view.total, view.phase === 'loading' ? 1 : 0)
-  const fit = fitTiles({ width: box.width, height: Math.max(0, box.height - RESERVED_HEIGHT), count: video ? 1 : total, ar, gap: TILE_GAP })
+  const fit = fitTiles({ width: video ? Math.min(box.width, VIDEO_MAX_WIDTH) : box.width, height: Math.max(0, box.height - RESERVED_HEIGHT), count: video ? 1 : total, ar, gap: TILE_GAP })
   const gridWidth = fit.cols * fit.tileW + (fit.cols - 1) * TILE_GAP
   const phase = view.phase
 
@@ -101,7 +103,7 @@ export function ResultStageView({ mode, scope, batch }: ResultStageProps & { bat
     for (let i = 0; i < total; i++) {
       const id = view.assetIds[i]
       const record = id === undefined ? undefined : assets[i]
-      if (record !== undefined) cells.push(<ResultTile key={record.id} asset={record} index={i} total={total} width={fit.tileW} height={fit.tileH} large={total === 1} onOpen={open} onDelete={(a) => { ask([a]) }} onFocusTile={(a) => { setFocusId(a.id) }} active={loaded.length > 1 && (focusId ?? loaded[0]?.id) === record.id} />)
+      if (record !== undefined) cells.push(<ResultTile key={record.id} asset={record} index={i} total={total} width={fit.tileW} height={fit.tileH} large={total === 1} onOpen={open} onDelete={(a) => { ask([a]) }} onFocusTile={(a) => { setFocusId(a.id) }} active={loaded.length > 1 && focusId === record.id} />)
       else if (id !== undefined) cells.push(<SkeletonTile key={`s${String(i)}`} width={fit.tileW} height={fit.tileH} />)
       else cells.push(<PendingTile key={`p${String(i)}`} index={i} width={fit.tileW} height={fit.tileH} progress={view.progress} label={ts('generating')} />)
     }

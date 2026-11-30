@@ -1,6 +1,6 @@
 // SegmentedControl: a tablist of equal-width segments with one sliding indicator (WAI-ARIA tabs keyboard model).
 import { useEffect, useRef } from 'react'
-import type { CSSProperties, KeyboardEvent } from 'react'
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { cx } from './cx.ts'
 
 export interface SegmentedControlOption<Value extends string> {
@@ -8,6 +8,10 @@ export interface SegmentedControlOption<Value extends string> {
   label: string
   disabled?: boolean
   title?: string
+  /** Leading 14-16px icon. */
+  icon?: ReactNode
+  /** Trailing count badge ("All sessions 148"); read as part of the tab's name. */
+  count?: number | string
 }
 
 type WalkKey = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown' | 'Home' | 'End'
@@ -89,7 +93,9 @@ export function SegmentedControl<Value extends string>({
             onClick={() => { if (!active) onChange(option.value) }}
             onKeyDown={onKeyDown}
           >
-            {option.label}
+            {option.icon != null && <span className="dk-segmented__icon">{option.icon}</span>}
+            <span className="dk-segmented__label">{option.label}</span>
+            {option.count != null && <span className="dk-segmented__count">{option.count}</span>}
           </button>
         )
       })}

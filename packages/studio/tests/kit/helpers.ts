@@ -42,11 +42,13 @@ export function fire(target: Element | Window | Document, event: Event): boolean
   return result
 }
 
-export function click(target: Element): void {
-  fire(target, new MouseEvent('pointerdown', { bubbles: true, cancelable: true }))
-  fire(target, new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
-  fire(target, new MouseEvent('mouseup', { bubbles: true, cancelable: true }))
-  fire(target, new MouseEvent('click', { bubbles: true, cancelable: true }))
+/** A pointer click (`detail` 1); pass `detail: 0` for the click a browser synthesises from Enter/Space. */
+export function click(target: Element, init: MouseEventInit = {}): void {
+  const base = { bubbles: true, cancelable: true, detail: 1, ...init }
+  fire(target, new MouseEvent('pointerdown', base))
+  fire(target, new MouseEvent('mousedown', base))
+  fire(target, new MouseEvent('mouseup', base))
+  fire(target, new MouseEvent('click', base))
 }
 
 export function key(target: Element | null, name: string, init: KeyboardEventInit = {}): KeyboardEvent {
@@ -78,4 +80,9 @@ export function qa<T extends Element = HTMLElement>(selector: string, root: Pare
 
 export async function flush(ms = 0): Promise<void> {
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, ms)) })
+}
+
+/** `el.focus()` inside act, so focus handlers that set state do not warn. */
+export function focus(el: HTMLElement): void {
+  act(() => el.focus())
 }

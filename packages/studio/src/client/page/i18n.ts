@@ -9,7 +9,7 @@ export const en = {
   scopeHead: 'File new generations in', scopeNone: 'No session', scopeNoneSub: 'Only in the Gallery, under All sessions',
   scopeUnknown: 'No chat yet', scopeUnknownSub: 'Open a chat to file generations under it. This session is unavailable until then.',
   scopeFollow: 'Follow the chat I came from', scopeFollowSub: 'Back to {title}', scopeFollowNone: 'No chat seen yet',
-  scopeNoSessions: 'No chats yet.', scopeNoWorkspace: 'No workspace', scopeCurrent: 'Current', scopeRunning: 'running',
+  scopeNoSessions: 'No chats yet.', scopeNoWorkspace: 'No workspace', scopeCurrent: 'Current', scopeRunning: 'running', scopeCountTitle: '{n} in the Gallery', scopeDeleted: 'Deleted chat',
   // jobs
   jobs: 'Jobs', jobsRunning: '{n} running', jobsNeedsAttention: 'Needs attention', jobsRunningHead: 'Running · {n}', jobsQueuedHead: 'Queued', jobsFinishedHead: 'Finished',
   jobsEmpty: 'Nothing running. Jobs you start show up here.', jobsClearFinished: 'Clear finished', jobsShowResult: 'Show result', jobsCancel: 'Cancel', jobsRetry: 'Retry',

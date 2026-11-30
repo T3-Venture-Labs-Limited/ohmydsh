@@ -93,6 +93,23 @@ describe('StudioPage', () => {
     expect(host.querySelector('[data-studio-scope]')?.textContent).toBe('No session')
   })
 
+  it('scope popover: shows per-chat, per-workspace and "No session" counts from /scopes', async () => {
+    const scopes = { sessions: [{ id: 's1', title: 'x', count: 12, lastAt: 1 }], workspaces: [{ root: '/w/myah', title: 'myah', count: 52, lastAt: 1 }], noSession: 4 }
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify(scopes)) })))
+    mount()
+    act(() => { setBridgeSession('s1') })
+    click(host.querySelector('[data-studio-scope]'))
+    await act(async () => { await Promise.resolve(); await Promise.resolve() })
+    const pop = q('.sv-pop-scope')!
+    expect([...pop.querySelectorAll('.sv-menu-count')].map((n) => n.textContent)).toEqual(['52', '12', '4'])
+  })
+
+  it('a followed chat that no longer exists reads "Deleted chat"', () => {
+    mount()
+    act(() => { setBridgeSession('gone-session') })
+    expect(host.querySelector('[data-studio-scope]')?.textContent).toBe('Deleted chat')
+  })
+
   it('Escape closes the scope popover', () => {
     mount()
     click(host.querySelector('[data-studio-scope]'))

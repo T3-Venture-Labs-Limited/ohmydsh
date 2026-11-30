@@ -37,7 +37,7 @@
 .sv-anchor { position: relative; display: inline-flex; min-width: 0; }
 
 /* dock */
-.sv-dock { height: 36px; padding: 3px; display: flex; align-items: center; gap: 2px; border-radius: 999px; background: var(--dsw-alias-bg-layer-1); box-shadow: var(--dsw-elevation-stroke); max-width: 100%; }
+.sv-dock { height: 36px; padding: 3px; display: flex; align-items: center; gap: 2px; border-radius: 999px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 5%, var(--dsw-alias-bg-layer-1)); box-shadow: var(--dsw-elevation-stroke); max-width: 100%; }
 .sv-dock-slot { display: inline-flex; align-items: center; flex: none; }
 .sv-dock-item { height: 30px; padding: 0 11px 0 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-secondary); white-space: nowrap; }
 .sv-dock-item:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
@@ -91,6 +91,8 @@
 .sv-menu-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .sv-menu-title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sv-menu-sub { font-size: 12px; color: var(--sv-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-menu-count { margin-left: auto; padding-left: 8px; font-size: 12px; color: var(--sv-faint); font-variant-numeric: tabular-nums; flex: none; }
+.sv-pop-sub { display: flex; justify-content: space-between; }
 .sv-ok { color: var(--dsw-alias-state-business-primary); flex: none; }
 .sv-link { color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 2px; }
 
@@ -109,6 +111,22 @@
 .sv-bar > i { display: block; height: 100%; border-radius: 3px; background: var(--dsw-alias-state-business-primary); }
 .sv-bar.is-indeterminate > i { width: 40%; animation: sv-indeterminate 1.4s ease-in-out infinite; }
 
+/* ---------- medium (main column under ~980px, e.g. with the right sidebar open): one row, everything shrinks ---------- */
+@container sv (max-width: 980px) {
+  .sv-top { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .sv-top-dock { justify-self: center; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .sv-top-dock::-webkit-scrollbar { display: none; }
+  .sv-dock { width: max-content; }
+  .sv-scope { max-width: 200px; }
+  .sv-scope-ws { display: none; }
+  .sv-jobs:not(.is-busy) .sv-jobs-label { display: none; }
+  .sv-jobs:not(.is-busy) { padding: 0 8px; }
+}
+@container sv (max-width: 800px) {
+  .sv-dock-item:not(.is-selected) .sv-dock-label { display: none; }
+  .sv-dock-item:not(.is-selected) { padding: 0 9px; }
+}
+
 /* ---------- narrow (design 15): container query on the page, phone app ~420px ---------- */
 @container sv (max-width: 640px) {
   .sv-top { grid-template-columns: 1fr auto auto; grid-template-areas: "title jobs gear" "dock dock dock" "scope scope scope"; row-gap: 8px; padding: calc(var(--dsh-frame-top-clearance, 0px) + 8px) 12px 8px 16px; }
@@ -121,6 +139,10 @@
   .sv-top-gear { grid-area: gear; }
   .sv-top-scope .sv-anchor { max-width: 100%; }
   .sv-scope { max-width: 100%; }
+  .sv-scope-ws { display: inline; }
+  /* The dock scrolls here, so labels come back (the 400px rule below drops them again). */
+  .sv-dock-item:not(.is-selected) .sv-dock-label { display: inline; }
+  .sv-dock-item:not(.is-selected) { padding: 0 11px 0 9px; }
   .sv-dock { width: max-content; }
 }
 @container sv (max-width: 400px) {

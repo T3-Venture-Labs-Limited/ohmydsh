@@ -5,12 +5,11 @@ import { dockLabel } from './Dock.js'
 import { pt } from './i18n.js'
 import { modeViews, type ModeViewProps } from './mode-registry.js'
 
-export function ModePlaceholder({ mode, scope }: ModeViewProps) {
+export function ModePlaceholder({ mode }: ModeViewProps) {
   return (
     <div className="sv-placeholder" data-placeholder-mode={mode}>
       <h2>{pt('placeholderTitle', { mode: dockLabel(mode) })}</h2>
       <p>{pt('placeholderBody')}</p>
-      <p className="sv-placeholder-scope">{scope.sessionTitle ?? ''}</p>
     </div>
   )
 }

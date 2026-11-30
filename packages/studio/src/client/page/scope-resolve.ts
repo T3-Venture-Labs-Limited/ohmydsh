@@ -17,6 +17,12 @@ export function normalisePath(path: string): string {
 }
 export const basename = (path: string): string => { const n = normalisePath(path); return n.slice(Math.max(n.lastIndexOf('/'), n.lastIndexOf('\\')) + 1) || n }
 
+/** What the Gallery calls a chat that no longer exists (the host labels those "Untitled session"). */
+export const DELETED_CHAT = 'Deleted chat'
+export const HOST_UNTITLED = 'Untitled session'
+/** A title from GET /scopes: the host's placeholder for a missing chat becomes "Deleted chat". */
+export const scopeTitle = (title: string | undefined): string => (title === undefined || title === '' || title === HOST_UNTITLED ? DELETED_CHAT : title)
+
 export const sessionTitle = (row: SessionRow | undefined, id: string): string => {
   const title = row?.displayTitle ?? row?.title
   return title !== undefined && title !== '' ? title : `Session ${id.slice(0, 8)}`
@@ -73,14 +79,26 @@ export function readStoredCurrentSession(): string | undefined {
 
 /* ---------------------------------- recent sessions for the scope pill ---------------------------------- */
 
-export interface ScopeSessionItem { id: string; title: string; updatedAt: number; running: boolean }
-export interface ScopeGroup { root: string; title: string; sessions: ScopeSessionItem[] }
+export interface ScopeSessionItem { id: string; title: string; updatedAt: number; running: boolean; /** Assets filed under it (GET /scopes). */ count?: number }
+export interface ScopeGroup { root: string; title: string; sessions: ScopeSessionItem[]; /** Assets in the workspace (GET /scopes). */ count?: number }
+/** The parts of GET /scopes the pill uses. */
+export interface ScopeCounts { sessions: Readonly<Record<string, number>>; workspaces: Readonly<Record<string, number>>; noSession: number }
+
+/** Index a GET /scopes answer by id / workspace root (roots normalised like the host does). */
+export function scopeCounts(scopes: { sessions: readonly { id: string; count: number }[]; workspaces: readonly { root: string; count: number }[]; noSession: number } | undefined): ScopeCounts | undefined {
+  if (scopes === undefined) return undefined
+  return {
+    sessions: Object.fromEntries(scopes.sessions.map((x) => [x.id, x.count])),
+    workspaces: Object.fromEntries(scopes.workspaces.map((x) => [normalisePath(x.root), x.count])),
+    noSession: scopes.noSession,
+  }
+}
 
 /**
  * Recent real chats (no blank drafts, no subagent rows), newest first, capped, grouped by workspace. Groups are ordered by their
  * newest session, so the workspace the user just worked in comes first; the current session is always included.
  */
-export function recentSessionGroups(sessions: SessionsLike | undefined, workspaces: WorkspacesLike | undefined, options: { limit?: number; currentId?: string | undefined } = {}): ScopeGroup[] {
+export function recentSessionGroups(sessions: SessionsLike | undefined, workspaces: WorkspacesLike | undefined, options: { limit?: number; currentId?: string | undefined; counts?: ScopeCounts | undefined } = {}): ScopeGroup[] {
   const limit = options.limit ?? 8
   const byId = sessions?.byId ?? {}
   const ids = sessions?.ids ?? Object.keys(byId)
@@ -88,8 +106,10 @@ export function recentSessionGroups(sessions: SessionsLike | undefined, workspac
   for (const id of ids) { const row = byId[id]; if (row !== undefined && row.blank !== true && row.origin !== 'subagent') rows.push({ ...row, id }) }
   rows.sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0))
   let picked = rows.slice(0, limit)
-  const current = options.currentId === undefined ? undefined : rows.find((r) => r.id === options.currentId)
-  if (current !== undefined && !picked.includes(current)) picked = [...picked.slice(0, Math.max(0, limit - 1)), current]
+  // The chat we are filing under is always listed, even a blank "New Session" the user has not typed in yet.
+  const currentRow = options.currentId === undefined ? undefined : byId[options.currentId]
+  const current = options.currentId === undefined || currentRow === undefined ? undefined : (rows.find((r) => r.id === options.currentId) ?? { ...currentRow, id: options.currentId })
+  if (current !== undefined && !picked.some((r) => r.id === current.id)) picked = [...picked.slice(0, Math.max(0, limit - 1)), current]
   const groups = new Map<string, ScopeGroup>()
   const wsList = workspaces?.items ?? []
   for (const row of picked) {
@@ -97,8 +117,10 @@ export function recentSessionGroups(sessions: SessionsLike | undefined, workspac
     const root = ws.root ?? ''
     let group = groups.get(root)
     if (group === undefined) { group = { root, title: ws.title ?? 'No workspace', sessions: [] }; groups.set(root, group) }
-    group.sessions.push({ id: row.id, title: sessionTitle(row, row.id), updatedAt: row.updatedAt ?? 0, running: row.running === true })
+    const count = options.counts?.sessions[row.id]
+    group.sessions.push({ id: row.id, title: sessionTitle(row, row.id), updatedAt: row.updatedAt ?? 0, running: row.running === true, ...(count === undefined ? {} : { count }) })
   }
+  if (options.counts !== undefined) for (const group of groups.values()) { const count = options.counts.workspaces[group.root]; if (count !== undefined) group.count = count }
   return [...groups.values()]
 }
 

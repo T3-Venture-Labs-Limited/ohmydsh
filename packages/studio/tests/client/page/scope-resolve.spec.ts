@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compactAgo, deriveScope, normalisePath, parseStoredSession, recentSessionGroups, workspaceOf } from '../../../src/client/page/scope-resolve.js'
+import { DELETED_CHAT, compactAgo, deriveScope, scopeCounts, scopeTitle, normalisePath, parseStoredSession, recentSessionGroups, workspaceOf } from '../../../src/client/page/scope-resolve.js'
 
 const byId = {
   a: { id: 'a', displayTitle: 'Spring visuals', cwd: '/w/myah/', updatedAt: 3000 },
@@ -37,6 +37,11 @@ describe('scope resolution', () => {
     expect(groups.flatMap((g) => g.sessions.map((s) => s.id)).sort()).toEqual(['c'])
   })
 
+  it('lists the current chat even when it is a blank draft', () => {
+    const groups = recentSessionGroups({ ids: ['a', 'd'], byId }, { items: workspaces }, { currentId: 'd' })
+    expect(groups.flatMap((g) => g.sessions.map((s) => s.id)).sort()).toEqual(['a', 'd'])
+  })
+
   it('formats compact ages', () => {
     const now = 1_000_000_000
     expect(compactAgo(now - 10_000, now)).toBe('now')
@@ -57,5 +62,29 @@ describe('the dsh.sessions.current fallback', () => {
   })
   it('returns undefined for nothing usable', () => {
     for (const raw of [null, undefined, '', '{}', '{"subagentAddress":"x"}', '[]', 'null']) expect(parseStoredSession(raw as never)).toBeUndefined()
+  })
+})
+
+describe('GET /scopes integration', () => {
+  const scopes = { sessions: [{ id: 'a', title: 'Spring visuals', count: 12 }, { id: 'gone', title: 'Untitled session', count: 3 }], workspaces: [{ root: '/w/myah/', title: 'myah', count: 52 }], noSession: 4 }
+
+  it('indexes counts by id and normalised workspace root', () => {
+    expect(scopeCounts(scopes)).toEqual({ sessions: { a: 12, gone: 3 }, workspaces: { '/w/myah': 52 }, noSession: 4 })
+    expect(scopeCounts(undefined)).toBeUndefined()
+  })
+
+  it('labels the host placeholder for a missing chat "Deleted chat"', () => {
+    expect(scopeTitle('Untitled session')).toBe(DELETED_CHAT)
+    expect(scopeTitle('')).toBe(DELETED_CHAT)
+    expect(scopeTitle(undefined)).toBe(DELETED_CHAT)
+    expect(scopeTitle('Real title')).toBe('Real title')
+  })
+
+  it('puts counts on rows and groups', () => {
+    const groups = recentSessionGroups({ ids: ['a', 'b', 'c'], byId }, { items: workspaces }, { counts: scopeCounts(scopes) })
+    expect(groups[0]).toMatchObject({ title: 'myah', count: 52 })
+    expect(groups[0]!.sessions.find((s) => s.id === 'a')?.count).toBe(12)
+    expect(groups[0]!.sessions.find((s) => s.id === 'b')?.count).toBeUndefined()
+    expect(groups[1]!.count).toBeUndefined()
   })
 })

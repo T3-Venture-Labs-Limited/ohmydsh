@@ -66,9 +66,9 @@ export function JobsIndicator() {
       </button>
       <Popover open={open} onOpenChange={onOpenChange} anchor={anchorRef} side="bottom" align="end" label={pt('jobs')} className="sv-pop sv-pop-jobs" onKeyDown={walkItems}>
         {empty && <p className="sv-pop-hint">{pt('jobsEmpty')}</p>}
-        {groups.attention.length > 0 && <><div className="sv-pop-head">{pt('jobsNeedsAttention')}</div>{rows(groups.attention)}</>}
         {groups.running.length > 0 && <><div className="sv-pop-head">{pt('jobsRunningHead', { n: groups.running.length })}</div>{rows(groups.running)}</>}
         {groups.queued.length > 0 && <><div className="sv-pop-head">{pt('jobsQueuedHead')}</div>{rows(groups.queued)}</>}
+        {groups.attention.length > 0 && <><div className="sv-pop-head">{pt('jobsNeedsAttention')}</div>{rows(groups.attention)}</>}
         {groups.finished.length > 0 && (
           <>
             <div className="sv-pop-head sv-pop-head--row"><span>{pt('jobsFinishedHead')}</span><button type="button" className="sv-link" onClick={() => { dismissJobs(groups.finished.map((j) => j.id)) }}>{pt('jobsClearFinished')}</button></div>

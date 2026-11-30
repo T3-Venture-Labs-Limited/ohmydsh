@@ -3,8 +3,9 @@
 import { useEffect } from 'react'
 import baseCss from './kit.css?inline'
 import overlayCss from './kit-overlay.css?inline'
+import controlsCss from './kit-controls.css?inline'
 
-const kitCss = [baseCss, overlayCss].join('\n')
+const kitCss = [baseCss, overlayCss, controlsCss].join('\n')
 
 let mounted = 0
 let tag: HTMLStyleElement | null = null

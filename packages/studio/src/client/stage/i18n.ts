@@ -6,7 +6,7 @@ export const en = {
   emptyFiledPrefix: 'Results are filed under', emptyFiledIn: 'in',
   emptyFiledNone: 'Results are not filed under a chat. They only show up in the Gallery.',
   emptyFiledUnknown: 'Open a chat to file results under it. Until then they only show up in the Gallery.',
-  emptyHintGenerate: 'generate', emptyHintNewline: 'new line', emptyHintExample: 'Click an example to try it',
+  emptyHintExample: 'Click an example to try it',
   exampleFan: 'Examples to try', exampleUse: 'Use this example: {prompt}',
   // stage
   stage: 'Result', batchLabel: '{n} results', tileAria: 'Result {i} of {n}', openImage: 'Open image', playVideo: 'Play video',

@@ -144,8 +144,7 @@
 .svs-fc { position: relative; width: 150px; height: 204px; margin: 0; border-radius: 18px; overflow: hidden; transform: translateY(var(--y, 0)) rotate(var(--r, 0deg)); box-shadow: var(--dsw-elevation-soft), var(--dsw-elevation-stroke); transition: transform .18s; flex: none; }
 .svs-fc:hover, .svs-fc:focus-visible { transform: translateY(calc(var(--y, 0px) - 8px)) rotate(var(--r, 0deg)) scale(1.03); z-index: 3; }
 .svs-fc-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 11px 10px; font-size: 11.5px; line-height: 15px; font-weight: 500; letter-spacing: .01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.svs-hint { margin-top: 12px; font-size: 12.5px; color: var(--svs-faint); display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-.svs-hint kbd { font: inherit; font-size: 11.5px; padding: 0 5px; border-radius: 5px; background: var(--svs-seg); color: var(--dsw-alias-label-secondary); }
+.svs-empty .svs-hint { margin: 8px 0 0; font-size: 12.5px; color: var(--svs-faint); text-align: center; }
 /* artwork:start (example cards are CSS art: no photographs, nothing hot-linked) */
 .svs-fc-cap { color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .78)); }
 .svs-art-1 { background: radial-gradient(120% 80% at 30% 18%, #ffe2a8 0%, rgba(255, 190, 120, 0) 55%), radial-gradient(90% 70% at 70% 90%, #c2604a 0%, rgba(194, 96, 74, 0) 70%), linear-gradient(160deg, #f3b46b, #7c3f58); }

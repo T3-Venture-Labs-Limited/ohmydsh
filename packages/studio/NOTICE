@@ -47,3 +47,9 @@ MIT License, Copyright (c) 2026 DeepSeek: markup, sizes and behaviour of Button,
 and Tooltip, and the modal-layer and tooltip-placement helpers. The MIT licence text is reproduced in
 THIRD_PARTY_NOTICES.md.
 
+Studio v2 additions to the UI kit (src/kit/: Popover, Menu, Combobox, Chip, ChipSelect, AutoTextarea, Slider, Stepper,
+CompareSlider) are adapted in behaviour and markup from the same MIT-licensed DeepSeek Harness packages, Copyright (c) 2026
+DeepSeek: the anchored menu card, Escape/outside-press dismissal, focus return and typeahead walk of
+@deepseek-ai/dsh-client-ui-schedule (TaskMenu, PickerPopover), the searchable model listbox with aria-activedescendant of
+@deepseek-ai/dsh-client-ui-model-selection (ModelSelect), and the modal layer stack of dsh-client-ui-primitives. The
+placement maths extends tooltip-placement.ts. The MIT licence text is reproduced in THIRD_PARTY_NOTICES.md.

@@ -17,6 +17,7 @@ import { resolveDshHome } from '../vault-store.js'
 import { sniffMediaType, sha256Of } from './assets/blobs.js'
 import type { AssetOrigin, ProviderId } from './contracts.js'
 import type { StudioCore } from './core.js'
+import { normalizeRoot } from './sessions.js'
 
 export const MAX_AGENT_IMAGE_BYTES = 100 * 1024 * 1024
 export const MAX_AGENT_VIDEO_BYTES = 512 * 1024 * 1024
@@ -197,10 +198,12 @@ export class AgentCapture {
     const origin: AssetOrigin = { tool: p.name, ...(p.provider === undefined ? {} : { provider: p.provider }), ...(p.model === undefined ? {} : { model: p.model }) }
     const alias = p.provider === undefined ? undefined : PROVIDER_ALIASES[p.provider] ?? (PROVIDER_IDS.includes(p.provider) ? p.provider as ProviderId : undefined)
     const tag = p.name.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 40)
+    // The session's cwd is the WORKSPACE (the "This workspace" scope). `workspacePath` is reserved for a file saved into it, so it is left alone here.
+    const workspaceRoot = normalizeRoot(p.cwd)
     const asset = await create({
       source: 'agent', origin, tags: ['agent', ...(tag === '' || tag === 'agent' ? [] : [tag])],
       ...(p.prompt === undefined ? {} : { prompt: p.prompt }), ...(alias === undefined ? {} : { provider: alias }),
-      ...(p.sessionId === undefined ? {} : { sessionId: p.sessionId.slice(0, 120) }), ...(p.cwd === undefined ? {} : { workspacePath: p.cwd.slice(0, 500) }),
+      ...(p.sessionId === undefined ? {} : { sessionId: p.sessionId.slice(0, 120) }), ...(workspaceRoot === undefined ? {} : { workspaceRoot }),
       ...(p.time === undefined ? {} : { createdAt: p.time }),
     })
     db.setSetting(SEEN_PREFIX + sha, asset.id)

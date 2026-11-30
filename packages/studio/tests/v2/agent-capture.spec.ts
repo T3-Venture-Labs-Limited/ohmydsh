@@ -41,7 +41,7 @@ describe('agent media capture', () => {
     await feed(evts)
     const list = core.db.queryAssets({ source: 'agent' })
     expect(list.total).toBe(1)
-    expect(list.items[0]).toMatchObject({ source: 'agent', kind: 'image', prompt: 'a red fox', provider: 'grok-sub', sessionId: 'sess-1', workspacePath: workspace, origin: { tool: 'image_generate', provider: 'grok', model: 'grok-imagine' } })
+    expect(list.items[0]).toMatchObject({ source: 'agent', kind: 'image', prompt: 'a red fox', provider: 'grok-sub', sessionId: 'sess-1', workspaceRoot: workspace, origin: { tool: 'image_generate', provider: 'grok', model: 'grok-imagine' } })
     expect(list.items[0]!.tags).toEqual(expect.arrayContaining(['agent', 'image_generate']))
     await feed([call('c2', 'image_generate', { prompt: 'again' }), result('c2', [imageBlock('sha256:a', bytes.length)])])
     expect(core.db.queryAssets({}).total).toBe(1)

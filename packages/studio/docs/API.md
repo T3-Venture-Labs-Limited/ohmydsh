@@ -89,7 +89,7 @@ Returns `{ "models": ModelDescriptor[] }`. The client builds its controls from `
 
 ## Jobs
 
-`JobView` (list, SSE, create responses): `id, state, op, modelId, provider, createdAt, updatedAt, startedAt?, finishedAt?, progress? (0..1), message?, error? {kind, message}, assetIds[], origin ("ui"|"agent"|"import"), prompt, estimateUsd?, costUsd?, costSource? ("provider"|"estimate"), attempt`.
+`JobView` (list, SSE, create responses): `id, state, op, modelId, provider, createdAt, updatedAt, startedAt?, finishedAt?, progress? (0..1), message?, error? {kind, message}, assetIds[], origin ("ui"|"agent"|"import"), sessionId?, workspaceRoot?, prompt, estimateUsd?, costUsd?, costSource? ("provider"|"estimate"), attempt`.
 `state` is one of `queued submitting running finalizing succeeded failed canceled needs_attention`. **needs_attention** means the user must act (bad key, no credits): show a call to action, then `retry`.
 
 ### `POST /estimate` — validate and price without spending
@@ -134,7 +134,8 @@ Body = `OperationRequest`:
   modelId: string, prompt?: string, negativePrompt?: string,
   inputs: { source?, references?: string[], mask?, firstFrame?, lastFrame?, video? },  // each value is an asset id (or {assetId})
   params: Record<string, string|number|boolean>,   // keys/values from the model's ParamSpec list; defaults are applied host-side
-  tags?: string[] }
+  tags?: string[],
+  sessionId?: string }   // attribute the job (and its assets) to a session: see "Sessions and workspaces" below
 ```
 Validation runs before anything is persisted or spent; failures return 400 with `message`. Response `{ "job": JobView }` with `state:"queued"`.
 `GET /jobs/:id` returns `{ "job": JobView, "request": OperationRequest }` (the request is what "Open in composer"/"Retry with edits" reloads):
@@ -178,7 +179,7 @@ Validation runs before anything is persisted or spent; failures return 400 with 
 }
 ```
 
-### `GET /jobs?state=running,queued&limit=100` → `{ "jobs": JobView[] }` (most recently updated first)
+### `GET /jobs?state=running,queued&session=<sessionId>&limit=100` → `{ "jobs": JobView[] }` (most recently updated first; `session` keeps only the jobs started in that session, a malformed id is 400 `invalid-request`)
 ### `POST /jobs/:id/cancel` → `{ "job": JobView }`; `POST /jobs/:id/retry` → 202 `{ "job": JobView }` (a **new** paid submission of the same request; only for failed/canceled/needs_attention jobs)
 
 ### Live stream `dshStudio/jobs` — Typert stream (push, no polling)
@@ -195,10 +196,10 @@ data: {JobView}
 
 ## Assets
 
-`AssetRecord`: `id, sha256, kind ("image"|"video"), ext, mime, bytes, width?, height?, durationMs?, fps?, hasAudio?, codec?, posterSha?, createdAt, source ("generated"|"import"|"render"|"derived"), jobId?, op?, provider?, modelId?, prompt?, negativePrompt?, params?, seed?, costUsd?, title?, favorite, rating? (0..5), deletedAt?, sessionId?, workspacePath?, notes?, tags[]`.
+`AssetRecord`: `id, sha256, kind ("image"|"video"), ext, mime, bytes, width?, height?, durationMs?, fps?, hasAudio?, codec?, posterSha?, createdAt, source ("generated"|"import"|"render"|"derived"), jobId?, op?, provider?, modelId?, prompt?, negativePrompt?, params?, seed?, costUsd?, title?, favorite, rating? (0..5), deletedAt?, sessionId?, workspacePath?, workspaceRoot?, notes?, tags[]`. `workspaceRoot` is the session's working directory when the asset was made (normalised: absolute, symlinks resolved, no trailing slash); `workspacePath` is only the file an image was saved to in the workspace ("save to workspace"), never the workspace itself.
 
-### `GET /assets?q=&kind=&tag=&model=&provider=&favorite=1&collection=<collectionId>&parent=<assetId>&since=&until=&limit=60&offset=0`
-`q` is full-text over prompt, title, tags and notes (prefix matching, any language). Newest first. Returns `{ "items": AssetRecord[], "total": number }` (`total` ignores limit/offset; limit is clamped to 1..500).
+### `GET /assets?q=&kind=&tag=&model=&provider=&favorite=1&collection=<collectionId>&parent=<assetId>&since=&until=&session=&workspace=&noSession=1&sort=newest|oldest&before=&limit=60&offset=0`
+`q` is full-text over prompt, title, tags and notes (prefix matching, any language). Newest first unless `sort=oldest`. Returns `{ "items": AssetRecord[], "total": number, "nextBefore"?: string }` (`total` ignores limit/offset/before; limit is clamped to 1..500). The scope filters are in "Sessions and workspaces" below.
 ```json
 {
   "items": [
@@ -320,6 +321,18 @@ Bytes must be a recognised image/video (checked by magic bytes, not the header);
 
 ## Additions after the first freeze (all additive)
 
+### Sessions and workspaces (schema v3)
+
+Every asset can know the **session** it was made in (`sessionId`) and that session's **workspace** (`workspaceRoot`, the session's working directory at that moment; a later `cd` does not move old assets). Both come from the host's own session list, never from what a client claims.
+
+- `POST /jobs` and `POST /estimate` accept `sessionId?: string`. It must be the id of a session the host lists (live, saved or archived); otherwise `400 { error: "unknown-session" }`, and a value that is not a plain session id is `400 invalid-request`. Absent = no session (the assets belong to "All" only). The job's `sessionId` and `workspaceRoot` (taken from the host's session, never from the body: a `workspaceRoot` field in the body is ignored) are stored on the job and on every asset it produces; `retry` keeps them. `studio_make` (the agent tool) records the calling chat's id and working directory the same way, and agent capture stores the cwd as `workspaceRoot` (`workspacePath` stays the saved file path).
+- `GET /assets` filters, ANDed with the others: `session=<id>` (that session), `workspace=<absolute folder>` (that workspace; normalised like the stored value, so trailing slashes and symlinked spellings match), `noSession=1` (assets with no session: imports, renders, legacy; combining it with `session` is 400). `sort=newest|oldest` (default newest; anything else is 400). Malformed `session`/`workspace`/`before` are 400 `invalid-request`, never a silent "all".
+- Paging: besides `offset`, `before=<cursor>` continues after a position in the sort order (older items for `newest`, newer for `oldest`). The cursor is `<createdAt>` or `<createdAt>:<assetId>` (the form `nextBefore` returns, which also breaks ties inside one millisecond). `nextBefore` is present only when another page follows.
+- `GET /scopes?limit=200` → `{ sessions: [{ id, title, workspaceRoot?, count, lastAt }], workspaces: [{ root, title, count, lastAt }], noSession: number }`. Live assets only; `sessions` is newest activity first (capped by `limit`, max 1000), `title` is the session's current title (`"Untitled session"` when the host cannot tell, e.g. the chat was deleted), `workspaces[].title` is the folder name. Read-only.
+- `GET /jobs?session=<id>` lists one session's jobs (see above).
+- The `job` push frame is a `JobView` and carries `sessionId`/`workspaceRoot`; the `asset` frame is an `AssetRecord` and carries them too, so a client can decide whether a live insert matches the current scope.
+- **Migration.** Schema v3 adds `assets.workspace_root` (indexed) and `jobs(session_id)`; it runs once, in a transaction, and is safe to re-run. SQL-only part: agent-capture rows get their cwd moved from `workspace_path` to `workspace_root`, legacy-import rows get it copied. Assets that only know their session id are attributed by a background task (started ~8 s after boot and when `/scopes` is asked while work is waiting, at most every 10 minutes): it reads the host's session list once and updates 25 sessions at a time, yielding between batches. A session the host no longer knows stays without a workspace (it is still reachable by `session=`).
+
 ### Live asset events
 The `dshStudio/jobs` stream now also emits `{ event: 'asset', data: AssetRecord }` whenever any asset is committed (generation, `/assets/import`, render import, agent tools). Use it to update the gallery without polling; de-duplicate by `id` (a job's `succeeded` event and its asset events can arrive in either order).
 
@@ -361,7 +374,7 @@ Suggested client flow: read all records from IndexedDB → send in chunks of 25 
 
 ## Agent media (images and videos agents make in any chat)
 
-Studio watches the durable `session/event` feed. For every successful `tool/result` of a tool that is not one of Studio's own (`studio_*`) and not a viewer tool (`read*`, screenshots, browser tools, web tools): each `image` content part with an attachment is stored, and a line `Saved video to <path>` (video_generate) is imported when the path resolves, through symlinks, to a regular video file (`.mp4 .webm .mov .mkv`, ≤ 512 MB, recognised by its bytes) inside `<DSH_HOME>/plugins/subscriptions/{videos,images}` or the session's workspace. Network URLs are never fetched. Assets get `source:"agent"`, tags `agent` and the tool name, the call's `prompt`, `provider` and `model`, the `sessionId`, the session's `workspacePath` and `origin: { tool, provider?, model? }`. Content addressed: a file already in the gallery is "already there", and a hash that was collected once is never collected again (a deleted asset stays deleted). Gated by the setting `agent.capture` (`"0"` = off, anything else = on).
+Studio watches the durable `session/event` feed. For every successful `tool/result` of a tool that is not one of Studio's own (`studio_*`) and not a viewer tool (`read*`, screenshots, browser tools, web tools): each `image` content part with an attachment is stored, and a line `Saved video to <path>` (video_generate) is imported when the path resolves, through symlinks, to a regular video file (`.mp4 .webm .mov .mkv`, ≤ 512 MB, recognised by its bytes) inside `<DSH_HOME>/plugins/subscriptions/{videos,images}` or the session's workspace. Network URLs are never fetched. Assets get `source:"agent"`, tags `agent` and the tool name, the call's `prompt`, `provider` and `model`, the `sessionId`, the session's working directory as `workspaceRoot` and `origin: { tool, provider?, model? }`. Content addressed: a file already in the gallery is "already there", and a hash that was collected once is never collected again (a deleted asset stays deleted). Gated by the setting `agent.capture` (`"0"` = off, anything else = on).
 
 - `GET /assets?fromChats=1` → only assets that came out of a chat (`source:"agent"` or any asset with a `sessionId`). `GET /assets?source=agent` → only agent-collected media.
 - `GET /assets/:id` additionally returns `chat: { id, title? }` when the asset has a `sessionId` (title read from the session log when the host can).

@@ -10,6 +10,7 @@ import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
 import type { ProviderId } from './contracts.js'
 import type { StudioCore } from './core.js'
 import { sniffMediaType } from './assets/blobs.js'
+import { normalizeRoot } from './sessions.js'
 import { parseImageAttachmentRef } from '../reference-image.js'
 import { isValidVaultKey, readOriginal, resolveDshHome } from '../vault-store.js'
 
@@ -93,12 +94,15 @@ export async function importLegacy(core: StudioCore, deps: LegacyDeps, payload: 
       const imported = item.provider === 'import'
       const params: Record<string, string | number> = {}
       for (const [k, v] of Object.entries({ aspect_ratio: item.aspectRatio, image_size: item.imageSize, resolution: item.resolution, quality: item.generationQuality, output: item.output })) if (typeof v === 'string' && v.length > 0 && v.length < 60) params[k] = v
+      const legacyRoot = normalizeRoot(typeof item.workspacePath === 'string' ? item.workspacePath : undefined)
       const asset = await core.assets.ingestBytes(bytes, undefined, {
         source: imported ? 'import' : 'generated', ...(typeof item.createdAt === 'number' ? { createdAt: item.createdAt } : {}), favorite: item.isFavorite === true,
         ...(typeof item.prompt === 'string' && item.prompt.length > 0 ? { prompt: item.prompt.slice(0, 8000) } : {}), ...(provider === undefined ? {} : { provider }),
         ...(typeof item.model === 'string' && item.model.length > 0 && provider !== undefined ? { modelId: `${provider}:${item.model.slice(0, 120)}` } : {}),
         ...(Object.keys(params).length > 0 ? { params } : {}), ...(typeof item.seed === 'number' ? { seed: item.seed } : {}), ...(typeof item.sessionId === 'string' ? { sessionId: item.sessionId.slice(0, 120) } : {}),
         ...(typeof item.workspacePath === 'string' ? { workspacePath: item.workspacePath.slice(0, 500) } : {}),
+        // The old gallery's workspacePath was the workspace folder itself: it is the workspace root of the new scopes as well.
+        ...(legacyRoot === undefined ? {} : { workspaceRoot: legacyRoot }),
         tags: ['legacy', ...(Array.isArray(item.tags) ? item.tags.filter((t): t is string => typeof t === 'string' && t.length > 0 && t.length <= 40).slice(0, 20) : [])],
       })
       core.db.setSetting(legacyKey(id), asset.id)

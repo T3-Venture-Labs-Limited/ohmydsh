@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -25,7 +26,7 @@ beforeEach(async () => {
   core.registry.register(adapter)
   core.registry.register({ id: 'replicate', isConfigured: async () => true, listModels: async () => [otherModel], submit: adapter.submit } as ProviderAdapter)
   const ctx = { tools: { register: (t: Tool) => { tools.set(t.name, t) } }, get: () => undefined }
-  registerV2Tools({ ctx: ctx as never, core, sessionOf: () => 'sess-1', get resolveReferences() { return envExtra.resolveReferences as never }, get defaultProvider() { return envExtra.defaultProvider as never }, get saveToWorkspace() { return envExtra.saveToWorkspace as never }, attachImage: async a => ({ attachmentId: `att-${a.id}`, mediaType: 'image/png', bytes: a.bytes, width: a.width ?? 1, height: a.height ?? 1 }) as never })
+  registerV2Tools({ ctx: ctx as never, core, sessionOf: () => 'sess-1', get workspaceOf() { return envExtra.workspaceOf as never }, get resolveReferences() { return envExtra.resolveReferences as never }, get defaultProvider() { return envExtra.defaultProvider as never }, get saveToWorkspace() { return envExtra.saveToWorkspace as never }, attachImage: async a => ({ attachmentId: `att-${a.id}`, mediaType: 'image/png', bytes: a.bytes, width: a.width ?? 1, height: a.height ?? 1 }) as never })
 })
 afterEach(async () => { await core.close(); await rm(dir, { recursive: true, force: true }) })
 const call = (name: string, args: Record<string, unknown>) => tools.get(name)!.execute(args, exec)
@@ -42,6 +43,17 @@ describe('studio tools', () => {
     const g = await call('studio_gallery', { query: 'kite' })
     expect(g.text).toMatch(/1 match/); expect(g.assetIds).toEqual([asset.id])
     expect((await call('studio_gallery', { asset: asset.id })).text).toMatch(/prompt: a red kite/)
+  })
+
+  it('studio_make records the chat\'s workspace (normalised) as workspaceRoot, and saving to the workspace only sets the file path', async () => {
+    envExtra.defaultProvider = () => 'openrouter'
+    envExtra.workspaceOf = () => `${dir}/`
+    envExtra.saveToWorkspace = async () => ({ path: join(dir, 'generated', 'x.png') })
+    const r = await call('studio_make', { op: 'generate', prompt: 'a lamp' })
+    expect(core.db.getAsset(r.assetIds![0]!)).toMatchObject({ sessionId: 'sess-1', workspaceRoot: realpathSync(dir), workspacePath: join(dir, 'generated', 'x.png') })
+    envExtra.workspaceOf = () => undefined; envExtra.saveToWorkspace = undefined
+    const bare = core.db.getAsset((await call('studio_make', { op: 'generate', prompt: 'a lamp 2' })).assetIds![0]!)!
+    expect(bare.sessionId).toBe('sess-1'); expect(bare.workspaceRoot).toBeUndefined()
   })
 
   it('studio_make with expand prepares the canvas + mask and runs an inpaint (outpaint) on the pair', async () => {

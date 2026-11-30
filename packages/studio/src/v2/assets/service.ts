@@ -36,6 +36,8 @@ export interface IngestMeta {
   createdAt?: number
   favorite?: boolean
   workspacePath?: string
+  /** The session's working directory (normalised). */
+  workspaceRoot?: string
   origin?: AssetOrigin
 }
 
@@ -127,7 +129,7 @@ export class AssetService {
       ...(meta.prompt === undefined ? {} : { prompt: meta.prompt }), ...(meta.negativePrompt === undefined ? {} : { negativePrompt: meta.negativePrompt }),
       ...(meta.params === undefined ? {} : { params: meta.params }), ...(meta.seed === undefined ? {} : { seed: meta.seed }),
       ...(meta.costUsd === undefined ? {} : { costUsd: meta.costUsd }), ...(meta.sessionId === undefined ? {} : { sessionId: meta.sessionId }),
-      ...(meta.title === undefined ? {} : { title: meta.title }), ...(meta.workspacePath === undefined ? {} : { workspacePath: meta.workspacePath }),
+      ...(meta.title === undefined ? {} : { title: meta.title }), ...(meta.workspacePath === undefined ? {} : { workspacePath: meta.workspacePath }), ...(meta.workspaceRoot === undefined ? {} : { workspaceRoot: meta.workspaceRoot }),
       ...(meta.origin === undefined ? {} : { origin: meta.origin }),
     }
     const edges: AssetEdge[] = (meta.parents ?? []).map((p, i) => ({ childId: id, parentId: p.assetId, role: p.role, ord: p.ord ?? i }))

@@ -21,9 +21,14 @@ import { saveImageToWorkspace } from '../workspace-save.js'
 import { AgentCapture } from './agent-capture.js'
 import { BACKFILL_KEY, readBackfillMarker, runBackfill, type BackfillSummary, type SessionHistory } from './agent-backfill.js'
 import type { AgentMediaApi } from './routes/agent-media.js'
+import { createSessionDirectory, type SessionQueryLike as SessionQueryBase, type SessionsApi } from './sessions.js'
+import { runScopeBackfill } from './scope-backfill.js'
 
 /** The automatic first backfill waits this long after boot: it decodes every existing session on the host's single thread. */
 export const FIRST_BACKFILL_DELAY_MS = 60_000
+/** The workspace backfill only reads session headers (one listing), so it can run soon after boot; it re-checks at most this often. */
+export const SCOPE_BACKFILL_DELAY_MS = 8_000
+export const SCOPE_BACKFILL_RECHECK_MS = 10 * 60_000
 
 export const OPENROUTER_KEY_REF = 'OPENROUTER_API_KEY'
 export const REPLICATE_KEY_REF = 'REPLICATE_API_TOKEN'
@@ -58,10 +63,8 @@ export async function resolveKey(ctx: Context, ref: string): Promise<string | un
 
 /** Loose faces of the host services the agent capture reads. All optional: without them capture still works, just with less provenance. */
 interface SessionLike { id: string; header?: { cwd?: string } }
-interface SessionQueryLike {
-  listSessions(): Promise<{ header: { id: string; cwd?: string } }[]>
+interface SessionQueryLike extends SessionQueryBase {
   readSession(id: string): Promise<{ session: { cwd?: string }; events: readonly { type: string; time?: number; data?: unknown }[] }>
-  readTitle?(id: string): Promise<{ title?: string } | undefined>
 }
 
 export function wireV2(ctx: Context, options: WireOptions): StudioCore {
@@ -136,6 +139,22 @@ export function wireV2(ctx: Context, options: WireOptions): StudioCore {
     backfill: () => (backfilling ??= Promise.resolve().then(() => runBackfill(core, capture, { ...(options.home === undefined ? {} : { home: options.home }), history: history() })).finally(() => { backfilling = undefined })),
     sessionTitle: async id => { try { return (await sessionQuery()?.readTitle?.(id))?.title } catch { return undefined } },
   }
+  // Which session is which (working directory, title): the only source a client's `sessionId` is checked against. Nothing here reads a
+  // request; it asks the host's own session list.
+  const directory = createSessionDirectory(sessionQuery)
+  let scopeBackfilling: Promise<unknown> | undefined
+  let scopeBackfillAt = 0
+  const startScopeBackfill = (): void => {
+    if (scopeBackfilling !== undefined || !existsSync(join(core.root, DB_FILE))) return
+    // Nothing waiting and already looked once: skip even the session listing.
+    if (core.db.sessionsWithoutWorkspace(1).length === 0) return
+    scopeBackfillAt = Date.now()
+    scopeBackfilling = runScopeBackfill(core, directory).catch((error: unknown) => { ctx.logger.warn(`dsh-studio: workspace backfill failed: ${error instanceof Error ? error.message.slice(0, 200) : 'unknown error'}`) }).finally(() => { scopeBackfilling = undefined })
+  }
+  const sessionsApi: SessionsApi = { ...directory, kickBackfill: () => { if (Date.now() - scopeBackfillAt > SCOPE_BACKFILL_RECHECK_MS) { try { startScopeBackfill() } catch { /* never throw into a request */ } } } }
+  const scopeBackfillTimer = setTimeout(() => { try { startScopeBackfill() } catch { /* a timer callback must never throw */ } }, SCOPE_BACKFILL_DELAY_MS)
+  scopeBackfillTimer.unref()
+  ctx.effect(() => () => { clearTimeout(scopeBackfillTimer) }, 'dsh-studio: workspace backfill')
   // First start with this version: one automatic backfill, a minute after boot so the sidebar and the first chat are not competing with it. The marker makes it run once; the gallery menu reruns it.
   const firstBackfill = setTimeout(() => {
     if (!captureEnabled() || readBackfillMarker(core) !== undefined || core.db.getSetting(BACKFILL_KEY) !== undefined) return
@@ -160,13 +179,14 @@ export function wireV2(ctx: Context, options: WireOptions): StudioCore {
   const hyperframes = new HyperframesManager(core, { logger: ctx.logger, cliPath: () => core.db.getSetting('hyperframes.cli'), allowNpx: () => core.db.getSetting('hyperframes.npx') === '1' })
   ctx.effect(() => () => { void hyperframes.dispose() }, 'dsh-studio: hyperframes previews')
   ctx.inject(['webServer'], (webCtx: Context) => {
-    const handler = createV2Handler(core, hyperframes, { readAttachment: async ref => (await ctx.attachments.readImage(ref)).data, ...(options.home === undefined ? {} : { home: options.home }) }, agentApi)
+    const handler = createV2Handler(core, hyperframes, { readAttachment: async ref => (await ctx.attachments.readImage(ref)).data, ...(options.home === undefined ? {} : { home: options.home }) }, agentApi, sessionsApi)
     webCtx.effect(() => webCtx.webServer.register(options.withAdmission({ kind: 'prefix', path: ROUTE_BASE, handler: (req, res) => handler(req, res) })), 'dsh-studio: v2 routes')
   })
 
   registerV2Tools({
     ctx, core,
     sessionOf: exec => (exec as { agent?: { session?: { id?: string } } }).agent?.session?.id,
+    workspaceOf: exec => (exec as { agent?: { session?: { header?: { cwd?: string } } } }).agent?.session?.header?.cwd,
     attachImage: async (asset: AssetRecord) => {
       const bytes = await core.blobs.read(asset.sha256, asset.ext)
       if (!ctx.attachments.imageLimits.mediaTypes.includes(asset.mime as never)) return undefined

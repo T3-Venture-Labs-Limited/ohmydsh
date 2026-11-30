@@ -30,6 +30,11 @@ describe('SegmentedControl icon and count', () => {
     expect(tabs[0]?.textContent).toBe('All sessions148')
   })
 
+  it('does not point aria-controls at panels that do not exist', () => {
+    mount(h(Harness))
+    for (const tab of qa('[role="tab"]')) expect(tab.hasAttribute('aria-controls')).toBe(false)
+  })
+
   it('keeps tablist keyboard behaviour, skipping disabled tabs', () => {
     mount(h(Harness))
     const first = q('#scope-all')

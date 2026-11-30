@@ -89,6 +89,8 @@ describe('stage views', () => {
       await mount()
       expect(qa('.svs-tile[data-asset-id]')).toHaveLength(2)
       expect(qa('[data-pending="true"]')).toHaveLength(2)
+      // the grid is a list: every cell (result, pending) is a list item, nothing else sits directly in it
+      expect(qa('.svs-grid > *').every((cell) => cell.getAttribute('role') === 'listitem')).toBe(true)
     })
 
     it('succeeded: tiles, meta line (prompt, model, aspect · size, count, scope) and the action row; the store keeps the asset ids', async () => {
@@ -262,6 +264,7 @@ describe('stage views', () => {
       await act(async () => { root.unmount() }); root = createRoot(host)
       resetStudioStore(); await mount('video')
       expect(q('.svs-empty h1')?.textContent).toBe('Video'); expect(qa('.svs-fc')[0]!.textContent).toContain('Waterfall')
+      expect(qa('.svs-fan > *').every((cell) => cell.getAttribute('role') === 'listitem')).toBe(true)
     })
 
     it('without a chat the subtitle says results are not filed under one', async () => {
@@ -324,6 +327,9 @@ describe('stage views', () => {
       await click(q('[data-asset-id="r6"]'))
       expect(getState().stage.image).toEqual({ jobIds: [], assetIds: ['r6', 'r2'] })
       expect(q('[data-asset-id="r6"]')?.className).toContain('is-selected')
+      // buttons keep their own role; the list items are wrappers
+      expect(q('[data-asset-id="r6"]')?.getAttribute('role')).toBeNull()
+      expect(q('[data-asset-id="r6"]')?.parentElement?.getAttribute('role')).toBe('listitem')
       await click(q('[data-asset-id="r1"]'))
       expect(getState().stage.image.assetIds).toEqual(['r1'])
     })

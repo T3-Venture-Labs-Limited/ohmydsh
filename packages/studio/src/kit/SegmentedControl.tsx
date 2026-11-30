@@ -40,7 +40,7 @@ export function walk<Value extends string>(
 }
 
 export interface SegmentedControlProps<Value extends string> {
-  /** Base id: each tab is `<id>-<value>` and controls `<id>-<value>-panel`. */
+  /** Base id: each tab is `<id>-<value>`. */
   id: string
   value: Value
   options: readonly SegmentedControlOption<Value>[]
@@ -111,7 +111,6 @@ export function SegmentedControl<Value extends string>({
             type="button"
             role="tab"
             aria-selected={active}
-            aria-controls={`${id}-${option.value}-panel`}
             tabIndex={active ? 0 : -1}
             disabled={disabled || option.disabled === true}
             title={option.title}

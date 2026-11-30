@@ -127,7 +127,7 @@
 .svs-rail-h { margin: 0; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--svs-faint); }
 .svs-rail-list { display: flex; flex-direction: column; gap: 8px; align-items: center; overflow: auto; min-height: 0; padding: 4px; margin: -4px; scrollbar-width: none; }
 .svs-rail-list::-webkit-scrollbar { display: none; }
-.svs-rail-li { display: contents; }
+.svs-rail-li, .svs-fc-li { display: contents; }
 .svs-rail-i { position: relative; width: 56px; height: 56px; border-radius: var(--dsw-radius-md, 12px); overflow: hidden; flex: none; opacity: .86; background: var(--dsw-alias-bg-layer-2); }
 .svs-rail-i:hover { opacity: 1; }
 .svs-rail-i img { width: 100%; height: 100%; object-fit: cover; }

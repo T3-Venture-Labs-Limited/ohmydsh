@@ -104,7 +104,7 @@ export function ResultStageView({ mode, scope, batch }: ResultStageProps & { bat
       const id = view.assetIds[i]
       const record = id === undefined ? undefined : assets[i]
       if (record !== undefined) cells.push(<ResultTile key={record.id} asset={record} index={i} total={total} width={fit.tileW} height={fit.tileH} large={total === 1} onOpen={open} onDelete={(a) => { ask([a]) }} onFocusTile={(a) => { setFocusId(a.id) }} active={loaded.length > 1 && focusId === record.id} />)
-      else if (id !== undefined) cells.push(<SkeletonTile key={`s${String(i)}`} width={fit.tileW} height={fit.tileH} />)
+      else if (id !== undefined) cells.push(<SkeletonTile key={`s${String(i)}`} width={fit.tileW} height={fit.tileH} item />)
       else cells.push(<PendingTile key={`p${String(i)}`} index={i} width={fit.tileW} height={fit.tileH} progress={view.progress} label={ts('generating')} />)
     }
     body = <div className="svs-grid" data-count={total} data-cols={fit.cols} style={{ gridTemplateColumns: `repeat(${String(fit.cols)}, ${String(fit.tileW)}px)`, gap: TILE_GAP }} role="list" aria-label={ts('batchLabel', { n: total })}>{cells}</div>

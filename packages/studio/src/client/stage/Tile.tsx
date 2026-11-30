@@ -80,7 +80,7 @@ export function ResultTile({ asset, index, total, width, height, large, onOpen, 
 export function PendingTile({ width, height, progress, label, index }: { width: number; height: number; progress: number | undefined; label: string; index: number }) {
   const pct = progress === undefined ? undefined : Math.round(progress * 100)
   return (
-    <div className="svs-tile svs-tile-pending" style={{ width, height }} data-pending="true" data-index={index} aria-busy="true">
+    <div className="svs-tile svs-tile-pending" role="listitem" style={{ width, height }} data-pending="true" data-index={index} aria-busy="true">
       <span className="svs-shimmer" aria-hidden="true" />
       <span className="svs-gen-pill"><IconSpinner size={13} className="svs-spin" />{label}</span>
       <span className={`svs-gen-bar${pct === undefined ? ' is-indeterminate' : ''}`} aria-hidden="true"><i style={pct === undefined ? undefined : { width: `${String(pct)}%` }} /></span>
@@ -89,7 +89,8 @@ export function PendingTile({ width, height, progress, label, index }: { width: 
 }
 
 /** A finished tile whose record is still loading. */
-export function SkeletonTile({ width, height }: { width: number; height: number }) {
-  return <div className="svs-tile svs-tile-skeleton" style={{ width, height }} aria-busy="true"><span className="svs-shimmer" aria-hidden="true" /></div>
+/** `item`: it sits in the result grid (role=list), so it is a list item. */
+export function SkeletonTile({ width, height, item }: { width: number; height: number; item?: boolean }) {
+  return <div className="svs-tile svs-tile-skeleton" {...(item === true ? { role: 'listitem' } : {})} style={{ width, height }} aria-busy="true"><span className="svs-shimmer" aria-hidden="true" /></div>
 }
 

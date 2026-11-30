@@ -68,7 +68,7 @@ export async function serveJobApi(core: StudioCore, req: IncomingMessage, res: S
 }
 
 export function replyError(res: ServerResponse, error: unknown): void {
-  if (error instanceof HttpError) return fail(res, error.status, error.code)
+  if (error instanceof HttpError) return fail(res, error.status, error.code, error.message === error.code ? undefined : error.message)
   if (error instanceof AdapterError) {
     const status = error.kind === 'invalid' || error.kind === 'unsupported' ? 400 : error.kind === 'auth' ? 401 : error.kind === 'quota' ? 402 : 502
     return fail(res, status, error.kind, error.message)

@@ -17,7 +17,7 @@
 //
 // Endfield look (src/shared/endfield-look.ts + endfield-look-css.ts): the visible parts of dsh-theme-endfield rebuilt cheaply.
 // The profile sets the default for every device (`look: endfield` on the dsh-theme row, served at LOOK_URL); a browser
-// can override it in Settings > Theme. With colours on Stock the look brings Endfield's own paper/ink palette. While the
+// can override it in Settings > Theme. With colours on Stock (or on Omarchy while no Omarchy palette arrives) the look brings Endfield's own paper/ink palette. While the
 // real dsh-theme-endfield plugin is on the page the look stays off (that plugin draws it).
 import { isHex } from '../shared/color.ts'
 import { PALETTE_KEYS } from '../shared/omarchy.ts'
@@ -225,8 +225,8 @@ export class ThemeController {
 
   private resolve(): OmarchyPalette | undefined {
     const { choice, omarchy } = this.state
-    if (choice === 'stock') return this.lookOn() ? endfieldPalette(this.state.scheme ?? 'dark') : undefined
-    if (choice === 'omarchy') return omarchy === undefined ? undefined : { mode: omarchy.mode, colors: omarchy.colors }
+    if (this.stockColours()) return this.lookOn() ? endfieldPalette(this.state.scheme ?? 'dark') : undefined
+    if (choice === 'omarchy' && omarchy !== undefined) return { mode: omarchy.mode, colors: omarchy.colors }
     const p = paletteById(choice)
     return p === undefined ? undefined : { mode: p.mode, colors: p.colors }
   }
@@ -236,7 +236,7 @@ export class ThemeController {
     const options = { semanticColors: this.state.semanticColors }
     const lookOn = this.lookOn()
     // Colours on Stock reach here only with the look on: Endfield's own measured tokens, not our palette maths.
-    const own = lookOn && this.state.choice === 'stock'
+    const own = lookOn && this.stockColours()
     const base = own ? {} : toLayer(paletteTokens(palette, options))
     const layer = own ? endfieldOwnLayer(palette.mode) : this.state.endfield ? withEndfield(base, palette, options) : lookOn ? withEndfieldLook(base, palette, options) : base
     this.deps.endfield?.bridge(this.state.endfield)
@@ -253,6 +253,16 @@ export class ThemeController {
     this.ours = undefined
     this.deps.endfield?.bridge(false)
     this.deps.look?.apply(undefined)
+  }
+
+  /**
+   * Stock colours are in effect: chosen, or 'omarchy' chosen while no Omarchy palette has arrived (a loopback host that is
+   * not running Omarchy, a throwaway profile, the stream not up yet). The look and its glass never depend on the colour
+   * choice, so they fall back to Stock colours instead of waiting for a palette that may never come.
+   */
+  private stockColours(): boolean {
+    const { choice, omarchy } = this.state
+    return choice === 'stock' || (choice === 'omarchy' && omarchy === undefined)
   }
 
   /** The look is drawn here unless the real dsh-theme-endfield plugin is on the page. */
@@ -283,7 +293,7 @@ export class ThemeController {
     if (scheme !== undefined && scheme !== this.state.scheme) {
       this.set({ scheme })
       // Stock colours + Endfield look: the palette is Endfield's own light or dark one, so it follows Appearance.
-      if (this.state.choice === 'stock' && this.lookOn()) { this.sync(); return }
+      if (this.stockColours() && this.lookOn()) { this.sync(); return }
     }
     if (!this.state.endfield || this.ours === undefined || this.disposed || scheme === undefined) return
     const tokens = snapshot.active?.tokens

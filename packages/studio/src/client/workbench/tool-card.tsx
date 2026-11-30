@@ -9,7 +9,7 @@ import { liveStore, retainLive, useLive, labelOf } from './live.js'
 import { useStore } from './store.js'
 import { studioBus } from '../studio-bus.js'
 import { KindBadge, MediaThumb } from './ui.js'
-import { useStudioStyles } from './workbench.js'
+import { useStudioStyles } from './use-studio-styles.js'
 import { isActive, type AssetRecord, type JobView } from './types.js'
 
 export interface ToolCardData {

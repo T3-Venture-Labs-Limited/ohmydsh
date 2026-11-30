@@ -3,6 +3,13 @@
 Each release is one version of [`ohmydsh.json`](ohmydsh.json): the tested set of DeepSeek Harness, our plugins and the
 community plugins. Add a section here before tagging; the text under the version heading becomes the GitHub Release notes.
 
+## Unreleased
+
+- Studio (`@t3labs/ohmydsh-studio` 0.2.0): Studio is now its own page in the left menu instead of a tab inside a chat or the right sidebar. It has a chat-style prompt box (Enter to generate, chips for model, shape, count, style, references and the model's own options), five modes (Image, Video, Edit, Enhance, Restyle), a recent-results rail, a jobs indicator and a Gallery with filters, multi-select, a detail view and lineage. Results follow the chat you opened Studio from: they are filed under its session and workspace, and the Gallery can show all sessions, this workspace or this session. Tool cards in the chat have an "Open in Studio" button. The old tab-based workbench and its browser-side gallery store are gone, and the boot part of the plugin is smaller (about 140 kB instead of 195 kB; the page itself loads on first open).
+- Studio: the first start after the update upgrades your library database once (a quick local step: it adds the workspace of each result). Results made before the update are attributed to their workspace in the background a few seconds after start-up; nothing is deleted or moved. Back up `~/.dsh/studio` first if you want a way back.
+- Studio: importing your own files no longer fails for files the browser describes oddly (empty or generic type, `image/jpg`, `.mkv`, `.avif`); HEIC photos get a clear message instead of a generic error, and a database or disk problem is reported as such.
+- Theme (`@t3labs/ohmydsh-theme` 0.1.4): the Endfield look and its glass composer now switch on whatever the colour choice is. On a computer that follows Omarchy by default but has no Omarchy colours (Omarchy not running, a fresh profile), the look now falls back to Endfield's own colours instead of doing nothing.
+
 ## 0.1.16
 
 Automatic follow-up release. Everything below passed the full install, boot and upgrade test before it was released.

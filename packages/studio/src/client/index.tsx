@@ -1,8 +1,7 @@
 import { installDatalistScrollFix } from './datalist-scroll-fix.js'
 import { compatEditFormat } from '../watermark.js'
-import { useEffect, useState, useRef, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useState, type ChangeEvent } from 'react'
 import type { Context } from '@deepseek-ai/cordis'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
 import { fetchSettingsHealth, settingsState, type SettingsScopeSnapshot, type SettingsState } from './settings-state.js'
 import type { SettingsHealth } from '../shared.js'
 export type { SettingsScopeSnapshot } from './settings-state.js'
@@ -18,7 +17,6 @@ import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings-plugins/client'
 import type {} from '@deepseek-ai/dsh-client-ui-tool/client'
 import {
-  CLOUD_CREDENTIAL_REFS,
   CLOUD_IMAGE_PROVIDERS,
   API_KEY_CONSOLE_URLS,
   DEFAULT_BASE_URLS,
@@ -28,9 +26,7 @@ import {
   IMAGE_GENERATION_ENTRY_ID,
   IMAGE_GENERATION_NAMESPACE,
   IMAGE_PROVIDERS,
-  IMAGE_ROUTE,
   MAX_COMFYUI_WORKFLOW_BYTES,
-  STUDIO_ROUTE,
   SUBSCRIPTION_LOGIN_ROUTE,
   SUBSCRIPTION_PROVIDERS,
   SUBSCRIPTION_STATUS_ROUTE,
@@ -47,7 +43,6 @@ import {
   type ComfyUIWorkflowEntry,
   type OpenAICompatChannel,
   type ImageProvider,
-  type StudioGenerateResponse,
   type SubscriptionProvider,
 } from '../shared.js'
 import { validateComfyUIWorkflowJson } from '../comfyui-workflow.js'
@@ -59,7 +54,6 @@ import { sharedState } from './shared-state.js'
 import { studioBus } from './studio-bus.js'
 import { DICT, type DictKey } from './plugin-i18n.js'
 import { PLUGIN_STYLE } from './plugin-style.js'
-import { STUDIO_STYLE } from './studio-style.js'
 import { parseExtraFields, parseSizeTable } from './output-settings.js'
 import { DEFAULT_COMPAT_QUALITIES, validateOfficialSize } from '../openai-output.js'
 import { ImageProviderPill, PROVIDER_PILL_STYLE, type ProviderPillFace } from './provider-pill.js'
@@ -137,7 +131,6 @@ interface SettingsFace {
   credentialEvents?: CredentialEvents | undefined
 }
 type SettingsCardProps = PropsRuntime<'settings.plugins.tab'> & InjectFace<SettingsFace>
-type SlotInject = (key: string, factory: () => () => void) => void
 
 /**
  * Required browser services. The settings form reader is deliberately absent:
@@ -193,7 +186,7 @@ export function apply(ctx: Context): void {
   ctx.effect(() => {
     const style = document.createElement('style')
     style.dataset.plugin = 'dsh-studio'
-    style.textContent = `${PLUGIN_STYLE}\n${STUDIO_STYLE}\n${PROVIDER_PILL_STYLE}`
+    style.textContent = `${PLUGIN_STYLE}\n${PROVIDER_PILL_STYLE}`
     document.head.appendChild(style)
     return () => {
       style.remove()
@@ -542,7 +535,6 @@ export function ImageGenerationSettingsCard(props: SettingsCardProps) {
   const [health, setHealth] = useState<SettingsHealth>()
   const state = settingsState(snapshot, health)
   const settingsWritable = state === 'ready'
-  const lang = 'en' as const
   const [defaultProvider, setDefaultProvider] = useState<Provider>(() => props.scope.getSnapshot().value?.provider ?? 'google')
   const [providerMessage, setProviderMessage] = useState('')
   const [providerMessageIsError, setProviderMessageIsError] = useState(false)

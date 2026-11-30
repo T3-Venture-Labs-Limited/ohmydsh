@@ -1,11 +1,10 @@
 /**
- * Boot-side handle for the lazy workbench chunk (gallery, composer, styles, HyperFrames, lightbox, tool cards).
+ * Boot-side handle for the lazy workbench chunk (the Studio page and the inline tool cards).
  * tsdown rewrites the dynamic import below into the module loader's `require.async("./client.workbench.js")`;
  * nothing from the workbench is in client.js, so the boot payload stays small.
  */
 import { lazy, Suspense, type ComponentType, type ReactElement } from 'react'
 import type * as WorkbenchModule from './workbench/index.js'
-import type { StudioTab } from './studio-bus.js'
 
 type Workbench = typeof WorkbenchModule
 let loading: Promise<Workbench> | undefined
@@ -18,18 +17,9 @@ export function loadWorkbench(): Promise<Workbench> {
   return loading
 }
 
-const LazyStudio = lazy(() => loadWorkbench().then(m => ({ default: m.StudioWorkbench as ComponentType<WorkbenchModule.WorkbenchProps> })))
 const LazyToolCardInner = lazy(() => loadWorkbench().then(m => ({ default: m.StudioToolCard as ComponentType<{ data: WorkbenchModule.ToolCardData }> })))
 
 const Loading = (): ReactElement => <div style={{ padding: 16, color: 'var(--dsw-alias-label-secondary)', fontSize: 13 }} role="status">Loading Studio…</div>
-
-export function StudioSurface({ inSidebar, initialTab }: { inSidebar: boolean; initialTab?: StudioTab }): ReactElement {
-  return (
-    <Suspense fallback={<Loading />}>
-      <LazyStudio inSidebar={inSidebar} {...(initialTab === undefined ? {} : { initialTab })} />
-    </Suspense>
-  )
-}
 
 interface ToolBlock {
   phase?: string

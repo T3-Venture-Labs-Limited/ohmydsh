@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { IconButton } from '../../kit/index.js'
-import { IconCheck, IconCopy, IconFilm, IconImage, IconPlay, IconStar } from './icons.js'
+import { IconCheck, IconCopy, IconFilm, IconImage, IconPlay } from './icons.js'
 import { posterUrl, thumbUrl, fileUrl } from './api.js'
 import { duration } from './format.js'
 import { t } from './i18n.js'
@@ -55,32 +55,6 @@ export function KindBadge({ asset }: { asset: AssetRecord }) {
   return asset.kind === 'video'
     ? <span className="st-tile__kind"><IconPlay size={10} />{duration(asset.durationMs)}</span>
     : null
-}
-
-export function StarToggle({ on, onToggle, className = 'st-tile__fav' }: { on: boolean; onToggle: () => void; className?: string }) {
-  return (
-    <button type="button" className={className} aria-pressed={on} aria-label={on ? t('removeFavorite') : t('addFavorite')} title={on ? t('removeFavorite') : t('addFavorite')}
-      onClick={(event) => { event.stopPropagation(); onToggle() }}>
-      <IconStar size={14} filled={on} />
-    </button>
-  )
-}
-
-export function Field({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="dk-field"><span className="dk-field__label">{label}</span>{children}</div>
-}
-
-export function Toasts({ items }: { items: { id: number; message: string; tone: 'ok' | 'err' }[] }) {
-  if (items.length === 0) return null
-  return (
-    <div role="status" aria-live="polite" style={{ position: 'absolute', left: 12, right: 12, bottom: 12, display: 'flex', flexDirection: 'column', gap: 6, zIndex: 20, pointerEvents: 'none' }}>
-      {items.map(item => (
-        <div key={item.id} style={{ padding: '8px 12px', borderRadius: 'var(--dsw-radius-md)', background: 'var(--dsw-alias-toast-bg)', color: 'var(--dsw-alias-toast-label)', boxShadow: 'var(--dsw-elevation-soft)', borderLeft: `3px solid ${item.tone === 'err' ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-state-success-primary)'}` }}>
-          {item.message}
-        </div>
-      ))}
-    </div>
-  )
 }
 
 export function errorText(error: unknown): string { return error instanceof Error ? error.message : t('unknownError') }

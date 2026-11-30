@@ -5,7 +5,7 @@ import { createStore, useStore } from './store.js'
 import { subscribePush } from '../../kit/push/client.js'
 import type { PushEnv } from '../../kit/push/client.js'
 import { sharedState } from '../shared-state.js'
-import { isActive, type AssetRecord, type JobView, type ModelDescriptor } from './types.js'
+import { type AssetRecord, type JobView, type ModelDescriptor } from './types.js'
 
 interface LiveState { jobs: Record<string, JobView>; connected: boolean; loaded: boolean }
 export const liveStore = createStore<LiveState>({ jobs: {}, connected: false, loaded: false })
@@ -15,17 +15,8 @@ export function onAsset(listener: (asset: AssetRecord) => void): () => void {
   assetListeners.add(listener)
   return () => { assetListeners.delete(listener) }
 }
-const doneListeners = new Set<(job: JobView) => void>()
-/** Fires when a job reaches a terminal state (once per transition). */
-export function onJobDone(listener: (job: JobView) => void): () => void {
-  doneListeners.add(listener)
-  return () => { doneListeners.delete(listener) }
-}
-
 function putJob(job: JobView): void {
-  const previous = liveStore.get().jobs[job.id]
   liveStore.set(state => ({ ...state, jobs: { ...state.jobs, [job.id]: job } }))
-  if (previous !== undefined && isActive(previous.state) && !isActive(job.state) && job.state !== 'needs_attention') for (const l of doneListeners) l(job)
 }
 export function upsertJob(job: JobView): void { putJob(job) }
 export function dismissJobs(ids: readonly string[]): void {
@@ -103,13 +94,6 @@ export function useLive(): LiveState {
   const connected = useStore(liveStore, s => s.connected)
   const loaded = useStore(liveStore, s => s.loaded)
   return useMemo(() => ({ jobs, connected, loaded }), [jobs, connected, loaded])
-}
-
-export function sortedJobs(jobs: Record<string, JobView>): JobView[] {
-  return Object.values(jobs).sort((a, b) => {
-    const active = Number(isActive(b.state) || b.state === 'needs_attention') - Number(isActive(a.state) || a.state === 'needs_attention')
-    return active !== 0 ? active : b.updatedAt - a.updatedAt
-  })
 }
 
 /* ---------------- models ---------------- */

@@ -48,25 +48,12 @@ export function vaultUrlFor(key: string, mediaType?: string): string {
   const base = VAULT_ROUTE + '?key=' + encodeURIComponent(key)
   return mediaType === undefined ? base : base + '&mediaType=' + encodeURIComponent(mediaType)
 }
-/** Browser route that uploads user-picked images as DSH attachments. */
-export const IMPORT_ROUTE = '/plugins/dsh-studio/import'
-/** Browser route used for deleting generated images and workspace files. */
-export const DELETE_ROUTE = '/plugins/dsh-studio/delete'
 /** Same-origin route used by the browser image workbench. */
 export const STUDIO_ROUTE = '/plugins/dsh-studio/studio'
-/** Browser route used for saving generated images to workspace on demand. */
-export const SAVE_WORKSPACE_ROUTE = '/plugins/dsh-studio/save-workspace'
-/** Browser route that streams a ZIP export of the selected gallery images. */
-export const ZIP_ROUTE = '/plugins/dsh-studio/zip'
 /** Browser route that serves host-rendered gallery thumbnails. */
 export const THUMB_ROUTE = '/plugins/dsh-studio/thumb'
 export const PREVIEW_ROUTE = '/plugins/dsh-studio/preview'
 export const VAULT_ROUTE = '/plugins/dsh-studio/vault'
-export const VAULT_REFS_ROUTE = '/plugins/dsh-studio/vault-refs'
-export const VAULT_DELETE_ROUTE = '/plugins/dsh-studio/vault-delete'
-export const ZIP_PROGRESS_ROUTE = '/plugins/dsh-studio/zip/progress'
-export const ZIP_CANCEL_ROUTE = '/plugins/dsh-studio/zip/cancel'
-export const STORAGE_STATS_ROUTE = '/plugins/dsh-studio/storage-stats'
 /** Browser route the settings card probes provider connectivity through. */
 export const TEST_CONNECTION_ROUTE = '/plugins/dsh-studio/test'
 /** Non-secret settings capability probe, available even when the host cannot serve a form. */

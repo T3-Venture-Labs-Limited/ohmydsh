@@ -89,6 +89,15 @@ export function placementToRect(placement: ChipPlacement, size: number, vp: View
   };
 }
 
+/** CSS custom properties the chip publishes on <html> so pages with content at the screen edge (Studio's rail and grid) can keep clear of it. */
+export const CHIP_INSET_VARS = { left: "--dsh-chip-inset-left", right: "--dsh-chip-inset-right" } as const;
+
+/** How much of each viewport edge the chip occupies (chip width plus its edge margin) — 0 on the side it is not on. */
+export function chipInsets(placement: ChipPlacement, size: number): { left: number; right: number } {
+  const inset = size + EDGE_MARGIN;
+  return placement.side === "left" ? { left: inset, right: 0 } : { left: 0, right: inset };
+}
+
 /** Snap a released chip to the nearer left/right edge, keeping its (clamped) vertical position. */
 export function snapPlacement(
   left: number,

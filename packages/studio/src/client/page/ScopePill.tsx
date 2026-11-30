@@ -50,14 +50,14 @@ export function ScopePill({ useSessions, useWorkspaces }: HostHooks) {
         ref={anchorRef as React.RefObject<HTMLButtonElement>}
         type="button"
         className={`sv-scope${open ? ' is-open' : ''}`}
-        aria-label={pt('scopeAria', { title: label })}
+        aria-label={pt('scopeAria', { title: hasSession && scope.workspaceTitle !== undefined ? `${label} ${scope.workspaceTitle}` : label })}
         title={hasSession && scope.workspaceRoot !== undefined ? scope.workspaceRoot : undefined}
         data-studio-scope=""
         onClick={toggle}
       >
         <span className={`sv-dot${hasSession ? '' : ' is-off'}`} aria-hidden="true" />
         <span className="sv-scope-title">{label}</span>
-        {hasSession && scope.workspaceTitle !== undefined && <span className="sv-scope-ws">{scope.workspaceTitle}</span>}
+        {hasSession && scope.workspaceTitle !== undefined && <>{' '}<span className="sv-scope-ws">{scope.workspaceTitle}</span></>}
         <IconChevron size={14} className="sv-caret" />
       </button>
       <Popover open={open} onOpenChange={setOpen} anchor={anchorRef} side="bottom" align="end" label={pt('scopeHead')} className="sv-pop sv-pop-scope" onKeyDown={walkItems}>

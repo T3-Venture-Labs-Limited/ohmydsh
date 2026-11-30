@@ -108,8 +108,9 @@ export function RecentRail({ mode, scope, limit, onPick, selectedId, hideGallery
           const isSel = asset.id === selected
           const what = ts(asset.kind === 'video' ? 'railVideo' : 'railImage')
           return (
+            <div key={asset.id} role="listitem" className="svs-rail-li">
             <button
-              key={asset.id} type="button" role="listitem" data-rail-item="" data-asset-id={asset.id} className={`svs-rail-i${isSel ? ' is-selected' : ''}`} aria-current={isSel ? 'true' : undefined}
+              type="button" data-rail-item="" data-asset-id={asset.id} className={`svs-rail-i${isSel ? ' is-selected' : ''}`} aria-current={isSel ? 'true' : undefined}
               aria-label={ts('railItem', { what, prompt: asset.prompt ?? asset.title ?? asset.id })} title={asset.prompt}
               draggable onDragStart={(e) => { e.dataTransfer.setData(DRAG_MIME, asset.id); e.dataTransfer.effectAllowed = 'copy' }}
               onClick={() => { if (onPick === undefined) pickOnStage(mode, asset, items); else onPick(asset, items) }}
@@ -117,6 +118,7 @@ export function RecentRail({ mode, scope, limit, onPick, selectedId, hideGallery
               <img src={thumbUrl(asset.id, 128)} alt="" loading="lazy" decoding="async" draggable={false} />
               {asset.kind === 'video' && asset.durationMs !== undefined && <span className="svs-rail-b">{duration(asset.durationMs)}</span>}
             </button>
+            </div>
           )
         })}
       </div>

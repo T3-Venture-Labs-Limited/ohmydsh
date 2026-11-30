@@ -20,6 +20,17 @@ describe('Chip', () => {
     expect(chip.querySelector('.dk-chip__chevron')).not.toBeNull()
   })
 
+  it('a toggle that is on is `is-selected`; a chip that only shows a value is `is-valued` (look themes recolour "selected")', () => {
+    mount(h(Chip, { 'aria-pressed': true, selected: true, id: 't' }, 'Audio'))
+    expect(q('#t').classList.contains('is-selected')).toBe(true)
+    expect(q('#t').classList.contains('is-valued')).toBe(false)
+    cleanup()
+    mount(h(Chip, { selected: true, chevron: true, id: 'v' }, '3:2'))
+    expect(q('#v').classList.contains('is-valued')).toBe(true)
+    expect(q('#v').classList.contains('is-selected')).toBe(false)
+    expect(q('#v').hasAttribute('data-selected')).toBe(true)
+  })
+
   it('supports toggle chips and disabled', () => {
     const onClick = vi.fn()
     mount(h(Chip, { 'aria-pressed': true, onClick, id: 'c' }, 'Audio'), )

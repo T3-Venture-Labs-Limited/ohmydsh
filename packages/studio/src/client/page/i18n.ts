@@ -5,7 +5,7 @@ export const en = {
   // dock
   dock: 'Studio mode', image: 'Image', video: 'Video', edit: 'Edit', enhance: 'Enhance', restyle: 'Restyle', gallery: 'Gallery',
   // scope pill
-  scopeAria: 'Filing scope: {title}. Choose where new generations are filed.',
+  scopeAria: '{title}, filing scope. Choose where new generations are filed.',
   scopeHead: 'File new generations in', scopeNone: 'No session', scopeNoneSub: 'Only in the Gallery, under All sessions',
   scopeUnknown: 'No chat yet', scopeUnknownSub: 'Open a chat to file generations under it. This session is unavailable until then.',
   scopeFollow: 'Follow the chat I came from', scopeFollowSub: 'Back to {title}', scopeFollowNone: 'No chat seen yet',

@@ -29,6 +29,8 @@ import {
   loadPlacement,
   panelLayout,
   placementToRect,
+  chipInsets,
+  CHIP_INSET_VARS,
   savePlacement,
   snapPlacement,
   type ChipPlacement,
@@ -552,6 +554,18 @@ function LauncherChip(props: {
   const rest = placementToRect(props.placement, size, vp, props.layoutHeight);
   const pos = drag ?? rest;
   const label = "Browser" + (props.count > 0 ? " (" + props.count + ")" : "");
+
+  // Publish the space the chip takes at the screen edge (see CHIP_INSET_VARS); removed again when the chip goes away.
+  useEffect(() => {
+    const root = document.documentElement;
+    const inset = chipInsets(props.placement, size);
+    root.style.setProperty(CHIP_INSET_VARS.left, inset.left + "px");
+    root.style.setProperty(CHIP_INSET_VARS.right, inset.right + "px");
+    return () => {
+      root.style.removeProperty(CHIP_INSET_VARS.left);
+      root.style.removeProperty(CHIP_INSET_VARS.right);
+    };
+  }, [props.placement, size]);
 
   const onPointerDown = (ev: React.PointerEvent<HTMLButtonElement>) => {
     if (ev.pointerType === "mouse" && ev.button !== 0) return;

@@ -26,7 +26,7 @@
 .dk-chip__icon { display: inline-flex; flex: none; width: 16px; height: 16px; align-items: center; justify-content: center; }
 .dk-chip__label { display: inline-flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .dk-chip__chevron { flex: none; color: var(--dsw-alias-label-caption); }
-.dk-chip.is-selected, .dk-chip[aria-pressed='true'] { color: var(--dsw-alias-label-primary); }
+.dk-chip.is-selected, .dk-chip.is-valued, .dk-chip[aria-pressed='true'] { color: var(--dsw-alias-label-primary); }
 .dk-chip[aria-pressed='true'] { background: var(--dsw-alias-interactive-bg-active); }
 .dk-chip[aria-expanded='true'] { background: var(--dsw-alias-interactive-bg-hover); }
 .dk-chip:disabled { opacity: 0.4; cursor: default; pointer-events: none; }

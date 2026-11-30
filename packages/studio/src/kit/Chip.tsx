@@ -15,7 +15,10 @@ export type ChipProps = {
   icon?: ReactNode
   /** Show the trailing chevron (a chip that opens a popup). */
   chevron?: boolean
-  /** Emphasised state: a value is set, or a toggle chip is on. Toggles should also pass `aria-pressed`. */
+  /**
+   * Emphasised state: a value is set, or a toggle chip is on. Toggles pass `aria-pressed` and get `is-selected` (a chosen filter);
+   * a chip that merely shows a value gets `is-valued`, so look themes that colour every "selected" control do not light it up.
+   */
   selected?: boolean
   className?: string | undefined
   children?: ReactNode
@@ -27,7 +30,7 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip({ ico
     <button
       ref={ref}
       type="button"
-      className={cx('dk-chip', chevron && 'dk-chip--chevron', selected && 'is-selected', className)}
+      className={cx('dk-chip', chevron && 'dk-chip--chevron', selected && (rest['aria-pressed'] === undefined ? 'is-valued' : 'is-selected'), className)}
       data-selected={selected ? '' : undefined}
       {...rest}
     >

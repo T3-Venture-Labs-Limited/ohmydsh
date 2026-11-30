@@ -91,6 +91,7 @@ button.svp-cost:hover { background: var(--dsw-alias-interactive-bg-hover); }
 .svp-mrow { width: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 8px 2px; min-width: 0; }
 .svp-mono { width: 18px; height: 18px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font-size: 8.5px; line-height: 1; font-weight: 700; letter-spacing: 0.02em; flex: none; background: hsl(var(--svp-h, 220) 55% 50% / 0.22); color: hsl(var(--svp-h, 220) 85% 76%); }
 body:not([data-ds-dark-theme]) .svp-mono { color: hsl(var(--svp-h, 220) 70% 32%); }
+.svp-mono::before { content: attr(data-mono); }
 .svp-mono--lg { width: 36px; height: 36px; border-radius: 10px; font-size: 12px; }
 .svp-mmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .svp-mname { font-size: 14px; line-height: 20px; font-weight: 500; display: flex; align-items: center; gap: 8px; min-width: 0; }

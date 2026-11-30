@@ -12,6 +12,8 @@ import {
   TOP_INSET,
   chipSize,
   clampFree,
+  chipInsets,
+  CHIP_INSET_VARS,
   clampTop,
   exceedsTapSlop,
   loadPlacement,
@@ -232,5 +234,15 @@ describe("float panel layout", () => {
     const left = panelLayout({ side: "left", y: 0.3 }, 36, desktop, 900);
     expect(left.left).toBe(EDGE_MARGIN);
     expect(NARROW_WIDTH).toBe(640);
+  });
+});
+
+describe("chip insets (published so pages can keep clear of the chip)", () => {
+  it("reports the chip's width plus margin on the side it sits on, zero on the other", () => {
+    expect(chipInsets({ side: "right", y: 0.5 }, CHIP_SIZE)).toEqual({ left: 0, right: CHIP_SIZE + EDGE_MARGIN });
+    expect(chipInsets({ side: "left", y: 0.2 }, CHIP_SIZE_COARSE)).toEqual({ left: CHIP_SIZE_COARSE + EDGE_MARGIN, right: 0 });
+  });
+  it("uses stable custom property names", () => {
+    expect(CHIP_INSET_VARS).toEqual({ left: "--dsh-chip-inset-left", right: "--dsh-chip-inset-right" });
   });
 });

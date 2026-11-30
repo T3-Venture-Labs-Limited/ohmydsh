@@ -50,7 +50,7 @@ export function ResultTile({ asset, index, total, width, height, large, onOpen, 
   }
   const touch = (): void => { onFocusTile?.(asset) }
   return (
-    <figure className="svs-tile" style={{ width, height }} data-asset-id={asset.id} data-favorite={asset.favorite ? 'true' : 'false'} data-menu-open={menuOpen ? 'true' : undefined} data-active={active === true ? 'true' : undefined} onMouseEnter={touch} onFocus={touch}>
+    <figure className="svs-tile" role="listitem" style={{ width, height }} data-asset-id={asset.id} data-favorite={asset.favorite ? 'true' : 'false'} data-menu-open={menuOpen ? 'true' : undefined} data-active={active === true ? 'true' : undefined} onMouseEnter={touch} onFocus={touch}>
       <button type="button" className="svs-tile-open" aria-label={`${label}: ${ts('openImage')}`} onClick={() => { onOpen(asset) }}>
         {failed
           ? <span className="svs-tile-broken">{ts('missing')}</span>

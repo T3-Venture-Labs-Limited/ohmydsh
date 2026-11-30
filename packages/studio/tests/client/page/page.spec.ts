@@ -75,7 +75,7 @@ describe('StudioPage', () => {
     expect(host.querySelector('[data-studio-scope]')?.textContent).toBe('No chat yet')
     act(() => { setBridgeSession('s1') })
     const pill = host.querySelector('[data-studio-scope]')!
-    expect(pill.textContent).toBe('Spring campaign visualsmyah')
+    expect(pill.textContent).toBe('Spring campaign visuals myah')
   })
 
   it('scope popover: lists recent chats by workspace, picks one, "No session", and follows the chat again', () => {

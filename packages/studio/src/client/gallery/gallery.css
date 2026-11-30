@@ -20,7 +20,7 @@
 .svgal-trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
 /* ---------- filter bar ---------- */
-.svgal-bar { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 4px 24px 12px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.svgal-bar { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 4px max(24px, var(--dsh-chip-inset-right, 0px)) 12px 24px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
 .svgal-r1, .svgal-r2 { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .svgal-r2 { flex-wrap: wrap; row-gap: 8px; }
 .svgal-scope { min-width: 0; overflow-x: auto; scrollbar-width: none; }
@@ -34,7 +34,7 @@
 .dk-chip.svgal-chip { height: 30px; padding: 0 12px 0 10px; border-radius: 999px; border: 1px solid var(--dsw-alias-border-l2); gap: 6px; }
 .dk-chip.svgal-chip.dk-chip--chevron { padding-inline-end: 8px; }
 .dk-chip.svgal-chip[aria-pressed='true'], .dk-chip.svgal-chip.is-selected[aria-pressed='true'] { background: var(--dsw-alias-button-primary-fill); color: var(--dsw-alias-bg-base); border-color: transparent; }
-.dk-chip.svgal-chip.is-selected:not([aria-pressed]) { color: var(--dsw-alias-label-primary); }
+.dk-chip.svgal-chip.is-valued { color: var(--dsw-alias-label-primary); }
 .dk-chip.svgal-chip--active { gap: 6px; }
 .svgal-size { display: flex; align-items: center; gap: 8px; color: var(--svgal-faint); }
 .svgal-size .dk-slider { width: 90px; }
@@ -42,7 +42,7 @@
 
 /* ---------- grid ---------- */
 .svgal-body { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
-.svgal-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overflow-anchor: none; padding: 0 24px; position: relative; scrollbar-color: var(--dsw-alias-scrollbar-bg-l1) transparent; }
+.svgal-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overflow-anchor: none; padding: 0 max(24px, var(--dsh-chip-inset-right, 0px)) 0 24px; position: relative; scrollbar-color: var(--dsw-alias-scrollbar-bg-l1) transparent; }
 .svgal-content { position: relative; min-width: 0; padding-bottom: 96px; }
 .svgal-section { position: relative; }
 .svgal-day { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 0 0 2px; font-size: 14px; line-height: 20px; font-weight: 600; background: var(--dsw-alias-bg-base); }

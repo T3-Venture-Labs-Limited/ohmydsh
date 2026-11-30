@@ -10,7 +10,7 @@ import { openStudioSettings } from './settings.js'
 
 export function Mono({ label, large = false }: { label: string; large?: boolean }) {
   const { text, hue } = monogram(label)
-  return <span className={large ? 'svp-mono svp-mono--lg' : 'svp-mono'} style={{ ['--svp-h' as string]: String(hue) }} aria-hidden="true">{text}</span>
+  return <span className={large ? 'svp-mono svp-mono--lg' : 'svp-mono'} style={{ ['--svp-h' as string]: String(hue) }} aria-hidden="true" data-mono={text} />
 }
 
 interface Option extends ComboboxOption { entry: PickerEntry }

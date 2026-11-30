@@ -24,3 +24,21 @@ export function useBox(): [(node: HTMLElement | null) => void, Box] {
   useEffect(() => () => { observer.current?.disconnect() }, [])
   return [ref, box]
 }
+
+/** The height of an element as laid out (ResizeObserver); undefined until measured and always in jsdom. */
+export function useHeight(): [(node: HTMLElement | null) => void, number | undefined] {
+  const [height, setHeight] = useState<number | undefined>(undefined)
+  const observer = useRef<ResizeObserver | undefined>(undefined)
+  const ref = useCallback((node: HTMLElement | null) => {
+    observer.current?.disconnect()
+    observer.current = undefined
+    if (node === null) { setHeight(undefined); return }
+    if (typeof ResizeObserver === 'undefined') return
+    const read = (h: number): void => { const next = Math.ceil(h); setHeight((prev) => (prev === next ? prev : next)) }
+    read(node.getBoundingClientRect().height)
+    observer.current = new ResizeObserver((entries) => { const r = entries[0]; if (r !== undefined) read(r.borderBoxSize?.[0]?.blockSize ?? r.contentRect.height) })
+    observer.current.observe(node)
+  }, [])
+  useEffect(() => () => { observer.current?.disconnect() }, [])
+  return [ref, height]
+}

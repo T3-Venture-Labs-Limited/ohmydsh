@@ -8,7 +8,7 @@ import { IconAlert, IconRetry } from '../page/icons.js'
 import type { AssetRecord, JobView } from '../workbench/types.js'
 import { cancelJob, retryJob } from './actions.js'
 import { batchAspect, etaLabel, etaSeconds, fitTiles, jobLine, TILE_GAP } from './batch.js'
-import { useBox } from './box.js'
+import { useBox, useHeight } from './box.js'
 import { useBatch, useNow, type StageBatch } from './data.js'
 import { useDeleteFlow } from './delete-flow.js'
 import { ts } from './i18n.js'
@@ -19,8 +19,13 @@ import { ResultActions } from './ResultActions.js'
 import { PendingTile, ResultTile, SkeletonTile } from './Tile.js'
 import { errorMessage, toast } from './toast.js'
 
-/** Vertical room kept under the result for the meta line and the action row. */
+/** Vertical room kept under the result for the meta line and the action row until the real height of that block is measured. */
 export const RESERVED_HEIGHT = 132
+/** The block under the result never needs less than this, nor is it wider than this when the picture is narrower than it. */
+const UNDER_MIN = 96
+export const UNDER_MAX_WIDTH = 780
+/** Gap between the result and the block under it, plus a little air above the prompt box. */
+const UNDER_GAP = 20
 /** A single player does not grow beyond this (the design's 880 px, a little roomier for wide stages). */
 export const VIDEO_MAX_WIDTH = 960
 const isVideoMode = (mode: MakeMode): boolean => mode === 'video' || mode === 'restyle'
@@ -33,11 +38,23 @@ export function ResultStage({ mode, scope }: ResultStageProps) {
   return <ResultStageView mode={mode} scope={scope} batch={batch} />
 }
 
+/**
+ * The block under a picture that is narrower than its actions gets the room to the right of the picture's left edge (left-aligned with it, never
+ * past the stage), so the action row stays on one line where it can instead of wrapping under a small picture.
+ */
+export function underStyle(resultWidth: number, stageWidth: number): React.CSSProperties | undefined {
+  const room = Math.floor((stageWidth + resultWidth) / 2)
+  const wanted = Math.min(UNDER_MAX_WIDTH, room)
+  if (wanted <= resultWidth) return undefined
+  return { width: wanted, marginRight: resultWidth - wanted }
+}
+
 const activeLabel = (job: JobView | undefined): string => (job === undefined ? ts('generating') : jobLine(job))
 
 export function ResultStageView({ mode, scope, batch }: ResultStageProps & { batch: StageBatch }) {
   const { view, assets, request, job } = batch
   const [outer, box] = useBox()
+  const [underRef, underHeight] = useHeight()
   const [lightbox, setLightbox] = useState<string | undefined>()
   const [focusId, setFocusId] = useState<string | undefined>()
   const [canceling, setCanceling] = useState(false)
@@ -50,7 +67,9 @@ export function ResultStageView({ mode, scope, batch }: ResultStageProps & { bat
   const params = request?.params ?? loaded[0]?.params
   const ar = batchAspect(loaded, params, video ? 16 / 9 : 1)
   const total = Math.max(1, view.total, view.phase === 'loading' ? 1 : 0)
-  const fit = fitTiles({ width: video ? Math.min(box.width, VIDEO_MAX_WIDTH) : box.width, height: Math.max(0, box.height - RESERVED_HEIGHT), count: video ? 1 : total, ar, gap: TILE_GAP })
+  // What sits under the result (meta line, one or two rows of actions) is measured, so it is never clipped at small window heights.
+  const reserved = underHeight === undefined ? RESERVED_HEIGHT : Math.max(UNDER_MIN, underHeight + UNDER_GAP)
+  const fit = fitTiles({ width: video ? Math.min(box.width, VIDEO_MAX_WIDTH) : box.width, height: Math.max(0, box.height - reserved), count: video ? 1 : total, ar, gap: TILE_GAP })
   const gridWidth = fit.cols * fit.tileW + (fit.cols - 1) * TILE_GAP
   const phase = view.phase
 
@@ -137,7 +156,7 @@ export function ResultStageView({ mode, scope, batch }: ResultStageProps & { bat
     <div className="svs-stage" ref={outer} data-phase={phase} data-kind={video ? 'video' : 'image'}>
       <div className="svs-result" style={{ width }}>
         {body}
-        {under !== null && <div className="svs-under">{under}</div>}
+        {under !== null && <div className="svs-under" ref={underRef} style={underStyle(width, box.width)}>{under}</div>}
       </div>
       {lightbox !== undefined && <Lightbox mode={mode} assetIds={view.assetIds} startId={lightbox} onClose={() => { setLightbox(undefined) }} />}
       {dialog}

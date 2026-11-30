@@ -85,6 +85,8 @@ button.svp-cost:hover { background: var(--dsw-alias-interactive-bg-hover); }
 :where(.svp-pop, .svp-card, .svp-panel) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
 :where(.svp-pop, .svp-card, .svp-panel) button:disabled { cursor: default; }
 .svp-card .dk-chip, .svp-card .dk-segmented__tab { font-size: 13px; }
+/* the DSH chat composer shows only the caret while typing; a ring inside the card is noise (!important: look themes force a ring on every :focus-visible) */
+.svp-card .dk-autotext:focus-visible { outline: none !important; }
 
 /* model picker */
 .dk-popover--combo.svp-model-pop { padding: 8px; }

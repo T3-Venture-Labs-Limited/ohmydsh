@@ -7,7 +7,7 @@ export const en = {
   emptyFiledNone: 'Results are not filed under a chat. They only show up in the Gallery.',
   emptyFiledUnknown: 'Open a chat to file results under it. Until then they only show up in the Gallery.',
   emptyHintExample: 'Click an example to try it',
-  exampleFan: 'Examples to try', exampleUse: 'Use this example: {prompt}',
+  exampleFan: 'Examples to try', exampleUse: '{caption}, use this example',
   // stage
   stage: 'Result', batchLabel: '{n} results', tileAria: 'Result {i} of {n}', openImage: 'Open image', playVideo: 'Play video',
   generating: 'Generating', queued: 'Waiting for a slot', starting: 'Starting…', finishing: 'Finishing…',

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // @vitest-environment-options {"url":"http://localhost/"}
+import { underStyle, UNDER_MAX_WIDTH } from '../../../src/client/stage/ResultStage.js'
 import { createElement as h, act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -377,5 +378,19 @@ describe('stage views', () => {
       await act(async () => { assetCache.set((s) => ({ ...s, r1: { ...s['r1']!, deletedAt: 1 } })) })
       expect(qa('[data-rail-item]').map((b) => b.getAttribute('data-asset-id'))).toEqual(['r2'])
     })
+  })
+})
+
+describe('under-result block width', () => {
+  it('is left alone when the picture is already wide enough', () => {
+    expect(underStyle(800, 1000)).toBeUndefined()
+  })
+  it('extends to the right of a narrower picture, left-aligned with it, never past the stage', () => {
+    const style = underStyle(457, 760)!
+    expect(style.width).toBe(608) // (760 + 457) / 2
+    expect(style.marginRight).toBe(457 - 608)
+    const left = (760 - 457) / 2
+    expect((style.width as number) + left).toBeLessThanOrEqual(760)
+    expect(underStyle(300, 2000)!.width).toBe(UNDER_MAX_WIDTH)
   })
 })

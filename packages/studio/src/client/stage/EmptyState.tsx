@@ -38,7 +38,7 @@ export function EmptyState({ mode, scope, children }: EmptyStateProps) {
       <p><span>{ts(mode === 'video' ? 'emptyVideoSub' : 'emptyImageSub')}</span> <ScopeSentence scope={scope} /></p>
       <div className="svs-fan" role="list" aria-label={ts('exampleFan')}>
         {examples.map((example, i) => (
-          <div key={example.id} role="listitem" className="svs-fc-li"><button type="button" className={`svs-fc svs-art-${String((i % 4) + 1)}${mode === 'video' ? ' is-video' : ''}`} style={{ '--r': FAN[i]?.r ?? '0deg', '--y': FAN[i]?.y ?? '0px' } as React.CSSProperties} aria-label={ts('exampleUse', { prompt: example.prompt })} title={example.prompt} onClick={() => { use(example) }}>
+          <div key={example.id} role="listitem" className="svs-fc-li"><button type="button" className={`svs-fc svs-art-${String((i % 4) + 1)}${mode === 'video' ? ' is-video' : ''}`} style={{ '--r': FAN[i]?.r ?? '0deg', '--y': FAN[i]?.y ?? '0px' } as React.CSSProperties} aria-label={ts('exampleUse', { caption: example.caption })} title={example.prompt} onClick={() => { use(example) }}>
             <span className="svs-fc-cap">{example.caption}</span>
           </button></div>
         ))}

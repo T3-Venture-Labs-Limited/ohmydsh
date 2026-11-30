@@ -2,14 +2,46 @@
 
 A personal image and video studio for DeepSeek Harness: generate, edit, repaint parts of an image, extend a picture beyond its
 edges, enlarge images and videos, animate stills, and keep everything in one searchable library, from the chat or from the
-Studio tab. It is a hard fork of [`dsh-image-gen`](https://github.com/shanliuling/dsh-image-gen) (Apache-2.0).
+Studio page in the left menu. It is a hard fork of [`dsh-image-gen`](https://github.com/shanliuling/dsh-image-gen) (Apache-2.0).
 
 ## Get started in two minutes
 
 1. Open **Settings → Plugins → Dsh Studio** and add **one** key. The easiest is **OpenRouter** (images and most video models
    with a single bill) or sign in to the **Grok** or **Google** subscription (no key, no per-image cost).
-2. Open the **Studio** tab in the right sidebar (under **More** if it is hidden), type a prompt, press Generate.
+2. Click **Studio** in the left menu (under **More** if it is hidden), type a prompt in the box at the bottom and press Enter.
 3. Or just ask the agent: *"make a picture of a red paper boat"*, or paste an image and say *"make the sky purple"*.
+
+## Finding your way around the Studio page
+
+- **Mode bar** (top): **Image**, **Video**, **Edit**, **Enhance**, **Restyle** and **Gallery**. Each mode remembers its own prompt
+  and settings while you switch.
+- **Scope pill** (top right): where new results are filed. Opened from a chat, Studio follows that chat (its session and workspace);
+  click the pill to pick another session or workspace, or none. The Gallery uses the same scope for its **All sessions / This
+  workspace / This session** switch.
+- **Jobs** (top right): what is running, queued or needs attention, with retry and cancel. Jobs survive reloads.
+- **Prompt box** (bottom): Enter generates, Shift+Enter adds a line, Esc closes a popover. The chips choose the **model** (search by
+  name; subscription models say "Included" instead of a price), the **shape**, **how many**, a **style** from the built-in
+  library, **reference images** and the model's own **options**. A control appears only when the chosen model supports it, and the
+  estimate is shown before you run.
+- **Recent rail** (right): your latest results for this mode; click one to show it, drag or use *Send to* to use it elsewhere.
+- **Send to**: every result offers the next step (Video, Edit, Enhance, Restyle). The image or clip arrives in that mode's prompt
+  box as the source.
+
+| Mode | Use it to | Notes |
+|---|---|---|
+| Image | Make pictures from text, optionally with reference images | Batches appear as a 2×2 grid; *Variations* and *Reuse settings* start from a result |
+| Video | Make a clip from text, a first frame or first and last frames | Duration, resolution and audio appear when the model has them |
+| Edit | Change part of an image: paint a mask (*Inpaint*), grow the canvas (*Expand*), or describe a change | Every edit is kept as a version you can step back to |
+| Enhance | Enlarge an image or a video | A before/after slider, side by side, and zoom |
+| Restyle | Change a video (or image) with a prompt | Original and result play in sync |
+| Gallery | Browse, filter, select, download and manage everything | See below |
+
+### Gallery
+
+Filters across the top: type (images / videos), **Favourites**, model, search (prompts, titles, tags), newest or oldest first and the
+tile size. Select several items to favourite, tag, add to a collection, download as a ZIP or delete them. The **⋯** menu holds
+*Import files*, *Import agent images and videos*, *Import from Image Studio* and *Spend*. To cut clips into a video, select them and use *Make a video edit* (HyperFrames) in the selection bar. Open an item for the
+detail view: large viewer, prompt, settings, cost, tags, and its **lineage**.
 
 ## What it can do
 
@@ -44,12 +76,12 @@ Not every key is needed. A provider without a key simply does not appear in the 
 
 ## Inpaint and outpaint
 
-**Inpaint.** Open an image, choose *Inpaint*, paint the area you want changed (white is "change this"), describe what should be
+**Inpaint.** In **Edit**, open or drop an image, choose *Inpaint*, paint the area you want changed (white is "change this"), describe what should be
 there, and run it. Studio adapts the mask to each model automatically (some want it inverted, some want an overlay instead),
 and afterwards pastes the result back over your original, so everything outside your brush is **identical to the source, pixel
 for pixel**. An empty mask or a mask covering the whole picture is refused before anything is spent.
 
-**Outpaint.** Choose *Expand canvas*, enter how many pixels to add on each side (the finished image can be at most 8192 px wide or tall), and give a
+**Outpaint.** In **Edit**, choose *Expand*, enter how many pixels to add on each side (the finished image can be at most 8192 px wide or tall), and give a
 prompt. Studio extends the picture, marks the new area (plus a thin band of the old image so the seam blends), and runs an
 inpaint. The seam is blended smoothly instead of leaving a visible step.
 
@@ -58,7 +90,7 @@ Gemini models edit by description only and do not take a mask.
 
 ## HyperFrames hand-off
 
-Send images and clips from the library to [HyperFrames](https://hyperframes.heygen.com) to cut them into a finished video. Studio
+Select images and clips in the Gallery and send them to [HyperFrames](https://hyperframes.heygen.com) to cut them into a finished video. Studio
 creates a project folder under `<DSH home>/studio/hyperframes/<name>`, links your files in, and starts HyperFrames' own editor
 on your machine (it listens on `127.0.0.1` only, with no sign-in, so it is never exposed to the network). When you have
 rendered a video there, **Import renders** brings each finished file back into the library as a new video that remembers
@@ -77,7 +109,7 @@ there, or import renders from anywhere.
   audio is generated by default. Turn off *Generate audio* when you do not need it.
 - Typical prices: images $0.03 – $0.13; inpaint $0.04 – $0.13; image upscale $0.04 – $0.05; video $0.05 – $0.40 per second
   depending on model and resolution.
-- *Spend* in the library shows what each day cost, per provider.
+- *Spend* (Gallery ⋯ menu) shows what each day cost, per provider.
 
 ## Limits worth knowing
 
@@ -93,6 +125,7 @@ there, or import renders from anywhere.
 - Jobs survive page reloads and DSH restarts. A job that was in the middle of *sending* when DSH stopped is marked lost and
   **never re-sent**, so you are not charged twice.
 - Animated GIF output is not supported (the old Image Studio's GIF mode was removed).
+- Importing your own files accepts JPEG, PNG, WebP, GIF, AVIF, MP4, MOV, WebM and MKV whatever the browser reports as their type; HEIC photos are not supported yet (export them as JPEG or PNG).
 - Studio's HTTP API and the model-facing tools are documented in `docs/API.md` for developers.
 
 ## Asking the agent
@@ -108,7 +141,7 @@ The agent picks a model itself unless you name one. Video jobs run in the backgr
 
 ## Moving from the old Image Studio (`dsh-image-gen`)
 
-Open the library and use **Import from Image Studio**: it copies your old gallery (images, prompts, favourites, tags, dates,
+Open the Gallery's **⋯** menu and use **Import from Image Studio**: it copies your old gallery (images, prompts, favourites, tags, dates,
 edit chains) and any originals left in the old vault. It is safe to run twice. The full checklist for removing the old plugin
 afterwards is in `docs/RETIRE-IMAGE-GEN.md`.
 

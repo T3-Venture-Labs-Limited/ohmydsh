@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Dsh Studio",
-    "description": "A personal image and video studio: generate, edit, inpaint, outpaint, upscale and animate with OpenRouter, Replicate, Google, subscriptions and ComfyUI. Everything lands in a searchable library with lineage and cost. Open it from the Studio sidebar tab.",
+    "description": "A personal image and video studio, as its own page in the left menu: Image, Video, Edit, Enhance and Restyle modes with a chat-style prompt box, and a Gallery with filters, selection and lineage. Generate, edit, inpaint, outpaint, upscale and animate with OpenRouter, Replicate, Google, subscriptions and ComfyUI; everything lands in a searchable library with cost.",
     "detail": "docs/DETAIL.md"
   }
 }

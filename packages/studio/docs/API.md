@@ -93,7 +93,7 @@ Returns `{ "models": ModelDescriptor[] }`. The client builds its controls from `
 `state` is one of `queued submitting running finalizing succeeded failed canceled needs_attention`. **needs_attention** means the user must act (bad key, no credits): show a call to action, then `retry`.
 
 ### `POST /estimate` — validate and price without spending
-Body: an `OperationRequest` (below). Returns `{ ok, configured, issues: [{path, message}], estimateUsd?, model? {id,label,async} }`. Use it live while the user edits the composer.
+Body: an `OperationRequest` (below). Returns `{ ok, configured, issues: [{path, message}], estimateUsd?, model? {id,label,async} }`. Use it live while the user edits the prompt box.
 ```json
 {
   "ok": true,
@@ -138,7 +138,7 @@ Body = `OperationRequest`:
   sessionId?: string }   // attribute the job (and its assets) to a session: see "Sessions and workspaces" below
 ```
 Validation runs before anything is persisted or spent; failures return 400 with `message`. Response `{ "job": JobView }` with `state:"queued"`.
-`GET /jobs/:id` returns `{ "job": JobView, "request": OperationRequest }` (the request is what "Open in composer"/"Retry with edits" reloads):
+`GET /jobs/:id` returns `{ "job": JobView, "request": OperationRequest }` (the request is what "Reuse settings"/"Retry with edits" reloads):
 ```json
 {
   "job": {
@@ -310,8 +310,10 @@ data: {JobView}
 ### `DELETE /assets/:id` → `{ ok: true }` (soft delete; hidden everywhere; files purged after 30 days when no other asset shares the bytes)
 ### `POST /assets/:id/tags` — `{ add?: string[], remove?: string[] }` → `{ tags: string[] }` (lowercased, max 40 chars)
 ### `GET /assets/:id/lineage` → `{ nodes: AssetRecord[], edges: AssetEdge[] }` — the whole connected component (ancestors and descendants), capped at 200 nodes
-### `POST /assets/import?title=&tags=a,b` — body = **raw bytes**, `Content-Type: image/*|video/*` → 201 `{ asset }`
-Bytes must be a recognised image/video (checked by magic bytes, not the header); up to 512 MB. Use this for drag-and-drop, paste, and masks painted in the client (export the mask as PNG; **white = area to change**; the host inverts for models that need the opposite).
+### `POST /assets/import?title=&tags=a,b` — body = **raw bytes** → 201 `{ asset }`
+Bytes must be a recognised image/video: JPEG, PNG, WebP, GIF, AVIF, SVG, MP4, MOV, WebM or MKV, **checked by magic bytes, never by the header**; up to 512 MB (`413 body-too-large` beyond that). `Content-Type` may be `image/*`, `video/*` (even a wrong one such as `image/jpg` or `video/x-quicktime`), `application/octet-stream` or absent, because browsers send an empty or generic type for `.mkv`, `.avif` and other files; clearly non-media types (`text/*`, `application/json`, forms) are `415 media-required`. Bytes that are not recognised media, and HEIC/HEIF photos and audio-only MP4 (`M4A`), are `400 unsupported-media` with a `message` that says which; a storage failure on the host is `500 import-failed` (never blamed on the file). Use this for drag-and-drop, paste, and masks painted in the client (export the mask as PNG; **white = area to change**; the host inverts for models that need the opposite).
+
+Errors everywhere have the shape `{ "error": "<code>", "message"?: string }`; `message` is present when it adds something to the code.
 
 ## Collections, tags, spend, stats
 - `GET /collections` → `{ collections: [{id,name,count}] }`; `POST /collections {name}` → 201 `{id,name}`; `POST /assets/:id/collections {add?: collectionId, remove?: collectionId}` → `{ok:true}`.

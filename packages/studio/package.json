@@ -1,7 +1,7 @@
 {
   "name": "@t3labs/ohmydsh-studio",
-  "version": "0.1.2",
-  "description": "Dsh Studio: a personal image and video studio for DeepSeek Harness (generate, edit, inpaint, outpaint, upscale, animate; library with lineage and cost; HyperFrames hand-off).",
+  "version": "0.2.0",
+  "description": "Dsh Studio: a personal image and video studio for DeepSeek Harness, a page in the left menu with Image, Video, Edit, Enhance, Restyle and Gallery modes (generate, edit, inpaint, outpaint, upscale, animate; library with lineage and cost; HyperFrames hand-off).",
   "license": "Apache-2.0",
   "author": "Superdao (https://github.com/deestax); fork of shanliuling/dsh-image-gen",
   "repository": {

@@ -9,6 +9,7 @@ import { pt } from './i18n.js'
 import { compactAgo, deriveScope, recentSessionGroups, scopeCounts, type ScopeCounts, type SelectorHook, type SessionsLike, type WorkspacesLike } from './scope-resolve.js'
 import { bridgeStore, followChat, pickScope, useStudio } from './studio-store.js'
 import { useStore } from '../workbench/store.js'
+import { HELPER_TAGS } from '../gallery/helpers.js'
 
 export interface HostHooks { useSessions: SelectorHook<SessionsLike>; useWorkspaces: SelectorHook<WorkspacesLike> }
 
@@ -25,7 +26,7 @@ export function ScopePill({ useSessions, useWorkspaces }: HostHooks) {
   useEffect(() => {
     if (!open) return
     let live = true
-    void api.scopes().then((scopes) => { if (live) setCounts(scopeCounts(scopes)) }, () => {})
+    void api.scopes({ excludeTags: [...HELPER_TAGS] }).then((scopes) => { if (live) setCounts(scopeCounts(scopes)) }, () => {})
     return () => { live = false }
   }, [open])
 

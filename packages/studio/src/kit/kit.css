@@ -198,7 +198,7 @@ body:not([data-ds-dark-theme]) { --dk-faint: var(--dsw-alias-label-secondary); -
   line-height: 1.5;
   color: var(--dsw-alias-label-primary);
 }
-.dk-input__control::placeholder { color: var(--dsw-alias-label-dimmed); }
+.dk-input__control::placeholder { color: var(--dk-placeholder); }
 .dk-input__control:disabled { color: var(--dk-faint); cursor: default; }
 .dk-select { position: relative; }
 .dk-select .dk-input__control { appearance: none; padding-inline-end: 22px; cursor: pointer; }

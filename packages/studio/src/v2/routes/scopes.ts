@@ -2,6 +2,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { StudioCore } from '../core.js'
 import { fail, json, url } from './http.js'
+import { parseTagList } from './assets.js'
 import { replyError } from './jobs.js'
 import { workspaceTitle, type SessionsApi } from '../sessions.js'
 
@@ -17,7 +18,7 @@ export async function serveScopesApi(core: StudioCore, sessions: SessionsApi | u
   if (req.method !== 'GET' && req.method !== 'HEAD') return fail(res, 405, 'method-not-allowed')
   try {
     const limit = Math.min(Math.max(Number(url(req).searchParams.get('limit') ?? 200) || 200, 1), 1000)
-    const scopes = core.db.scopes(limit)
+    const scopes = core.db.scopes(limit, parseTagList(url(req).searchParams.get('excludeTags')))
     sessions?.kickBackfill?.()
     // Titles and working directories come from the host's own session list; a session it no longer knows still shows, as untitled.
     const known = new Map((await sessions?.list().catch(() => []) ?? []).map(s => [s.id, s] as const))

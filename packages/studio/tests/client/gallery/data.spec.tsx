@@ -35,8 +35,8 @@ describe('pure list reducers', () => {
   it('applyLive keeps a pushed mask out of the list while helpers are hidden, and lists it otherwise', () => {
     const slice = { items: items.slice(), total: 5 }
     const mask = { ...items[0]!, id: 'm1', createdAt: items[0]!.createdAt + 5000, tags: ['mask'] }
-    expect(applyLive(slice, mask, { sort: 'newest' }, true)).toBe(slice)
-    expect(applyLive(slice, mask, { sort: 'newest' }, false).items[0]!.id).toBe('m1')
+    expect(applyLive(slice, mask, { sort: 'newest', excludeTags: ['mask', 'outpaint'] })).toBe(slice)
+    expect(applyLive(slice, mask, { sort: 'newest' }).items[0]!.id).toBe('m1')
   })
   it('live matching follows the scope filters (session, workspace, noSession)', () => {
     const a = { ...items[0]!, sessionId: 's1', workspaceRoot: '/w/myah' }
@@ -77,12 +77,14 @@ describe('useGalleryList: cursor paging', () => {
     expect(new Set(last.items.map((i) => i.id)).size).toBe(150)
   })
 
-  it('helper images (mask / outpaint tags) are left out and counted out of the total until they are asked for', async () => {
-    installHost(makeAssets(30, (i) => ({ tags: i % 5 === 0 ? ['mask'] : i % 7 === 0 ? ['outpaint'] : [] })))
+  it('helper images (mask / outpaint tags) are excluded by the host (excludeTags) so pages and total agree, until they are asked for', async () => {
+    const fake = installHost(makeAssets(30, (i) => ({ tags: i % 5 === 0 ? ['mask'] : i % 7 === 0 ? ['outpaint'] : [] })))
     await render({ sort: 'newest' }, true)
     expect(last.items.every((i) => !i.tags.includes('mask') && !i.tags.includes('outpaint'))).toBe(true)
+    expect(fake.assetsCalls[0]!.get('excludeTags')).toBe('mask,outpaint')
     expect(last.items).toHaveLength(20); expect(last.total).toBe(20)
     await render({ sort: 'newest' }, false)
+    expect(fake.assetsCalls.at(-1)!.get('excludeTags')).toBeNull()
     expect(last.items).toHaveLength(30); expect(last.total).toBe(30)
   })
 

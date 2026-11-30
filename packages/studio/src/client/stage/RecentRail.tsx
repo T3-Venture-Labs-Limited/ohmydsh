@@ -10,6 +10,7 @@ import type { AssetQuery, AssetRecord, MediaKind } from '../workbench/types.js'
 import { IconArrowRight } from '../page/icons.js'
 import { setGallery, setMode, setStage, useStudio, type GalleryFilters, type MakeMode, type Scope } from '../page/studio-store.js'
 import { isResultFor, scopeQuery } from './batch.js'
+import { HELPER_TAGS } from '../gallery/helpers.js'
 import { DRAG_MIME } from '../prompt/AttachmentTiles.js'
 import { ts } from './i18n.js'
 
@@ -23,7 +24,7 @@ export function modeKind(mode: MakeMode): MediaKind | undefined {
 
 export function railQuery(mode: MakeMode, scope: Scope): AssetQuery {
   const kind = modeKind(mode)
-  return { ...scopeQuery(scope), ...(kind === undefined ? {} : { kind }), sort: 'newest' }
+  return { ...scopeQuery(scope), ...(kind === undefined ? {} : { kind }), excludeTags: [...HELPER_TAGS], sort: 'newest' }
 }
 
 /** Does a (live) asset belong in this rail? Same scope + kind filter as the query, and the operation that makes it a result of the mode. */

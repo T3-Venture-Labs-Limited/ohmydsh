@@ -42,12 +42,12 @@ export const api = {
   submit: (request: unknown) => call<{ job: JobView }>('/jobs', jsonInit('POST', request)),
   job: (id: string) => call<{ job: JobView; request: OperationRequest }>(`/jobs/${id}`),
   jobs: (options: { state?: string; limit?: number; session?: string } = {}) => call<{ jobs: JobView[] }>(`/jobs${qs({ state: options.state, limit: options.limit, session: options.session })}`),
-  scopes: (options: { limit?: number } = {}) => call<Scopes>(`/scopes${qs({ limit: options.limit })}`),
+  scopes: (options: { limit?: number; excludeTags?: string[] } = {}) => call<Scopes>(`/scopes${qs({ limit: options.limit, excludeTags: options.excludeTags?.join(',') })}`),
   cancel: (id: string) => call<{ job: JobView }>(`/jobs/${id}/cancel`, { method: 'POST' }),
   retry: (id: string) => call<{ job: JobView }>(`/jobs/${id}/retry`, { method: 'POST' }),
 
   assets: (query: AssetQuery, page: { limit: number; offset?: number; before?: string }) =>
-    call<AssetPage>(`/assets${qs({ ...query, limit: page.limit, offset: page.offset, before: page.before })}`),
+    call<AssetPage>(`/assets${qs({ ...query, excludeTags: query.excludeTags?.join(','), limit: page.limit, offset: page.offset, before: page.before })}`),
   asset: (id: string) => call<{ asset: AssetRecord; parents: AssetEdge[]; children: AssetEdge[]; collections?: string[]; chat?: ChatRef }>(`/assets/${id}`),
   agentMediaStatus: () => call<{ running: boolean; last: AgentMediaSummary | null; count: number }>('/agent-media/status'),
   agentMediaBackfill: () => call<{ summary: AgentMediaSummary }>('/agent-media/backfill', { method: 'POST' }),

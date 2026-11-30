@@ -68,7 +68,7 @@ export function GalleryView({ scope }: ModeViewProps): ReactElement {
   const query = useMemo(() => filtersToQuery(filters, scope, extra), [filters, scope, extra])
   const showHelpers = useShowHelpers(local.tag)
   const list = useGalleryList(query, true, !showHelpers)
-  const scopes = useScopes(scope.sessionId ?? '')
+  const scopes = useScopes(scope.sessionId ?? '', !showHelpers)
   const counts = useMemo(() => scopeSegmentCounts(scopes, scope), [scopes, scope])
   const ids = useMemo(() => list.items.map((i) => i.id), [list.items])
   const resetKey = JSON.stringify([query, showHelpers])

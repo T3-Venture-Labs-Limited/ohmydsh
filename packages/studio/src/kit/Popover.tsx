@@ -113,6 +113,8 @@ export function Popover({
   const latest = useRef({ onOpenChange, anchor, side, align, gap, margin, matchAnchorWidth })
   latest.current = { onOpenChange, anchor, side, align, gap, margin, matchAnchorWidth }
   const close = useCallback((reason: PopoverCloseReason) => latest.current.onOpenChange(false, reason), [])
+  /** Where the anchor was when the card was last placed ("left|top|width|height"); the watcher re-places when it changes. */
+  const placedAt = useRef('')
   const focusOut = closeOnFocusOut ?? !trapFocus
 
   // Remember where focus was when this open started, before the card's own autofocus moves it.
@@ -127,6 +129,7 @@ export function Popover({
     if (el === null || trigger === null) return
     if (!trigger.isConnected) { close('detached'); return }
     const rect = trigger.getBoundingClientRect()
+    placedAt.current = `${rect.left}|${rect.top}|${rect.width}|${rect.height}`
     const { side: want, align: how, gap: space, margin: edge, matchAnchorWidth: match } = latest.current
     el.style.maxHeight = 'none'
     el.style.maxWidth = ''
@@ -165,7 +168,19 @@ export function Popover({
     if (trigger !== null) observer?.observe(trigger)
     window.addEventListener('resize', schedule)
     window.addEventListener('scroll', onScroll, true)
+    // The anchor can move without resizing or scrolling (a chip sliding in a toolbar, a layout transition): no observer
+    // reports that, so compare its rect once per frame while the card is open and re-place when it changed.
+    let watch = 0
+    const follow = (): void => {
+      watch = requestAnimationFrame(follow)
+      const target = resolveAnchor(latest.current.anchor)
+      if (target === null || !target.isConnected) return
+      const box = target.getBoundingClientRect()
+      if (`${box.left}|${box.top}|${box.width}|${box.height}` !== placedAt.current) place()
+    }
+    watch = requestAnimationFrame(follow)
     return () => {
+      cancelAnimationFrame(watch)
       if (frame !== 0) cancelAnimationFrame(frame)
       observer?.disconnect()
       window.removeEventListener('resize', schedule)

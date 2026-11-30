@@ -24,7 +24,7 @@ export const en = {
   actions: 'Result actions', reuse: 'Reuse settings', variations: 'Variations', copyPrompt: 'Copy prompt', copied: 'Copied', downloadAll: 'Download all', download: 'Download', delete: 'Delete',
   sendTo: 'Send to', toVideo: 'Video', toEdit: 'Edit', toEnhance: 'Enhance', toRestyle: 'Restyle', extend: 'Extend',
   reuseFailed: 'Could not load these settings', variationsFailed: 'Could not start a variation', variationsStarted: 'Variation started', downloadFailed: 'Could not download', copyFailed: 'Could not copy', deleteFailed: 'Could not delete',
-  deleteTitle: 'Delete {n}?', deleteOne: 'this result', deleteMany: '{n} results', deleteBody: 'This removes the files from your Studio library. It cannot be undone.', deleteConfirm: 'Delete', deleted: 'Deleted',
+  deleteTitle: 'Delete {n}?', deleteOne: 'this result', deleteMany: '{n} results', deleteBody: 'It is hidden from your Studio library now and purged after 30 days.', deleteConfirm: 'Delete', deleted: 'Deleted',
   // tile quick actions
   favourite: 'Favourite', unfavourite: 'Remove from favourites', more: 'More actions', open: 'Open', copyImage: 'Copy image', useAsReference: 'Use as reference', upscale: 'Upscale', video: 'Video', edit: 'Edit', imageCopied: 'Image copied', promptCopied: 'Prompt copied',
   // video player

@@ -21,6 +21,10 @@ export interface JobView {
   error?: { kind: string; message: string }
   assetIds: string[]
   origin: 'ui' | 'agent' | 'import'
+  /** The session the job was started in (UI jobs: the session the Studio page was scoped to; agent jobs: the calling chat). */
+  sessionId?: string
+  /** That session's working directory, normalised. */
+  workspaceRoot?: string
   prompt?: string
   estimateUsd?: number
   costUsd?: number
@@ -46,7 +50,23 @@ export interface AssetQuery {
   fromChats?: boolean
   collection?: string
   parent?: string
+  /** Only assets made in this session (id). */
+  session?: string
+  /** Only assets made in this workspace (absolute folder, no trailing slash needed). */
+  workspace?: string
+  /** Only assets that belong to no session (imports, renders, legacy). */
+  noSession?: boolean
+  /** `newest` (default) or `oldest` first. */
+  sort?: 'newest' | 'oldest'
 }
+
+/** One page of GET /assets. `nextBefore` is the cursor for the next page (pass it as `before`); absent on the last page. */
+export interface AssetPage { items: AssetRecord[]; total: number; nextBefore?: string }
+
+/** GET /scopes: what the All / This workspace / This session filter can offer. */
+export interface ScopeSession { id: string; title: string; workspaceRoot?: string; count: number; lastAt: number }
+export interface ScopeWorkspace { root: string; title: string; count: number; lastAt: number }
+export interface Scopes { sessions: ScopeSession[]; workspaces: ScopeWorkspace[]; noSession: number }
 
 export interface SpendRow { day: string; provider: string; usd: number; count: number }
 export interface HfProject { slug: string; dir: string; running: boolean; port?: number; url?: string }

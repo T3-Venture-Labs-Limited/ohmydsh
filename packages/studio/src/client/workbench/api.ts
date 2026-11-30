@@ -1,6 +1,6 @@
 // Typed fetch client for the Studio v2 host API (docs/API.md). Same-origin, no polling anywhere.
 import type {
-  AssetEdge, AssetQuery, AssetRecord, AgentMediaSummary, ChatRef, EstimateResult, HfOpen, HfStatus, JobView, ModelDescriptor, ModelExample, OperationRequest, SpendRow,
+  AssetEdge, AssetPage, AssetQuery, AssetRecord, AgentMediaSummary, ChatRef, EstimateResult, HfOpen, HfStatus, JobView, ModelDescriptor, ModelExample, OperationRequest, Scopes, SpendRow,
 } from './types.js'
 
 export const BASE = '/plugins/dsh-studio/v2'
@@ -37,15 +37,17 @@ export const api = {
   models: (options: { refresh?: boolean } = {}) => call<{ models: ModelDescriptor[] }>(`/models${qs({ refresh: options.refresh })}`),
   providers: () => call<{ providers: { id: string; configured: boolean }[] }>('/providers'),
   examples: (modelId: string) => call<{ available: boolean; examples: ModelExample[] }>(`/models/examples${qs({ modelId })}`),
+  /** `request.sessionId` (optional) attributes the job to a session; the host rejects an id it does not know with 400 `unknown-session`. */
   estimate: (request: unknown) => call<EstimateResult>('/estimate', jsonInit('POST', request)),
   submit: (request: unknown) => call<{ job: JobView }>('/jobs', jsonInit('POST', request)),
   job: (id: string) => call<{ job: JobView; request: OperationRequest }>(`/jobs/${id}`),
-  jobs: (options: { state?: string; limit?: number } = {}) => call<{ jobs: JobView[] }>(`/jobs${qs({ state: options.state, limit: options.limit })}`),
+  jobs: (options: { state?: string; limit?: number; session?: string } = {}) => call<{ jobs: JobView[] }>(`/jobs${qs({ state: options.state, limit: options.limit, session: options.session })}`),
+  scopes: (options: { limit?: number } = {}) => call<Scopes>(`/scopes${qs({ limit: options.limit })}`),
   cancel: (id: string) => call<{ job: JobView }>(`/jobs/${id}/cancel`, { method: 'POST' }),
   retry: (id: string) => call<{ job: JobView }>(`/jobs/${id}/retry`, { method: 'POST' }),
 
-  assets: (query: AssetQuery, page: { limit: number; offset: number }) =>
-    call<{ items: AssetRecord[]; total: number }>(`/assets${qs({ ...query, limit: page.limit, offset: page.offset })}`),
+  assets: (query: AssetQuery, page: { limit: number; offset?: number; before?: string }) =>
+    call<AssetPage>(`/assets${qs({ ...query, limit: page.limit, offset: page.offset, before: page.before })}`),
   asset: (id: string) => call<{ asset: AssetRecord; parents: AssetEdge[]; children: AssetEdge[]; collections?: string[]; chat?: ChatRef }>(`/assets/${id}`),
   agentMediaStatus: () => call<{ running: boolean; last: AgentMediaSummary | null; count: number }>('/agent-media/status'),
   agentMediaBackfill: () => call<{ summary: AgentMediaSummary }>('/agent-media/backfill', { method: 'POST' }),

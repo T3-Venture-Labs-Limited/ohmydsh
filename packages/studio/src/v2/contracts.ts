@@ -96,6 +96,8 @@ export interface OperationRequest {
   /** Origin of the request, recorded on the job. */
   origin?: 'agent' | 'ui' | 'import'
   sessionId?: string
+  /** The session's working directory (normalised). Set by the host from the session, never read from a client body. */
+  workspaceRoot?: string
 }
 
 export interface ValidationIssue { path: string; message: string }
@@ -199,7 +201,10 @@ export interface AssetRecord {
   rating?: number
   deletedAt?: number
   sessionId?: string
+  /** The file the image was saved to in the session workspace (when "save to workspace" is on). Not the workspace itself. */
   workspacePath?: string
+  /** The session's working directory when the asset was made (normalised, no trailing slash): the "This workspace" scope. */
+  workspaceRoot?: string
   notes?: string
   /** Set on assets the gallery collected from an agent tool result (source `agent`): which tool made it and the provider/model the agent asked for. */
   origin?: AssetOrigin

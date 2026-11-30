@@ -345,7 +345,7 @@ export class JobRunner {
       const asset = await this.assets.ingestProduced(file, {
         source: request.op === 'upscale' ? 'derived' : 'generated', jobId: job.id, op: request.op, provider: model.provider, modelId: model.id,
         ...(request.prompt === undefined ? {} : { prompt: request.prompt }), ...(request.negativePrompt === undefined ? {} : { negativePrompt: request.negativePrompt }),
-        params: composited ? { ...request.params, composited: true } : request.params, ...(perOutput === undefined ? {} : { costUsd: perOutput }), ...(request.sessionId === undefined ? {} : { sessionId: request.sessionId }),
+        params: composited ? { ...request.params, composited: true } : request.params, ...(perOutput === undefined ? {} : { costUsd: perOutput }), ...(request.sessionId === undefined ? {} : { sessionId: request.sessionId }), ...(request.workspaceRoot === undefined ? {} : { workspaceRoot: request.workspaceRoot }),
         ...(request.tags === undefined ? {} : { tags: request.tags }), parents,
       }, signal)
       ids.push(asset.id)

@@ -8,6 +8,7 @@ import { expandCanvas, normalizeMask } from '../assets/masks.js'
 import { ZipStreamWriter, ZipTooLargeError } from '../../zip-stream.js'
 import type { StudioCore } from '../core.js'
 import { HttpError, fail, json, readJson, sameOrigin, url } from './http.js'
+import { SESSION_ID, normalizeRoot } from '../sessions.js'
 
 const ID = /^[0-9A-Za-z_-]{8,64}$/
 
@@ -186,6 +187,25 @@ export async function serveAssetApi(core: StudioCore, req: IncomingMessage, res:
       if (p.get('fromChats') === '1') q.fromChats = true
       const src = p.get('source'); if (src === 'agent' || src === 'generated' || src === 'import' || src === 'render' || src === 'derived') q.source = src
       if (p.get('since') !== null) q.since = Number(p.get('since')); if (p.get('until') !== null) q.until = Number(p.get('until'))
+      // Scope filters (All sessions / This workspace / This session). Equality on indexed columns; anything malformed is a 400, never a silent "all".
+      const session = p.get('session'); const workspace = p.get('workspace')
+      if (session !== null) { if (!SESSION_ID.test(session)) throw new HttpError(400, 'invalid-request', 'session must be a session id'); q.sessionId = session }
+      if (workspace !== null) {
+        const root = normalizeRoot(workspace)
+        if (root === undefined) throw new HttpError(400, 'invalid-request', 'workspace must be an absolute folder path')
+        q.workspaceRoot = root
+      }
+      if (p.get('noSession') === '1') {
+        if (session !== null) throw new HttpError(400, 'invalid-request', 'session and noSession cannot be combined')
+        q.noSession = true
+      }
+      const sort = p.get('sort'); if (sort !== null) { if (sort !== 'newest' && sort !== 'oldest') throw new HttpError(400, 'invalid-request', 'sort must be newest or oldest'); q.sort = sort }
+      const before = p.get('before')
+      if (before !== null) {
+        const m = /^(\d{1,16})(?::([0-9A-Za-z_-]{1,64}))?$/.exec(before)
+        if (m === null) throw new HttpError(400, 'invalid-request', 'before must be a cursor from a previous page (<createdAt> or <createdAt>:<id>)')
+        q.before = { createdAt: Number(m[1]), ...(m[2] === undefined ? {} : { id: m[2] }) }
+      }
       return json(res, 200, core.db.queryAssets(q))
     }
     if (path === '/assets/import' && method === 'POST') return await importAsset(core, req, res)

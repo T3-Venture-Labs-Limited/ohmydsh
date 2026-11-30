@@ -5,7 +5,7 @@ import { HttpError } from './routes/http.js'
 const OPS: readonly Operation[] = ['generate', 'edit', 'inpaint', 'upscale', 'animate', 'restyle', 'extend']
 const ASSET = /^[0-9A-Za-z_-]{8,64}$/
 
-export function parseOperationRequest(raw: unknown, origin: 'ui' | 'agent', sessionId?: string): OperationRequest {
+export function parseOperationRequest(raw: unknown, origin: 'ui' | 'agent', sessionId?: string, workspaceRoot?: string): OperationRequest {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) throw new HttpError(400, 'invalid-request', 'Request must be a JSON object')
   const b = raw as Record<string, unknown>
   if (typeof b.op !== 'string' || !(OPS as readonly string[]).includes(b.op)) throw new HttpError(400, 'invalid-request', `op must be one of ${OPS.join(', ')}`)
@@ -42,5 +42,5 @@ export function parseOperationRequest(raw: unknown, origin: 'ui' | 'agent', sess
     }
   }
   const tags = Array.isArray(b.tags) ? b.tags.filter((t): t is string => typeof t === 'string' && t.length > 0 && t.length <= 40).slice(0, 20) : undefined
-  return { op: b.op as Operation, modelId: b.modelId, ...(prompt === undefined ? {} : { prompt }), ...(negativePrompt === undefined ? {} : { negativePrompt }), inputs, params, ...(tags === undefined ? {} : { tags }), origin, ...(sessionId === undefined ? {} : { sessionId }) }
+  return { op: b.op as Operation, modelId: b.modelId, ...(prompt === undefined ? {} : { prompt }), ...(negativePrompt === undefined ? {} : { negativePrompt }), inputs, params, ...(tags === undefined ? {} : { tags }), origin, ...(sessionId === undefined ? {} : { sessionId }), ...(workspaceRoot === undefined ? {} : { workspaceRoot }) }
 }

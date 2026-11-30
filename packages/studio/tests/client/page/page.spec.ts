@@ -22,6 +22,9 @@ const useSessions = ((select: (s: unknown) => unknown) => select(sessions)) as n
 const useWorkspaces = ((select: (s: unknown) => unknown) => select(workspaces)) as never
 const job = (over: Partial<JobView>): JobView => ({ id: 'j1', state: 'running', op: 'generate', modelId: 'grok-sub:grok-imagine', provider: 'grok-sub' as never, createdAt: 1, updatedAt: 2, assetIds: [], origin: 'ui', attempt: 1, ...over })
 
+// The mode views registered by other teams (stage: image/video) would replace the placeholders this spec asserts on: take them out for the shell tests.
+const registered = { ...modeViews }
+
 describe('StudioPage', () => {
   let host: HTMLDivElement
   let root: Root
@@ -30,11 +33,12 @@ describe('StudioPage', () => {
   const q = (sel: string): HTMLElement | null => document.querySelector<HTMLElement>(sel)
 
   beforeEach(() => {
+    for (const k of Object.keys(modeViews)) delete modeViews[k as keyof typeof modeViews]
     installMemoryStorage(); resetStudioStore(); liveStore.set({ jobs: {}, connected: false, loaded: true }); location.hash = ''
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))))
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
   })
-  afterEach(() => { act(() => { root.unmount() }); host.remove(); vi.unstubAllGlobals(); delete modeViews.image })
+  afterEach(() => { act(() => { root.unmount() }); host.remove(); vi.unstubAllGlobals(); for (const k of Object.keys(modeViews)) delete modeViews[k as keyof typeof modeViews]; Object.assign(modeViews, registered) })
 
   it('shows the placeholder for a mode without a view and the registered view once one is mounted in the registry', () => {
     mount()

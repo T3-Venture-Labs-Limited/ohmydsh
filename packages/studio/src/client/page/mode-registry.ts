@@ -10,8 +10,10 @@
 // their own scrolling. A mode without an entry renders the placeholder. Keep heavy views behind `React.lazy` where it helps.
 import type { ComponentType } from 'react'
 import type { Mode, Scope } from './studio-store.js'
+import { ImageView } from '../stage/image/index.js'
+import { VideoView } from '../stage/video/index.js'
 
 export interface ModeViewProps { mode: Mode; scope: Scope }
 export type ModeView = ComponentType<ModeViewProps>
 
-export const modeViews: Partial<Record<Mode, ModeView>> = {}
+export const modeViews: Partial<Record<Mode, ModeView>> = { image: ImageView, video: VideoView }

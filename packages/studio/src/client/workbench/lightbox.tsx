@@ -149,7 +149,6 @@ export function Lightbox({ assetId, siblings, onClose, onNavigate }: { assetId: 
                 {!video && <Button size="sm" icon={<IconFilm size={14} />} onClick={() => { compose({ kind: 'video', op: 'animate', firstFrame: asset.id, ...(asset.prompt === undefined ? {} : { prompt: asset.prompt }) }) }}>{t('animate')}</Button>}
                 {!video && <Button size="sm" icon={<IconSparkle size={14} />} onClick={() => { compose({ kind: 'image', op: 'edit', source: asset.id }) }}>{t('restyle')}</Button>}
                 {!video && asset.width !== undefined && <Button size="sm" icon={<IconSparkle size={14} />} onClick={() => { setMasking(true) }}>{t('inpaint')}</Button>}
-                {!video && asset.width !== undefined && <Button size="sm" icon={<IconSparkle size={14} />} onClick={() => { setMasking(true) }}>{t('inpaint')}</Button>}
                 {video && <Button size="sm" icon={<IconSparkle size={14} />} onClick={() => { compose({ kind: 'video', op: 'restyle', video: asset.id, ...(asset.prompt === undefined ? {} : { prompt: asset.prompt }) }) }}>{t('restyle')}</Button>}
                 {video && <Button size="sm" icon={<IconUpscale size={14} />} onClick={() => { compose({ kind: 'video', op: 'upscale', video: asset.id }) }}>{t('upscale')}</Button>}
                 {video && <Button size="sm" onClick={() => { compose({ kind: 'video', op: 'extend', video: asset.id, ...(asset.prompt === undefined ? {} : { prompt: asset.prompt }) }) }}>{t('extend')}</Button>}

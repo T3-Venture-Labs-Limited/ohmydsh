@@ -25,5 +25,3 @@ export function ago(ms: number, now = Date.now()): string {
   if (seconds < 86_400) return `${String(Math.round(seconds / 3600))} h ago`
   return `${String(Math.round(seconds / 86_400))} d ago`
 }
-export const clip = (text: string, length: number): string => (text.length > length ? `${text.slice(0, length - 1)}…` : text)
-export const modelLabel = (id: string, labels: Readonly<Record<string, string>>): string => labels[id] ?? id.split(':').slice(1).join(':') ?? id

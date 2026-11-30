@@ -11,7 +11,7 @@ import { assetCache } from '../../../src/client/workbench/gallery-data.js'
 import { liveStore, modelsStore } from '../../../src/client/workbench/live.js'
 import type { AssetEdge, AssetRecord } from '../../../src/client/workbench/types.js'
 
-const painted = vi.hoisted(() => ({ cover: 0 }))
+const painted = vi.hoisted(() => ({ cover: 0, seq: 0, children: {} as Record<string, number> }))
 vi.mock('../../../src/client/workbench/mask-canvas.js', async (original) => ({
   ...(await original<typeof import('../../../src/client/workbench/mask-canvas.js')>()),
   applyOp: vi.fn(), replay: vi.fn(), fractionOf: () => painted.cover,
@@ -34,14 +34,15 @@ function stubFetch(): void {
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
     calls.push({ method, path, search: url.search, ...(body === undefined ? {} : { body }) })
     if (path === '/estimate') return ok({ ok: true, configured: true, issues: [], estimateUsd: 0.13 })
-    if (path === '/masks' && method === 'POST') return ok({ asset: rec('mask1', { source: 'derived', tags: ['mask'] }), stats: { width: 1024, height: 768, editedFraction: painted.cover } }, 201)
-    if (path === '/assets/expand') return ok({ image: rec('grown1', { source: 'derived', tags: ['outpaint'], width: 1088, height: 768 }), mask: rec('gmask1', { source: 'derived', tags: ['mask'], width: 1088, height: 768 }), width: 1088, height: 768 }, 201)
+    if (path === '/masks' && method === 'POST') return ok({ asset: rec(painted.seq === 0 ? 'mask1' : `mask${String(painted.seq)}`, { source: 'derived', tags: ['mask'] }), stats: { width: 1024, height: 768, editedFraction: painted.cover } }, 201)
+    if (path === '/assets/expand') { const n = painted.seq === 0 ? '1' : String(painted.seq); return ok({ image: rec(`grown${n}`, { source: 'derived', tags: ['outpaint'], width: 1088, height: 768 }), mask: rec(`gmask${n}`, { source: 'derived', tags: ['mask'], width: 1088, height: 768 }), width: 1088, height: 768 }, 201) }
     if (path === '/assets/import') return ok({ asset: rec('up1', { source: 'import' }) })
     if (path === '/assets') return ok({ items: [rec('recent1', { source: 'import' }), rec('recent2', { source: 'import' })], total: 2 })
     const lin = /^\/assets\/([^/]+)\/lineage$/.exec(path)
     if (lin !== null) return ok(lineage)
     const one = /^\/assets\/([^/]+)$/.exec(path)
-    if (one !== null) return ok({ asset: assetCache.get()[one[1]!] ?? rec(one[1]!), parents: [], children: [] })
+    if (one !== null && method === 'DELETE') return ok({ ok: true })
+    if (one !== null) return ok({ asset: assetCache.get()[one[1]!] ?? rec(one[1]!), parents: [], children: Array.from({ length: painted.children[one[1]!] ?? 0 }, () => edge('x', one[1]!, 'mask')) })
     return ok({})
   }))
 }
@@ -58,7 +59,7 @@ function useInpaintSource(over: Record<string, string | number> = {}): void {
 }
 
 beforeEach(() => {
-  installMemoryStorage(); resetStudioStore(); forgetExpansions(); calls = []; painted.cover = 0
+  installMemoryStorage(); resetStudioStore(); forgetExpansions(); calls = []; painted.cover = 0; painted.seq = 0; painted.children = {}
   lineage = { nodes: [SRC], edges: [] }
   assetCache.set({}); liveStore.set({ jobs: {}, connected: false, loaded: true })
   modelsStore.set({ status: 'ready', models: IMAGE_MODELS, configured: ALL_CONFIGURED })
@@ -185,7 +186,7 @@ describe('edit: palette, shortcuts, mask', () => {
     // while the new mask is being saved, Generate stays locked
     expect(getState().drafts.edit.inputs.some((i) => i.role === 'mask')).toBe(false)
     expect(q('[data-chip="mask"]').textContent).toBe('Mask covers 41%')
-    await flush(450)
+    await flush(700)
     const post = calls.find((c) => c.path === '/masks' && c.method === 'POST')
     expect(post?.search).toBe('?source=src1')
     expect(getState().drafts.edit.inputs).toContainEqual({ role: 'mask', assetId: 'mask1' })
@@ -197,6 +198,34 @@ describe('edit: palette, shortcuts, mask', () => {
     await flush(20)
     expect(getState().drafts.edit.inputs.some((i) => i.role === 'mask')).toBe(false)
     expect(send().disabled).toBe(true)
+  })
+
+  it('a superseded unsaved mask is discarded; one something was made from is kept; clearing discards the pending one', async () => {
+    useInpaintSource()
+    mount(h(EditView, scope())); await flush(20)
+    const deletes = (): string[] => calls.filter((c) => c.method === 'DELETE').map((c) => c.path)
+    painted.cover = 0.3; painted.seq = 1; paint(); await flush(700)
+    expect(getState().drafts.edit.inputs).toContainEqual({ role: 'mask', assetId: 'mask1' })
+    expect(deletes()).toEqual([])
+    painted.seq = 2; paint(); await flush(700)
+    expect(getState().drafts.edit.inputs).toContainEqual({ role: 'mask', assetId: 'mask2' })
+    expect(deletes()).toEqual(['/assets/mask1'])
+    painted.children['mask2'] = 1 // a result was made from it: never discarded
+    painted.seq = 3; paint(); await flush(700)
+    expect(deletes()).toEqual(['/assets/mask1'])
+    painted.children['mask3'] = 0
+    painted.cover = 0
+    click(q('[data-action="clear"]')); await flush(60)
+    expect(deletes()).toEqual(['/assets/mask1', '/assets/mask3'])
+  })
+
+  it('does not discard anything while a job is running', async () => {
+    useInpaintSource()
+    mount(h(EditView, scope())); await flush(20)
+    painted.cover = 0.3; painted.seq = 1; paint(); await flush(700)
+    liveStore.set({ jobs: { j1: { id: 'j1', state: 'running', op: 'inpaint', modelId: 'm', provider: 'openai', createdAt: 1, updatedAt: 1, assetIds: [], origin: 'ui', attempt: 1 } as never }, connected: false, loaded: true })
+    painted.seq = 2; paint(); await flush(700)
+    expect(calls.some((c) => c.method === 'DELETE')).toBe(false)
   })
 
   it('shows the brush size from the prompt contract and Show / Hide mask toggles the overlay', async () => {
@@ -222,7 +251,7 @@ describe('edit: expand', () => {
     expect(q('[data-side="right"] .svm-handle-v').textContent).toBe('+72 px')
     expect(q('[data-chip="canvas"]').textContent).toBe('Canvas 1096 × 768')
     expect(calls.some((c) => c.path === '/assets/expand')).toBe(false) // debounced
-    await flush(650)
+    await flush(800)
     const expand = calls.find((c) => c.path === '/assets/expand')
     expect(expand?.body).toEqual({ assetId: 'src1', top: 0, right: 72, bottom: 0, left: 0 })
     const inputs = getState().drafts.edit.inputs
@@ -230,8 +259,12 @@ describe('edit: expand', () => {
     expect(inputs).toContainEqual({ role: 'mask', assetId: 'gmask1' })
     await flush(40)
     expect(send().disabled).toBe(false)
+    // growing again supersedes the first grown pair, which nothing was made from: it is discarded
+    painted.seq = 2
+    key(right, 'ArrowRight', { shiftKey: true }); await flush(800)
+    expect(calls.filter((c) => c.method === 'DELETE').map((c) => c.path).sort()).toEqual(['/assets/gmask1', '/assets/grown1'])
     // the view still works on the original picture
-    expect(q('[data-side="right"]').getAttribute('aria-valuenow')).toBe('72')
+    expect(q('[data-side="right"]').getAttribute('aria-valuenow')).toBe('136')
 
     act(() => { updateDraft('edit', { params: { ...getState().drafts.edit.params, edit_mode: 'inpaint' } }) })
     await flush(20)
@@ -245,7 +278,7 @@ describe('edit: expand', () => {
     key(top, 'ArrowUp', { shiftKey: true })
     key(top, 'Home')
     expect(top.getAttribute('aria-valuenow')).toBe('0')
-    await flush(650)
+    await flush(800)
     expect(calls.some((c) => c.path === '/assets/expand')).toBe(false)
     expect(q('[data-chip="expand-note"]').textContent).toBe('Drag a handle to grow the canvas.')
   })

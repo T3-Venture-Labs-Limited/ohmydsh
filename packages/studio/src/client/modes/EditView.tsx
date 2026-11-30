@@ -20,7 +20,7 @@ import { ts } from '../stage/i18n.js'
 import { MetaLine } from '../stage/MetaLine.js'
 import { RecentRail, useStageStyles } from '../stage/index.js'
 import { toast } from '../stage/toast.js'
-import { setMaskInput, setSourceInput, useModeSource, useStageVersions } from './data.js'
+import { discardUnused, setMaskInput, setSourceInput, useModeSource, useStageVersions } from './data.js'
 import { DropZone } from './DropZone.js'
 import { ExpandFrame } from './ExpandFrame.js'
 import { isPadded, NO_PAD, padProblem, type Pad } from './expand.js'
@@ -105,12 +105,21 @@ function EditWorkspace({ scope, sourceId, source }: { scope: ModeViewProps['scop
   const paintable = palette && !busy && editMode === 'inpaint'
 
   /* ---- mask → the `mask` input ---- */
+  // Masks and grown canvases saved during this edit session and not used yet: superseded ones are discarded (see discardUnused).
+  const pendingMasks = useRef<string[]>([])
+  const pendingExpand = useRef<string[]>([])
+  const settle = (pending: { current: string[] }, keep: readonly string[]): void => {
+    const gone = pending.current.filter((id) => !keep.includes(id))
+    pending.current = [...keep]
+    void discardUnused(gone)
+  }
+  useEffect(() => () => { settle(pendingMasks, []); settle(pendingExpand, []) }, [originId]) // eslint-disable-line react-hooks/exhaustive-deps
   const maskSeq = useRef(0)
   useEffect(() => {
     const seq = ++maskSeq.current
     if (editMode !== 'inpaint' || painter === undefined || !editable) { setMaskInput('edit', undefined); setMaskState('idle'); return }
-    if (painter.empty) { setMaskInput('edit', undefined); setMaskState('empty'); return }
-    if (maskWarning(painter.fraction) === 'full') { setMaskInput('edit', undefined); setMaskState('full'); return }
+    if (painter.empty) { setMaskInput('edit', undefined); setMaskState('empty'); settle(pendingMasks, []); return }
+    if (maskWarning(painter.fraction) === 'full') { setMaskInput('edit', undefined); setMaskState('full'); settle(pendingMasks, []); return }
     setMaskInput('edit', undefined) // the old mask no longer matches: Generate stays locked until the new one is saved
     setMaskState('saving')
     const timer = setTimeout(() => {
@@ -121,11 +130,12 @@ function EditWorkspace({ scope, sourceId, source }: { scope: ModeViewProps['scop
           if (seq !== maskSeq.current) return
           cacheAssets([saved.asset])
           const warning = maskWarning(saved.stats.editedFraction)
-          if (warning !== undefined) { setMaskState(warning === 'empty' ? 'empty' : 'full'); return }
+          if (warning !== undefined) { settle(pendingMasks, []); void discardUnused([saved.asset.id]); setMaskState(warning === 'empty' ? 'empty' : 'full'); return }
+          settle(pendingMasks, [saved.asset.id])
           setMaskInput('edit', saved.asset.id); setMaskState('ready')
         } catch { if (seq === maskSeq.current) setMaskState('error') }
       })()
-    }, 350)
+    }, 600)
     return () => { clearTimeout(timer) }
   }, [editMode, painter, tick, editable, originId])
 
@@ -137,7 +147,7 @@ function EditWorkspace({ scope, sourceId, source }: { scope: ModeViewProps['scop
     const current = getState().drafts.edit.inputs.find((i) => i.role === 'source')?.assetId
     const restore = (): void => { if (current !== undefined && current !== originId && originAsset !== undefined) setSourceInput('edit', originAsset, { keepStage: true }) }
     if (!expandActive || originAsset === undefined || w === undefined || h === undefined) { restore(); if (!expandActive) setExpandState('idle'); return }
-    if (!isPadded(pad) || padProblem(pad, w, h) !== undefined) { restore(); setMaskInput('edit', undefined); setExpandState('idle'); return }
+    if (!isPadded(pad) || padProblem(pad, w, h) !== undefined) { restore(); setMaskInput('edit', undefined); setExpandState('idle'); settle(pendingExpand, []); return }
     setMaskInput('edit', undefined)
     setExpandState('preparing')
     const timer = setTimeout(() => {
@@ -146,13 +156,14 @@ function EditWorkspace({ scope, sourceId, source }: { scope: ModeViewProps['scop
           const made = await api.expand({ assetId: originId, ...pad })
           if (seq !== expandSeq.current) return
           cacheAssets([made.image, made.mask])
+          settle(pendingExpand, [made.image.id, made.mask.id])
           expandOrigins.set(made.image.id, originId)
           setSourceInput('edit', made.image, { keepStage: true })
           setMaskInput('edit', made.mask.id)
           setExpandState('ready')
         } catch { if (seq === expandSeq.current) setExpandState('error') }
       })()
-    }, 500)
+    }, 700)
     return () => { clearTimeout(timer) }
   }, [expandActive, pad, originId, originAsset, w, h])
 

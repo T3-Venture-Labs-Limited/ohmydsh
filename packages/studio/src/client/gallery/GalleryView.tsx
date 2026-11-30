@@ -18,6 +18,7 @@ import { ConfirmDialog, FilterDialog, NameDialog } from './Dialogs.js'
 import { DetailView } from './DetailView.js'
 import { FilterBar, type ModelOption } from './FilterBar.js'
 import { effectiveScope, filtersToQuery, hasNarrowing, patchGallery, scopeSegmentCounts, type ExtraFilters } from './filters.js'
+import { setShowHelpers, useShowHelpers } from './helpers.js'
 import { HyperFramesDialog } from './HyperFramesDialog.js'
 import { gt } from './i18n.js'
 import { AgentImportDialog, LegacyImportDialog, SpendDialog, errorText } from './ImportDialogs.js'
@@ -65,11 +66,12 @@ export function GalleryView({ scope }: ModeViewProps): ReactElement {
     ...(local.noSession ? { noSession: true } : {}), ...(local.pin === undefined ? {} : { pinWorkspace: local.pin }),
   }), [local])
   const query = useMemo(() => filtersToQuery(filters, scope, extra), [filters, scope, extra])
-  const list = useGalleryList(query)
+  const showHelpers = useShowHelpers(local.tag)
+  const list = useGalleryList(query, true, !showHelpers)
   const scopes = useScopes(scope.sessionId ?? '')
   const counts = useMemo(() => scopeSegmentCounts(scopes, scope), [scopes, scope])
   const ids = useMemo(() => list.items.map((i) => i.id), [list.items])
-  const resetKey = JSON.stringify(query)
+  const resetKey = JSON.stringify([query, showHelpers])
 
   rememberModels(list.items)
   const modelOptions: ModelOption[] = useMemo(() => {
@@ -236,6 +238,8 @@ export function GalleryView({ scope }: ModeViewProps): ReactElement {
           collectionName={meta.collections.find((c) => c.id === local.collection)?.name}
           models={modelOptions}
           selecting={selecting}
+          showHelpers={showHelpers}
+          onToggleHelpers={() => { setShowHelpers(!showHelpers) }}
           stats={meta.stats}
           onFilters={patchGallery}
           onExtra={onExtra}

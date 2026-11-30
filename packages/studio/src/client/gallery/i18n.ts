@@ -11,7 +11,7 @@ export const en = {
   favourites: 'Favourites', model: 'Model', anyModel: 'Any model', modelsHere: 'In this gallery', modelsAll: 'All models', modelSearch: 'Search models…',
   sort: 'Sort', sortNewest: 'Newest', sortOldest: 'Oldest', sortLabel: 'Sort order',
   tileSize: 'Tile size', smaller: 'Smaller tiles', larger: 'Larger tiles',
-  more: 'More', select: 'Select items', selectOn: 'Selecting', noSessionOnly: 'Only items without a session', filterByTag: 'Filter by tag…', filterByCollection: 'Filter by collection…',
+  more: 'More', select: 'Select items', selectOn: 'Selecting', noSessionOnly: 'Only items without a session', showHelpers: 'Show helper images', showHelpersHint: 'Masks and grown canvases made by Edit', filterByTag: 'Filter by tag…', filterByCollection: 'Filter by collection…',
   importFiles: 'Import files…', importAgent: 'Import agent images and videos…', importLegacy: 'Import from Image Studio…', spend: 'Spend…', stored: '{size} stored',
   pinnedWorkspace: 'Workspace: {name}', removeFilter: 'Remove filter', tagChip: 'Tag: {name}', collectionChip: 'Collection: {name}', noSessionChip: 'No session',
   tagFilterTitle: 'Filter by tag', collectionFilterTitle: 'Filter by collection', anyTag: 'Any tag', anyCollection: 'Any collection', apply: 'Apply',

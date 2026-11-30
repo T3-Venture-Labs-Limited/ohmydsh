@@ -32,6 +32,12 @@ describe('pure list reducers', () => {
     expect(applyLive(slice, { ...items[1]!, favorite: false }, { sort: 'newest', favorite: true }).items).toHaveLength(4)
     expect(applyLive(slice, { ...items[1]!, deletedAt: 1 }, { sort: 'newest' }).items).toHaveLength(4)
   })
+  it('applyLive keeps a pushed mask out of the list while helpers are hidden, and lists it otherwise', () => {
+    const slice = { items: items.slice(), total: 5 }
+    const mask = { ...items[0]!, id: 'm1', createdAt: items[0]!.createdAt + 5000, tags: ['mask'] }
+    expect(applyLive(slice, mask, { sort: 'newest' }, true)).toBe(slice)
+    expect(applyLive(slice, mask, { sort: 'newest' }, false).items[0]!.id).toBe('m1')
+  })
   it('live matching follows the scope filters (session, workspace, noSession)', () => {
     const a = { ...items[0]!, sessionId: 's1', workspaceRoot: '/w/myah' }
     expect(matches(a, { session: 's1' })).toBe(true)
@@ -47,8 +53,8 @@ describe('useGalleryList: cursor paging', () => {
   let host: HTMLDivElement
   let root: Root
   let last: GalleryList
-  const Probe = ({ query }: { query: Parameters<typeof useGalleryList>[0] }): ReactElement | null => { last = useGalleryList(query); return null }
-  const render = async (query: Parameters<typeof useGalleryList>[0]): Promise<void> => { await act(async () => { root.render(h(Probe, { query })); await settle() }) }
+  const Probe = ({ query, hide }: { query: Parameters<typeof useGalleryList>[0]; hide?: boolean }): ReactElement | null => { last = useGalleryList(query, true, hide === true); return null }
+  const render = async (query: Parameters<typeof useGalleryList>[0], hide = false): Promise<void> => { await act(async () => { root.render(h(Probe, { query, hide })); await settle() }) }
   const settle = async (): Promise<void> => { for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r, 0)) }
   const run = async (fn: () => void): Promise<void> => { await act(async () => { fn(); await settle() }) }
   beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); liveStore.set({ jobs: {}, connected: false, loaded: true }) })
@@ -69,6 +75,15 @@ describe('useGalleryList: cursor paging', () => {
     await run(() => { last.more() })
     expect(fake.assetsCalls.length).toBe(before)
     expect(new Set(last.items.map((i) => i.id)).size).toBe(150)
+  })
+
+  it('helper images (mask / outpaint tags) are left out and counted out of the total until they are asked for', async () => {
+    installHost(makeAssets(30, (i) => ({ tags: i % 5 === 0 ? ['mask'] : i % 7 === 0 ? ['outpaint'] : [] })))
+    await render({ sort: 'newest' }, true)
+    expect(last.items.every((i) => !i.tags.includes('mask') && !i.tags.includes('outpaint'))).toBe(true)
+    expect(last.items).toHaveLength(20); expect(last.total).toBe(20)
+    await render({ sort: 'newest' }, false)
+    expect(last.items).toHaveLength(30); expect(last.total).toBe(30)
   })
 
   it('a new query resets the list; a pushed asset that matches lands first, one that does not is ignored', async () => {

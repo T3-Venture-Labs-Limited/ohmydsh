@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../workbench/api.js'
 import { assetCache, cacheAssets } from '../workbench/gallery-data.js'
-import { onAsset } from '../workbench/live.js'
+import { liveStore, onAsset } from '../workbench/live.js'
 import { useStore } from '../workbench/store.js'
-import type { AssetRecord } from '../workbench/types.js'
+import { isActive, type AssetRecord } from '../workbench/types.js'
 import { getState, setStage, updateDraft, useStudio, type InputRole, type ModeDraft } from '../page/studio-store.js'
 import { isResultFor } from '../stage/batch.js'
 import { useBatch, type StageBatch } from '../stage/data.js'
@@ -125,4 +125,19 @@ export function useStageVersions(mode: SourceMode, originId: string | undefined,
   const own = all.find((a) => a.id === originId)
   const shown = all.find((a) => a.id === picked) ?? (fallback === 'latest' ? latest ?? list.root : own ?? list.root)
   return { ...list, batch, shownId: shown?.id, shown, pick: setPicked }
+}
+
+/**
+ * Edit stores each saved mask / grown canvas as an asset the moment it exists. While one edit session is open the earlier ones are
+ * superseded, so they are soft-deleted again (hidden at once, purged by the host after 30 days) unless something was made from them.
+ * Nothing is discarded while a job runs (its inputs may not have a result yet). Failures are ignored: an orphan is only clutter.
+ */
+export async function discardUnused(ids: readonly string[]): Promise<void> {
+  if (ids.length === 0 || Object.values(liveStore.get().jobs).some((job) => isActive(job.state))) return
+  for (const id of ids) {
+    try {
+      const { children } = await api.asset(id)
+      if (children.length === 0) await api.deleteAsset(id)
+    } catch { /* keep it */ }
+  }
 }

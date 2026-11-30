@@ -10,6 +10,7 @@ import { clearDetailCache } from '../../../src/client/gallery/DetailView.js'
 import { resetSeenModels } from '../../../src/client/gallery/data.js'
 import { closeDetail, getState, openDetail, resetStudioStore, setBridgeSession, type Scope } from '../../../src/client/page/studio-store.js'
 import { studioBus } from '../../../src/client/studio-bus.js'
+import { setShowHelpers } from '../../../src/client/gallery/helpers.js'
 import { assetCache } from '../../../src/client/workbench/gallery-data.js'
 import { liveStore } from '../../../src/client/workbench/live.js'
 import { installHost, installLayout, makeAssets, type FakeHost } from './helpers.js'
@@ -264,6 +265,33 @@ describe('GalleryView', () => {
       await run(() => { click([...q('[data-gallery-actions]')!.querySelectorAll('button')].find((b) => b.textContent === 'Reuse settings')) })
       expect(getState().mode).toBe('image'); expect(getState().drafts.image.prompt).toBe('a fawn'); expect(getState().detail).toBeUndefined()
     })
+  })
+})
+
+describe('GalleryView helper images', () => {
+  let host: HTMLDivElement
+  let root: Root
+  let restoreLayout: () => void
+  beforeEach(() => {
+    installMemoryStorage(); resetStudioStore(); clearDetailCache(); resetSeenModels(); setShowHelpers(false)
+    assetCache.set({}); localFilters.set({ tag: '', collection: '', noSession: false, pin: undefined })
+    liveStore.set({ jobs: {}, connected: false, loaded: true })
+    restoreLayout = installLayout(1000, 800)
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
+  })
+  afterEach(() => { act(() => { root.unmount() }); host.remove(); restoreLayout(); vi.unstubAllGlobals(); document.head.querySelectorAll('style').forEach((s) => s.remove()) })
+
+  it('hides mask / outpaint assets by default; the ⋯ menu "Show helper images" lists them and the choice persists', async () => {
+    installHost(makeAssets(10, (i) => ({ tags: i < 3 ? ['mask'] : [] })))
+    await act(async () => { root.render(h(GalleryView, { mode: 'gallery', scope: getState().scope })); await settle() })
+    expect(document.querySelectorAll('.svgal-t')).toHaveLength(7)
+    await act(async () => { (document.querySelector('[data-gallery-more]') as HTMLElement).click(); await settle() })
+    const row = [...document.querySelectorAll<HTMLElement>('[role=menuitemcheckbox]')].find((n) => n.textContent?.includes('Show helper images'))!
+    expect(row.getAttribute('aria-checked')).toBe('false')
+    await act(async () => { row.click(); await settle() })
+    expect(document.querySelectorAll('.svgal-t')).toHaveLength(10)
+    expect(localStorage.getItem('dsh-studio.v2.helpers')).toBe('1')
+    setShowHelpers(false)
   })
 })
 void closeDetail

@@ -20,6 +20,9 @@ export interface FilterBarProps {
   collectionName?: string | undefined
   models: readonly ModelOption[]
   selecting: boolean
+  /** Masks and grown canvases from Edit are listed. */
+  showHelpers: boolean
+  onToggleHelpers: () => void
   stats: { count: number; bytes: number } | undefined
   onFilters: (patch: GalleryPatch) => void
   onExtra: (patch: Partial<ExtraFilters> | 'clear-pin') => void
@@ -34,7 +37,7 @@ const whyText = (kind: 'session' | 'workspace', why: string | undefined): string
 }
 
 export const FilterBar = forwardRef<HTMLInputElement, FilterBarProps>(function FilterBar(props, searchRef) {
-  const { filters, scope, counts, extra, collectionName, models, selecting, stats, onFilters, onExtra, onToggleSelect, onMenu } = props
+  const { filters, scope, counts, extra, collectionName, models, selecting, showHelpers, onToggleHelpers, stats, onFilters, onExtra, onToggleSelect, onMenu } = props
   const availability = scopeAvailability(scope)
   const shown: ScopeKind = effectiveScope(filters.scope, scope)
 
@@ -61,6 +64,7 @@ export const FilterBar = forwardRef<HTMLInputElement, FilterBarProps>(function F
 
   const menuItems: MenuEntry[] = [
     { id: 'select', label: gt('select'), kind: 'checkbox', checked: selecting },
+    { id: 'helpers', label: gt('showHelpers'), description: gt('showHelpersHint'), kind: 'checkbox', checked: showHelpers },
     { id: 'nosession', label: gt('noSessionOnly'), kind: 'checkbox', checked: extra.noSession === true, disabled: shown !== 'all' || extra.pinWorkspace !== undefined },
     { type: 'separator', id: 's1' },
     { id: 'tag', label: gt('filterByTag') },
@@ -74,6 +78,7 @@ export const FilterBar = forwardRef<HTMLInputElement, FilterBarProps>(function F
   ]
   const onMenuSelect = (id: string): void => {
     if (id === 'select') onToggleSelect()
+    else if (id === 'helpers') onToggleHelpers()
     else if (id === 'nosession') onExtra({ noSession: extra.noSession !== true })
     else onMenu(id as Parameters<FilterBarProps['onMenu']>[0])
   }

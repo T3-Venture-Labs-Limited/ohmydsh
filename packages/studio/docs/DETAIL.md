@@ -67,7 +67,7 @@ Keys are stored with DSH credentials (never in plain settings). Each can also co
 | OpenRouter | `OPENROUTER_API_KEY` | One account for many image and video models (Veo, Kling, Seedance, Wan, FLUX, GPT Image, Nano Banana) | openrouter.ai/keys |
 | Replicate | `REPLICATE_API_TOKEN` | Inpainting models, image and video upscalers, video edit and extend | replicate.com/account/api-tokens |
 | Google Gemini | `GEMINI_API_KEY` | Nano Banana images and Gemini Omni video straight from Google | aistudio.google.com/apikey |
-| Grok subscription | sign in | Images included in your subscription | Settings card |
+| Grok subscription | sign in (or reuse your Grok login from Settings > Subscriptions) | Images included in your subscription | Settings card |
 | Google subscription | sign in | Images included in your subscription | Settings card |
 | OpenAI, OpenAI-compatible relays, xAI | key + base URL | Your own endpoints, several named channels | Settings card |
 | ComfyUI | workflow | Your local workflows (import an API-format JSON) | Settings card |

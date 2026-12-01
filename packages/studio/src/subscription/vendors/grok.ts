@@ -11,6 +11,8 @@ import type { SubscriptionBlob } from '../blob.js'
 
 const GROK_AUTH = 'https://auth.x.ai/oauth2/authorize'
 const GROK_TOKEN = 'https://auth.x.ai/oauth2/token'
+/** Default token endpoint (also the fallback for a shared login without one). */
+export const GROK_TOKEN_URL = GROK_TOKEN
 const GROK_SCOPE = 'openid profile email offline_access grok-cli:access api:access conversations:read conversations:write'
 
 /** Where the Grok subscription image request goes. */

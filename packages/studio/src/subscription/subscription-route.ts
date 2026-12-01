@@ -70,11 +70,11 @@ async function serveLogin(req: IncomingMessage, res: ServerResponse, manager: Su
 async function serveStatus(req: IncomingMessage, res: ServerResponse, manager: SubscriptionManager): Promise<void> {
   if (!sameOrigin(req)) return jsonError(res, 403, 'origin-rejected')
   if (req.method !== 'POST') return jsonError(res, 405, 'method-not-allowed')
-  const statuses: Record<string, { state: string; email?: string }> = {}
+  const statuses: Record<string, { state: string; email?: string; source?: string }> = {}
   for (const provider of SUBSCRIPTION_PROVIDERS satisfies ReadonlyArray<SubscriptionProvider>) {
     const status = await manager.loginStatus(vendorOfProvider(provider))
     statuses[provider] = status.state === 'logged-in'
-      ? { state: status.state, email: status.email }
+      ? { state: status.state, email: status.email, source: status.source }
       : { state: status.state }
   }
   json(res, 200, { ok: true, statuses })

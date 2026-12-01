@@ -4,7 +4,7 @@ A personal image and video studio for [DeepSeek Harness](https://github.com/deep
 inpaint, outpaint, upscale and animate, with a searchable library that remembers where every result came from.
 Hard fork of [`shanliuling/dsh-image-gen`](https://github.com/shanliuling/dsh-image-gen) (Apache-2.0); see [NOTICE](NOTICE).
 
-Status: **0.2.0**. Everything below is implemented and tested; what has only been tested against recorded responses (no live
+Status: **0.2.1**. Everything below is implemented and tested; what has only been tested against recorded responses (no live
 key was available) is listed under [Verification status](#verification-status).
 
 ![Studio's Image mode: a finished batch, the recent rail on the right and the prompt box underneath](docs/images/studio-image-result.webp)

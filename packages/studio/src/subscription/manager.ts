@@ -20,6 +20,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import { createPkce, type Pkce } from './oauth.js'
 import { startLoopback } from './loopback.js'
 import { parseBlob, serializeBlob, type SubscriptionBlob } from './blob.js'
+import { SharedGrok, type SharedGrokOptions } from './shared-grok.js'
 import {
   GROK_IMAGE_EDIT_URL,
   GROK_IMAGE_MODEL,
@@ -78,9 +79,16 @@ export const SUBSCRIPTION_SIZES = ['1024x1024', '1024x1536', '1536x1024', 'auto'
  */
 export const SUBSCRIPTION_MAX_REFERENCE_IMAGES = 5
 
+/**
+ * Where a logged-in account comes from: 'subscriptions' is the Grok login of
+ * the Subscriptions plugin (shared, read and refreshed cooperatively), 'own'
+ * is the one Studio keeps in DSH Credentials.
+ */
+export type SubscriptionSource = 'subscriptions' | 'own'
+
 /** Login status the settings card renders as a badge. */
 export type SubscriptionLoginStatus =
-  | { state: 'logged-in'; email: string }
+  | { state: 'logged-in'; email: string; source: SubscriptionSource }
   | { state: 'logged-out' }
   | { state: 'unknown' }
 
@@ -109,7 +117,12 @@ export class SubscriptionManager {
   /** Antigravity needs a per-account project id on every generation call. */
   private readonly projectCache = new Map<string, AntigravityProjectContext>()
 
-  constructor(private readonly ctx: Context) {}
+  /** The Subscriptions plugin's Grok login, preferred over Studio's own blob. */
+  private readonly shared: SharedGrok
+
+  constructor(private readonly ctx: Context, options: SharedGrokOptions = {}) {
+    this.shared = new SharedGrok(options)
+  }
 
   /** Read a vendor's stored blob, or undefined when signed out. */
   async readBlob(vendor: SubscriptionVendor): Promise<SubscriptionBlob | undefined> {
@@ -125,9 +138,13 @@ export class SubscriptionManager {
 
   /** Login status for the settings card; never throws. */
   async loginStatus(vendor: SubscriptionVendor): Promise<SubscriptionLoginStatus> {
+    if (vendor === 'grok') {
+      const shared = await this.shared.peek().catch(() => undefined)
+      if (shared !== undefined) return { state: 'logged-in', email: shared.email, source: 'subscriptions' }
+    }
     const blob = await this.readBlob(vendor)
     if (blob === undefined) return { state: 'logged-out' }
-    return { state: 'logged-in', email: blob.email }
+    return { state: 'logged-in', email: blob.email, source: 'own' }
   }
 
   /**
@@ -181,6 +198,12 @@ export class SubscriptionManager {
    * per vendor so concurrent generate calls share one refresh.
    */
   async ensureFresh(vendor: SubscriptionVendor): Promise<SubscriptionBlob> {
+    // Grok: the Subscriptions plugin's login wins whenever it has one. A broken
+    // or missing store reads as "no shared login" and falls through to ours.
+    if (vendor === 'grok') {
+      const shared = await this.shared.sharedGrokSession()
+      if (shared !== undefined) return shared
+    }
     const blob = await this.readBlob(vendor)
     if (blob === undefined) throw notLoggedInError(vendor)
     if (blob.refreshToken.length === 0) return blob
@@ -189,7 +212,13 @@ export class SubscriptionManager {
     const inflight = this.refreshLocks.get(vendor)
     if (inflight !== undefined) return inflight
     const refresh = (async () => {
-      const next = vendor === 'antigravity' ? await antigravityRefresh(blob) : await grokRefresh(blob)
+      let next: SubscriptionBlob
+      try {
+        next = vendor === 'antigravity' ? await antigravityRefresh(blob) : await grokRefresh(blob)
+      } catch (error) {
+        if (vendor === 'grok' && /invalid_grant/.test(error instanceof Error ? error.message : String(error))) throw new Error(GROK_OWN_EXPIRED_MESSAGE)
+        throw error
+      }
       const merged: SubscriptionBlob = {
         ...next,
         refreshToken: next.refreshToken.length > 0 ? next.refreshToken : blob.refreshToken,
@@ -357,6 +386,9 @@ function extractErrorMessage(payload: unknown): string | undefined {
   if (typeof row.code === 'string') return row.code
   return undefined
 }
+
+/** An own Grok blob whose refresh token died (usually rotated away by another program). */
+export const GROK_OWN_EXPIRED_MESSAGE = 'Grok login expired: sign in again (Studio settings) or sign in to Grok in Settings > Subscriptions to share that login'
 
 function notLoggedInError(vendor: SubscriptionVendor): Error {
   const display = providerNameOf(vendor)

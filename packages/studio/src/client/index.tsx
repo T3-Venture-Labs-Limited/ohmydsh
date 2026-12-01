@@ -357,6 +357,9 @@ interface ProbeOutcome {
 }
 
 /** Credential badge states a provider row can render. */
+/** Login state of one subscription provider; `source` says where a logged-in account lives. */
+interface SubStatus { state: 'logged-in' | 'logged-out' | 'unknown'; email?: string; source?: 'subscriptions' | 'own' }
+
 type KeyStatus = 'checking' | 'configured' | 'missing' | 'unknown' | 'unavailable'
 
 /** Per-provider editable form state; every provider row saves independently. */
@@ -552,7 +555,7 @@ export function ImageGenerationSettingsCard(props: SettingsCardProps) {
   // Bumped by host credential events so every badge re-checks without remounting.
   const [keyTick, setKeyTick] = useState(0)
   // Subscription login state per provider, read from the host login-status route.
-  const [subStatus, setSubStatus] = useState<Record<SubscriptionProvider, { state: 'logged-in' | 'logged-out' | 'unknown'; email?: string }>>(
+  const [subStatus, setSubStatus] = useState<Record<SubscriptionProvider, SubStatus>>(
     () => ({ 'grok-sub': { state: 'unknown' }, 'google-sub': { state: 'unknown' } }),
   )
   const [subTick, setSubTick] = useState(0)
@@ -594,12 +597,12 @@ export function ImageGenerationSettingsCard(props: SettingsCardProps) {
       try {
         const response = await fetch(SUBSCRIPTION_STATUS_ROUTE, { method: 'POST', cache: 'no-store' })
         if (!response.ok) return
-        const payload = await response.json() as { statuses?: Record<string, { state?: string; email?: string }> }
+        const payload = await response.json() as { statuses?: Record<string, { state?: string; email?: string; source?: string }> }
         if (!active || payload.statuses === undefined) return
-        const next: Record<SubscriptionProvider, { state: 'logged-in' | 'logged-out' | 'unknown'; email?: string }> = { 'grok-sub': { state: 'unknown' }, 'google-sub': { state: 'unknown' } }
+        const next: Record<SubscriptionProvider, SubStatus> = { 'grok-sub': { state: 'unknown' }, 'google-sub': { state: 'unknown' } }
         for (const provider of SUBSCRIPTION_PROVIDERS) {
           const row = payload.statuses[provider]
-          if (row?.state === 'logged-in') next[provider] = { state: 'logged-in', ...(typeof row.email === 'string' ? { email: row.email } : {}) }
+          if (row?.state === 'logged-in') next[provider] = { state: 'logged-in', source: row.source === 'subscriptions' ? 'subscriptions' : 'own', ...(typeof row.email === 'string' ? { email: row.email } : {}) }
           else if (row?.state === 'logged-out') next[provider] = { state: 'logged-out' }
         }
         setSubStatus(next)
@@ -1466,13 +1469,15 @@ export function ImageGenerationSettingsCard(props: SettingsCardProps) {
           <div className="dsh-st-field">
             <span className="dsh-st-label">{t('subAccountLabel')}</span>
             <p className="dsh-st-hint">{status.state === 'logged-in'
-              ? t('subAccountEmail', { email: status.email ?? '' })
+              ? (status.source === 'subscriptions' ? t('subSharedAccount', { email: status.email ?? '' }) : t('subAccountEmail', { email: status.email ?? '' }))
               : status.state === 'logged-out' ? t('subAccountNone') : t('subBadgeUnknown')}</p>
-            <span className="dsh-st-row-buttons">
+            {status.state === 'logged-in' && status.source === 'subscriptions' ? <p className="dsh-st-hint" role="note">{t('subSharedHint')}</p> : null}
+            {/* A login shared from Subscriptions is managed there: no own sign-in or sign-out, so Studio never touches that file. */}
+            {status.state === 'logged-in' && status.source === 'subscriptions' ? null : <span className="dsh-st-row-buttons">
               {status.state === 'logged-in'
                 ? <button type="button" className="dsh-st-btn-secondary" disabled={busy !== undefined} onClick={() => { void subscriptionLogout(provider) }}>{busy === 'logout' ? t('subLoggingOut') : t('subLogout')}</button>
                 : <button type="button" className="dsh-st-save" disabled={busy !== undefined} onClick={() => { void subscriptionLogin(provider); setSubTick(tick => tick + 1) }}>{busy === 'login' ? t('subLoggingIn') : t('subLogin')}</button>}
-            </span>
+            </span>}
           </div>
           <label className="dsh-st-field">
             <span className="dsh-st-label">{t('subModelLabel')}</span>

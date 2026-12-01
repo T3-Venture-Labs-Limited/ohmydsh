@@ -30,6 +30,8 @@ export const DICT = {
     subAccountLabel: 'Account',
     subAccountEmail: 'Signed in: {email}',
     subAccountNone: 'Not signed in',
+    subSharedAccount: 'Using your Grok login from Subscriptions: {email}',
+    subSharedHint: 'Sign in or out of Grok in Settings > Subscriptions; Studio shares that login so the two never cut each other off.',
     subLogin: 'Sign in',
     subLoggingIn: 'Signing in…',
     subLogout: 'Sign out',

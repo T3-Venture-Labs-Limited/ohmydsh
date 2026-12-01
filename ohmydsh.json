@@ -29,7 +29,7 @@
       "dsh-sentinel": "0.15.0",
       "dsh-notify-me": "1.28.5",
       "@t3labs/ohmydsh-agent-browser": "0.2.9",
-      "@t3labs/ohmydsh-studio": "0.2.0",
+      "@t3labs/ohmydsh-studio": "0.2.1",
       "@t3labs/ohmydsh-pwa": "0.3.2",
       "@t3labs/ohmydsh-brand": "0.1.0",
       "@t3labs/ohmydsh-browser-takeover": "0.1.1",

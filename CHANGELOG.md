@@ -3,6 +3,10 @@
 Each release is one version of [`ohmydsh.json`](ohmydsh.json): the tested set of DeepSeek Harness, our plugins and the
 community plugins. Add a section here before tagging; the text under the version heading becomes the GitHub Release notes.
 
+## Unreleased
+
+- Studio (`@t3labs/ohmydsh-studio` 0.2.1): Studio's Grok subscription now uses the Grok login you already have in Settings > Subscriptions instead of keeping a second one. Two separate logins for the same Grok account cut each other off (every refresh invalidates the other copy), which is why Grok image jobs kept failing with "Invalid or unknown refresh token" while Grok chat worked. Studio now reads that login, refreshes it only when it is nearly out, and writes the new token back without touching the rest of the file; its settings card says "Using your Grok login from Subscriptions" and hides its own sign-in. Without a Subscriptions Grok login, Studio's own sign-in works as before, and an expired own login now says what to do instead of showing the raw token error.
+
 ## 0.1.17
 
 This release also carries the plugin updates of 0.1.16, which was tagged but never published (a flaky Triggers test stopped it; the test is fixed).

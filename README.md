@@ -8,6 +8,7 @@
 </p>
 
 <p align="center">
+  <a href="#see-it-in-action">See it in action</a> ·
   <a href="#install">Install</a> ·
   <a href="#whats-inside">What's inside</a> ·
   <a href="#updating">Updating</a> ·
@@ -31,6 +32,54 @@ DeepSeek Harness is a plugin framework: the core is small and everything else is
 
 > [!NOTE]
 > DeepSeek Harness is in developer preview. ohmydsh pins one tested DSH release and only moves to a new one after the whole set passes its checks.
+
+## See it in action
+
+<sub>Recorded on a clean demo profile with fictional projects and a scripted demo model, so every run looks the same. Your own models and data take its place when you use it.</sub>
+
+### A full content studio
+
+Type a prompt, get a batch of images, send your favourite to Video as its start frame and watch the clip play. Everything lands in a Gallery you can filter by session, workspace or day, with the prompt, model and lineage of every item.
+
+<p align="center"><img src="assets/demo/studio.gif" alt="Studio: a prompt becomes a 2x2 image batch, one image is sent to Video and the clip plays" width="100%"></p>
+<p align="center"><img src="assets/demo/studio-gallery.gif" alt="Studio Gallery: filter by all sessions, this workspace or this session, then open an item's details and lineage" width="100%"></p>
+
+### Use the subscriptions you already pay for
+
+Sign in with Claude, ChatGPT/Codex, GitHub Copilot, Grok or Google once, and use those plans for coding in the chat and for content in Studio, where Grok Imagine and Gemini show as "Included".
+
+<p align="center"><img src="assets/demo/subscriptions.gif" alt="Subscriptions: the providers you can sign in with, and subscription image models listed as Included in Studio" width="100%"></p>
+
+### Generative UI
+
+Ask a data question and the answer arrives as live UI instead of a wall of text: metric cards, a chart and a sortable table you can click through, right in the chat.
+
+<p align="center"><img src="assets/demo/generative-ui.gif" alt="Generative UI: an answer rendered as metric cards, an Orders/Revenue chart and a sortable table" width="100%"></p>
+
+### Subagents that work in parallel
+
+Hand off a task that splits, and the agent runs real subagents side by side. The task tree shows each one working; their results come back into the chat and the main agent folds them into one checklist.
+
+<p align="center"><img src="assets/demo/subagents.gif" alt="Subagents: security, performance and accessibility reviews run in parallel and are summarised into a checklist" width="100%"></p>
+
+### Memory that follows you across chats
+
+Tell it a preference once; a brand-new chat in another workspace already knows it. The Memory Palace keeps every memory in rooms you can browse, search and correct.
+
+<p align="center"><img src="assets/demo/memory.gif" alt="Memory: a preference saved in one chat is recalled and used in a new chat, then shown in the Memory Palace" width="100%"></p>
+
+### Crons, triggers and watchers
+
+Schedule work in plain words ("every morning at 8, send me a crypto news digest"), run an agent when a webhook fires or a file appears, and keep a watcher on anything that matters.
+
+<p align="center"><img src="assets/demo/automations.gif" alt="Automations: a scheduled task created from chat, then the Automation tasks, Triggers and Sentinel pages" width="100%"></p>
+
+### On your desktop and your phone
+
+A native desktop app for Windows, macOS and Linux, and a phone app that is a remote control for the work running on your computer: pick up any session, send a follow-up and watch it land on both screens.
+
+<p align="center"><img src="assets/demo/desktop-app.gif" alt="The native ohmydsh desktop app starting up and continuing a session" width="100%"></p>
+<p align="center"><img src="assets/demo/phone-app.gif" alt="Pairing a phone by QR code, then continuing the same session from the phone while the desktop updates live" width="100%"></p>
 
 ## Install
 

@@ -1,4 +1,5 @@
 /** Small host helpers shared by the trigger modules. */
+import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { homedir } from 'node:os'
 import { isAbsolute, join, resolve } from 'node:path'
@@ -42,4 +43,25 @@ export const errorText = (error: unknown): string => (error instanceof Error ? e
 export function header(headers: Record<string, string | string[] | undefined>, name: string): string | undefined {
   const v = headers[name.toLowerCase()]
   return Array.isArray(v) ? v[0] : v
+}
+
+/**
+ * Best-effort desktop notification (Linux `notify-send`, macOS `osascript`). Never throws; silently a no-op on a
+ * headless host or when the command is missing. Used to surface failed trigger runs, which otherwise only show in the log.
+ */
+export function desktopNotify(log: { warn(m: string): void }): (title: string, body: string) => void {
+  let broken = false
+  return (title, body) => {
+    if (broken) return
+    const t = title.slice(0, 120); const b = body.slice(0, 400)
+    const [cmd, args] = process.platform === 'darwin'
+      ? ['osascript', ['-e', `display notification ${JSON.stringify(b)} with title ${JSON.stringify(t)}`]] as const
+      : process.platform === 'linux' ? ['notify-send', ['--app-name=DSH Triggers', '--', t, b]] as const : [undefined, []] as const
+    if (cmd === undefined) return
+    try {
+      const child = spawn(cmd, [...args], { stdio: 'ignore', detached: false })
+      child.on('error', () => { broken = true })
+      child.unref()
+    } catch (error) { broken = true; log.warn(`triggers: desktop notification unavailable: ${errorText(error)}`) }
+  }
 }

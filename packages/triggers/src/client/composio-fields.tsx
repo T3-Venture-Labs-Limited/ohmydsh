@@ -1,7 +1,7 @@
 // Composio source fields: connected account (from dsh-composio), trigger type for that account's toolkit, and the
 // instance id the host fills in on save. Falls back to a free-text slug when the account list is unavailable.
 import { useEffect, useState } from 'react'
-import { Select, TextField } from '../kit/index.ts'
+import { Select, TextArea, TextField } from '../kit/index.ts'
 import type { SelectOption } from '../kit/index.ts'
 import { call, errorText } from './api.ts'
 import type { T } from './locale.ts'
@@ -12,20 +12,29 @@ export interface ComposioAccounts {
   listener: { state: string; lastError: string | null } | null
   error?: string
 }
-export interface ComposioTriggerType { slug: string; name: string; description: string; instructions: string }
+export interface ComposioConfigField { name: string; type: string; required: boolean; description?: string; enum?: unknown[] }
+export interface ComposioTriggerType { slug: string; name: string; description: string; instructions: string; config?: ComposioConfigField[] }
 
 export interface ComposioFieldsProps {
   t: T
   slug: string
   accountId: string
   instanceId: string
+  /** Trigger config as JSON text. */
+  config: string
   slugError?: string | undefined
-  onChange: (patch: { slug?: string; connectedAccountId?: string; instanceId?: string }) => void
+  configError?: string | undefined
+  onChange: (patch: { slug?: string; connectedAccountId?: string; instanceId?: string; config?: string }) => void
 }
 
 const OTHER = '\u0000other'
 
-export function ComposioFields({ t, slug, accountId, instanceId, slugError, onChange }: ComposioFieldsProps) {
+/** `channel_id (string, required): Specific channel…` lines for the config hint. */
+export function describeConfig(fields: readonly ComposioConfigField[]): string {
+  return fields.map((f) => `${f.name} (${f.type}${f.required ? ', required' : ''})${f.enum === undefined ? '' : ` [${f.enum.map(String).join(' | ')}]`}${f.description === undefined ? '' : `: ${f.description}`}`).join('\n')
+}
+
+export function ComposioFields({ t, slug, accountId, instanceId, config, slugError, configError, onChange }: ComposioFieldsProps) {
   const [accounts, setAccounts] = useState<ComposioAccounts | undefined>()
   const [accountsError, setAccountsError] = useState<string | undefined>()
   const [types, setTypes] = useState<ComposioTriggerType[] | undefined>()
@@ -85,6 +94,12 @@ export function ComposioFields({ t, slug, accountId, instanceId, slugError, onCh
         </div>
       )}
       {chosen?.instructions !== undefined && chosen.instructions !== '' && <span className="tr-hint">{chosen.instructions.slice(0, 400)}</span>}
+      <TextArea
+        label={t('composioConfigLabel')} mono rows={3} value={config} placeholder={'{"channel_id": "C0123456789"}'} spellCheck={false}
+        hint={chosen?.config !== undefined && chosen.config.length > 0 ? `${t('composioConfigFields')}\n${describeConfig(chosen.config)}` : t('composioConfigHint')}
+        onChange={(e) => { onChange({ config: e.target.value, instanceId: '' }) }}
+        {...(configError === undefined ? {} : { error: configError })}
+      />
       <span className="tr-hint">{instanceId === '' ? t('composioInstanceOnSave') : t('composioInstance', { id: instanceId })}</span>
     </>
   )

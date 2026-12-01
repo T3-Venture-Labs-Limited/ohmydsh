@@ -10,7 +10,7 @@
  */
 import { randomUUID } from 'node:crypto'
 import type { Automation, ModelRoute } from '../shared/types.ts'
-import { stricter, type PinPolicy, type PinnableAgent } from './pin.ts'
+import { stricter, type ComposioRunPolicy, type PinPolicy, type PinnableAgent } from './pin.ts'
 import type { QueuedDelivery } from './store.ts'
 
 export const MAX_QUEUE = 8
@@ -54,6 +54,13 @@ export interface LauncherDeps {
 
 export interface LaunchResult { sessionId: string; model?: string; queued?: boolean }
 export interface Delivery { runId: string; text: string; title: string }
+
+/** The automation's Composio allowlist, or undefined when it has none. */
+export function composioPolicy(automation: Automation): ComposioRunPolicy | undefined {
+  const allowTools = automation.target.allowTools ?? []
+  const allowToolkits = automation.target.allowToolkits ?? []
+  return allowTools.length === 0 && allowToolkits.length === 0 ? undefined : { allowTools: [...allowTools], allowToolkits: [...allowToolkits] }
+}
 
 const describe = (error: unknown): string => String((error as { message?: string })?.message ?? error)
 const modelLabel = (agent: AgentLike): string | undefined => { const c = agent.model.current(); return c === undefined ? undefined : `${c.provider}/${c.model}` }
@@ -153,7 +160,8 @@ export class RunLauncher {
   }
 
   private pinNew(agent: AgentLike, automation: Automation): void {
-    if (automation.target.tools === 'read') this.deps.pinTurn(agent, { guard: true })
+    const composio = composioPolicy(automation)
+    if (automation.target.tools === 'read' || composio !== undefined) this.deps.pinTurn(agent, { guard: automation.target.tools === 'read', ...(composio === undefined ? {} : { composio }) })
   }
 
   private model(agent: AgentLike, automation: Automation, restore: 'idle' | 'never'): boolean {
@@ -177,7 +185,8 @@ export class RunLauncher {
 
   private async wake(agent: AgentLike, automation: Automation, texts: readonly string[]): Promise<{ sessionId: string; model?: string }> {
     // Pin before anything the payload can influence.
-    this.deps.pinTurn(agent, { guard: automation.target.tools === 'read', sandbox: automation.target.sandbox })
+    const composio = composioPolicy(automation)
+    this.deps.pinTurn(agent, { guard: automation.target.tools === 'read', sandbox: automation.target.sandbox, ...(composio === undefined ? {} : { composio }) })
     const pinned = this.model(agent, automation, 'idle')
     agent.followup(this.deps.makeMessage(texts.join('\n\n---\n\n'), automation.id, pinned))
     if (!(await this.deps.flush(agent))) throw new Error('Session persistence did not acknowledge the trigger message')

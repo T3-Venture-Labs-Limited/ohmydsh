@@ -73,7 +73,7 @@ export function Editor({ t, state, initial, catalog, catalogError, freshSecret, 
   const errorFor = (field: DraftField): { error?: string } => {
     const e = errors[field]
     if (e === undefined) return {}
-    return { error: e === 'required' ? t('errRequired') : e === 'positive' ? t('errPositive') : e === 'sibling' ? t('errSibling') : t('errNumber') }
+    return { error: e === 'required' ? t('errRequired') : e === 'positive' ? t('errPositive') : e === 'sibling' ? t('errSibling') : e === 'json' ? t('errJson') : t('errNumber') }
   }
 
   const validRequest = (): SaveRequest | undefined => {
@@ -244,10 +244,11 @@ export function Editor({ t, state, initial, catalog, catalogError, freshSecret, 
             )}
             {draft.kind === 'composio' && state.hasComposio && (
               <ComposioFields
-                t={t} slug={draft.slug} accountId={draft.connectedAccountId} instanceId={draft.instanceId} slugError={errorFor('slug').error}
+                t={t} slug={draft.slug} accountId={draft.connectedAccountId} instanceId={draft.instanceId} config={draft.triggerConfig}
+                slugError={errorFor('slug').error} configError={errorFor('triggerConfig').error}
                 onChange={(patch) => {
-                  setDraft((d) => ({ ...d, ...(patch.slug === undefined ? {} : { slug: patch.slug }), ...(patch.connectedAccountId === undefined ? {} : { connectedAccountId: patch.connectedAccountId }), ...(patch.instanceId === undefined ? {} : { instanceId: patch.instanceId }) }))
-                  setErrors((e) => { const n = { ...e }; delete n.slug; return n })
+                  setDraft((d) => ({ ...d, ...(patch.slug === undefined ? {} : { slug: patch.slug }), ...(patch.connectedAccountId === undefined ? {} : { connectedAccountId: patch.connectedAccountId }), ...(patch.instanceId === undefined ? {} : { instanceId: patch.instanceId }), ...(patch.config === undefined ? {} : { triggerConfig: patch.config }) }))
+                  setErrors((e) => { const n = { ...e }; delete n.slug; delete n.triggerConfig; return n })
                 }}
               />
             )}
@@ -301,6 +302,12 @@ export function Editor({ t, state, initial, catalog, catalogError, freshSecret, 
               </div>
             </div>
             <span className="tr-hint">{t('toolsHint')}</span>
+            {state.hasComposio && (
+              <div className="tr-grid tr-grid--wide">
+                <TextField label={t('allowToolsLabel')} hint={t('allowToolsHint')} value={draft.allowTools} placeholder="SLACK_SEND_MESSAGE" onChange={(e) => { set('allowTools', e.target.value) }} spellCheck={false} />
+                <TextField label={t('allowToolkitsLabel')} hint={t('allowToolkitsHint')} value={draft.allowToolkits} placeholder="slack, github" onChange={(e) => { set('allowToolkits', e.target.value) }} spellCheck={false} />
+              </div>
+            )}
             <TextField label={t('titleLabel')} hint={t('titleHint')} value={draft.title} onChange={(e) => { set('title', e.target.value) }} spellCheck={false} />
           </div>
         </Card>

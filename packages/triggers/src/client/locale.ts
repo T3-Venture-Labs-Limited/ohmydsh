@@ -118,6 +118,13 @@ export const locale = defineLocale('dsh-triggers', {
 
   slugLabel: 'Trigger slug',
   slugHint: 'e.g. GMAIL_NEW_GMAIL_MESSAGE',
+  composioConfigLabel: 'Trigger config (JSON, optional)',
+  composioConfigHint: 'Filters sent to Composio when the trigger is created, e.g. {"channel_id": "C0123"}. Leave empty for every event.',
+  composioConfigFields: 'Fields this trigger accepts:',
+  allowToolsLabel: 'Composio actions allowed without asking',
+  allowToolsHint: 'Tool slugs, comma-separated (e.g. SLACK_SEND_MESSAGE). Lets the run act unattended; any other Composio action pauses for your approval, destructive ones always do.',
+  allowToolkitsLabel: 'Composio toolkits (read-only)',
+  allowToolkitsHint: 'Toolkits whose read-only tools the run may use without asking, e.g. slack, github.',
   instanceLabel: 'Trigger instance id',
   instanceHint: 'Optional. Set it to react to one Composio trigger only.',
   composioNote: 'Routing (which Composio events reach this automation) is configured on the Composio page.',
@@ -194,6 +201,7 @@ export const locale = defineLocale('dsh-triggers', {
   errRequired: 'Required.',
   errNumber: 'Enter a whole number of 0 or more.',
   errPositive: 'Enter a whole number of 1 or more.',
+  errJson: 'Must be a JSON object, e.g. {"channel_id": "C0123"}.',
   errSibling: 'Fill in all three, or leave all three empty.',
 
   webhookTitle: 'Webhook',

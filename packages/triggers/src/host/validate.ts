@@ -62,10 +62,47 @@ export function parseSource(v: unknown): Source {
       if (!/^[A-Z0-9_]+$/.test(triggerSlug)) throw new ValidationError('source.triggerSlug must look like GMAIL_NEW_GMAIL_MESSAGE')
       const inst = text(o['triggerInstanceId'], 200, 'source.triggerInstanceId').trim()
       const acct = text(o['connectedAccountId'], 200, 'source.connectedAccountId').trim()
-      return { kind: 'composio', triggerSlug, ...(inst === '' ? {} : { triggerInstanceId: inst }), ...(acct === '' ? {} : { connectedAccountId: acct }) }
+      const triggerConfig = parseTriggerConfig(o['triggerConfig'])
+      return {
+        kind: 'composio', triggerSlug, ...(inst === '' ? {} : { triggerInstanceId: inst }), ...(acct === '' ? {} : { connectedAccountId: acct }),
+        ...(triggerConfig === undefined ? {} : { triggerConfig }),
+      }
     }
     default: throw new ValidationError('source.kind must be webhook, file or composio')
   }
+}
+
+/** `source.triggerConfig`: a plain JSON object (≤ 4000 chars serialised). A JSON string is accepted too. Empty = undefined. */
+export function parseTriggerConfig(v: unknown): Record<string, unknown> | undefined {
+  if (v === undefined || v === null || v === '') return undefined
+  let value: unknown = v
+  if (typeof value === 'string') {
+    try { value = JSON.parse(value) as unknown } catch { throw new ValidationError('source.triggerConfig must be a JSON object, e.g. {"channel_id":"C0123"}') }
+  }
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new ValidationError('source.triggerConfig must be a JSON object, e.g. {"channel_id":"C0123"}')
+  const json = JSON.stringify(value)
+  if (json.length > 4000) throw new ValidationError('source.triggerConfig is too large (max 4000 characters)')
+  const clean = JSON.parse(json) as Record<string, unknown>
+  // Drop empty values: Composio treats a missing field as "no filter".
+  for (const [k, x] of Object.entries(clean)) if (x === null || x === '') delete clean[k]
+  return Object.keys(clean).length === 0 ? undefined : clean
+}
+
+/** Composio tool slugs (`SLACK_SEND_MESSAGE`) or toolkit slugs (`slack`) as an array or a comma-separated string. */
+export function parseSlugList(v: unknown, field: string, kind: 'tool' | 'toolkit'): string[] {
+  if (v === undefined || v === null || v === '') return []
+  const raw = typeof v === 'string' ? v.split(',') : Array.isArray(v) ? v : undefined
+  if (raw === undefined) throw new ValidationError(`${field} must be a list of ${kind} slugs`)
+  const out: string[] = []
+  for (const item of raw) {
+    if (typeof item !== 'string') throw new ValidationError(`${field} must be a list of ${kind} slugs`)
+    const slug = kind === 'tool' ? item.trim().toUpperCase() : item.trim().toLowerCase()
+    if (slug === '') continue
+    if (!(kind === 'tool' ? /^[A-Z0-9_]{2,120}$/ : /^[a-z0-9_-]{1,64}$/).test(slug)) throw new ValidationError(`${field}: "${item.slice(0, 60)}" is not a ${kind} slug${kind === 'tool' ? ' (e.g. SLACK_SEND_MESSAGE)' : ' (e.g. slack)'}`)
+    if (!out.includes(slug)) out.push(slug)
+  }
+  if (out.length > 50) throw new ValidationError(`${field} has more than 50 entries`)
+  return out
 }
 
 export function parseTarget(v: unknown, defaultCwd: string): Omit<Target, 'sessionId'> {
@@ -79,7 +116,12 @@ export function parseTarget(v: unknown, defaultCwd: string): Omit<Target, 'sessi
   if (sandbox !== 'read-only' && sandbox !== 'workspace-write') throw new ValidationError('target.sandbox must be read-only or workspace-write')
   const tools = o['tools'] ?? 'read'
   if (tools !== 'read' && tools !== 'standard') throw new ValidationError('target.tools must be read or standard')
-  return { mode, cwd, model: parseRoute(o['model']), sandbox, tools, title: text(o['title'], 200, 'target.title') }
+  const allowTools = parseSlugList(o['allowTools'], 'target.allowTools', 'tool')
+  const allowToolkits = parseSlugList(o['allowToolkits'], 'target.allowToolkits', 'toolkit')
+  return {
+    mode, cwd, model: parseRoute(o['model']), sandbox, tools, title: text(o['title'], 200, 'target.title'),
+    ...(allowTools.length === 0 ? {} : { allowTools }), ...(allowToolkits.length === 0 ? {} : { allowToolkits }),
+  }
 }
 
 const isDir = (p: string): boolean => { try { return statSync(p).isDirectory() } catch { return false } }
@@ -115,6 +157,8 @@ export function automationFrom(body: unknown, prior: Automation | undefined, def
   return { automation, warnings: warningsFor(automation) }
 }
 
+const WRITEY = /(SEND|POST|COMMENT|REPLY|CREATE|DELETE|UPDATE|MERGE|REMOVE|PUBLISH|INVITE|ARCHIVE)/
+
 export function warningsFor(a: Automation): string[] {
   const out: string[] = []
   if (!isDir(a.target.cwd)) out.push(`The workspace directory ${a.target.cwd} does not exist yet.`)
@@ -123,6 +167,9 @@ export function warningsFor(a: Automation): string[] {
   if (a.source.kind === 'webhook' && a.source.auth === 'none') out.push('Auth "none" accepts requests only directly from this machine (loopback, no proxy).')
   if (a.target.tools === 'standard') out.push('Tools "standard" lets a run started by third-party event text use every tool the chat has (sandbox and approvals still apply). Prefer "read" unless the automation must change files.')
   if (a.target.sandbox === 'workspace-write') out.push('Sandbox "workspace-write" lets the run write inside the workspace.')
+  for (const slug of a.target.allowTools ?? []) {
+    if (WRITEY.test(slug)) out.push(`${slug} may act on an external service without asking while the run reads third-party event text (prompt injection could steer it). Keep it only if you accept that; destructive tools still ask.`)
+  }
   if (!/\{\{\s*event_fenced\s*\}\}/.test(a.prompt)) out.push('The prompt has no {{event_fenced}}; the event is appended at the end.')
   return out
 }

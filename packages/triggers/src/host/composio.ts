@@ -24,10 +24,16 @@ export interface ComposioServiceLike {
   releaseTrigger(instanceId: string): Promise<void>
   setTriggerEnabled(instanceId: string, enabled: boolean): Promise<void>
   listenerState(): ComposioListenerState
+  /**
+   * Per-agent Composio approval policy for a trigger run (dsh-composio ≥ 0.1.2): slugs on `allowTools` and read-only tools
+   * of `allowToolkits` run without asking. `undefined` clears it. Optional so an older dsh-composio still works.
+   */
+  setRunPolicy?(agentId: string, policy: { allowTools: string[]; allowToolkits: string[] } | undefined): void
 }
 
 export const WARN_NOT_INSTALLED = 'Composio plugin not installed; this automation will not receive events.'
 export const WARN_NO_ACCOUNT = 'Pick a connected account so the trigger can be created in Composio.'
+export const WARN_NO_RUN_POLICY = 'The installed Composio plugin cannot apply allowTools/allowToolkits (update @t3labs/ohmydsh-composio); Composio actions in this run will ask for approval.'
 
 /** Response of the `composioAccounts` route. */
 export interface ComposioAccountsView {
@@ -37,7 +43,31 @@ export interface ComposioAccountsView {
   error?: string
 }
 /** One row of the `composioTriggerTypes` route. */
-export interface ComposioTriggerTypeView { slug: string; name: string; description: string; instructions: string }
+export interface ComposioTriggerTypeView { slug: string; name: string; description: string; instructions: string; config?: ConfigField[] }
+/** One config field of a trigger type, flattened from its JSON schema. */
+export interface ConfigField { name: string; type: string; required: boolean; description?: string; enum?: unknown[]; default?: unknown }
+
+/** Flatten a trigger type's JSON-schema `config` into a short field list (what the agent needs to fill triggerConfig). */
+export function configFields(schema: unknown): ConfigField[] {
+  if (typeof schema !== 'object' || schema === null) return []
+  const o = schema as { properties?: Record<string, unknown>; required?: unknown }
+  const required = Array.isArray(o.required) ? o.required.filter((x): x is string => typeof x === 'string') : []
+  return Object.entries(o.properties ?? {}).slice(0, 40).map(([name, raw]) => {
+    const p = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
+    const anyOf = Array.isArray(p['anyOf']) ? (p['anyOf'] as Record<string, unknown>[]).map((x) => x['type']).filter((x) => typeof x === 'string' && x !== 'null') : []
+    const type = typeof p['type'] === 'string' ? p['type'] : anyOf.length > 0 ? anyOf.join('|') : 'any'
+    const description = typeof p['description'] === 'string' ? p['description'].slice(0, 300) : undefined
+    return {
+      name, type, required: required.includes(name),
+      ...(description === undefined ? {} : { description }),
+      ...(Array.isArray(p['enum']) ? { enum: p['enum'].slice(0, 30) } : {}),
+      ...(p['default'] === undefined || p['default'] === null ? {} : { default: p['default'] }),
+    }
+  })
+}
+
+/** Stable JSON for comparing trigger configs. */
+export const configKey = (c: Record<string, unknown> | undefined): string => JSON.stringify(Object.keys(c ?? {}).sort().map((k) => [k, (c ?? {})[k]]))
 
 const composioSource = (a: Automation | undefined): ComposioSource | undefined => (a?.source.kind === 'composio' ? a.source : undefined)
 /**
@@ -69,7 +99,7 @@ export class ComposioBridge {
     const svc = this.service()
     const warnings: string[] = []
     if (svc === undefined) warnings.push(WARN_NOT_INSTALLED)
-    const sameTrigger = p !== undefined && p.triggerSlug === s.triggerSlug && p.connectedAccountId === s.connectedAccountId
+    const sameTrigger = p !== undefined && p.triggerSlug === s.triggerSlug && p.connectedAccountId === s.connectedAccountId && configKey(p.triggerConfig) === configKey(s.triggerConfig)
     if (s.connectedAccountId === undefined) {
       // Manual mode: an instance id typed in (or none: match every event of this slug).
       if (s.triggerInstanceId === undefined && sameTrigger && p.triggerInstanceId !== undefined) s.triggerInstanceId = p.triggerInstanceId
@@ -81,7 +111,7 @@ export class ComposioBridge {
     delete s.triggerInstanceId
     if (svc === undefined) return { warnings }
     let id: string
-    try { id = await svc.ensureTrigger(s.triggerSlug, s.connectedAccountId, {}) } catch (error) {
+    try { id = await svc.ensureTrigger(s.triggerSlug, s.connectedAccountId, s.triggerConfig ?? {}) } catch (error) {
       throw new ValidationError(`Composio could not create the trigger: ${errorText(error).slice(0, 300)}`)
     }
     if (typeof id !== 'string' || id === '') throw new ValidationError('Composio did not return a trigger instance id')
@@ -121,6 +151,11 @@ export class ComposioBridge {
     }
   }
 
+  /** Listener state, when dsh-composio is installed. */
+  listener(): ComposioListenerState | undefined {
+    try { return this.service()?.listenerState() } catch { return undefined }
+  }
+
   inUse(instanceId: string): boolean { return this.automations().some((a) => composioSource(a)?.triggerInstanceId === instanceId) }
 
   async accounts(): Promise<ComposioAccountsView> {
@@ -151,6 +186,16 @@ export class ComposioBridge {
     if (svc === undefined) throw new ValidationError(WARN_NOT_INSTALLED)
     if (!/^[a-z0-9_-]{1,64}$/i.test(toolkit)) throw new ValidationError('toolkit must be a toolkit slug, e.g. gmail')
     const rows = await svc.triggerTypes(toolkit.toLowerCase())
-    return rows.map((t) => ({ slug: t.slug, name: t.name, description: t.description, instructions: t.instructions }))
+    return rows.map((t) => ({ slug: t.slug, name: t.name, description: t.description, instructions: t.instructions, config: configFields(t.config) }))
+  }
+
+  /** Whether the installed dsh-composio can apply a per-run allowlist. */
+  get canSetRunPolicy(): boolean { return typeof this.service()?.setRunPolicy === 'function' }
+
+  /** Install (or clear) the Composio allowlist for one agent. Returns false when dsh-composio cannot. */
+  setRunPolicy(agentId: string, policy: { allowTools: string[]; allowToolkits: string[] } | undefined): boolean {
+    const svc = this.service()
+    if (svc?.setRunPolicy === undefined) return false
+    try { svc.setRunPolicy(agentId, policy); return true } catch (error) { this.log.warn(`triggers: could not set the Composio run policy: ${errorText(error).slice(0, 200)}`); return false }
   }
 }

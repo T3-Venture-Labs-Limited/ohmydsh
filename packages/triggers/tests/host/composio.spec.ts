@@ -192,11 +192,11 @@ describe('composio page routes', () => {
     expect(r.json).toEqual({ ok: true, value: { available: true, toolkits: [], listener: { state: 'live', lastError: null }, error: 'no credentials' } })
   })
 
-  it('composioTriggerTypes: slug, name, description, instructions; validates the toolkit', async () => {
+  it('composioTriggerTypes: slug, name, description, instructions, config fields; validates the toolkit', async () => {
     const c = fakeComposio(); const { store, engine } = await setup(c)
     const handle = routeHandler({ engine, store, modelCatalog: async () => null })
     expect((await call(handle, 'composioTriggerTypes', { toolkit: 'gmail' })).json).toEqual({ ok: true, value: [
-      { slug: 'GMAIL_NEW_GMAIL_MESSAGE', name: 'New message', description: 'Fires on new mail', instructions: 'none' },
+      { slug: 'GMAIL_NEW_GMAIL_MESSAGE', name: 'New message', description: 'Fires on new mail', instructions: 'none', config: [] },
     ] })
     expect((await call(handle, 'composioTriggerTypes', {})).json).toEqual({ ok: false, error: { code: 'bad-request', message: 'toolkit is required' } })
     expect((await call(handle, 'composioTriggerTypes', { toolkit: '../x' })).json.error?.code).toBe('bad-request')

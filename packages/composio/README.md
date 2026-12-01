@@ -17,6 +17,11 @@ Risk comes from Composio's tool tags (`readOnlyHint` = read, `createHint`/`updat
 
 ## Trigger runs (restricted by construction)
 
+> For new event automations prefer the **Triggers** page / the `triggers_*` agent tools ([dsh-triggers](../triggers)):
+> they cover Composio triggers with trigger configs and per-run allowlists, plus webhooks and folders, and an agent can
+> set them up end to end. The routes below keep working. Triggers uses `ctx.composio.setRunPolicy(agentId, policy)` to
+> apply its allowlist through this plugin's approval gate.
+
 `Route` (one trigger on one account) -> `Recipe` -> **new session** or **wake an existing session**.
 
 - Event payload is JSON-stringified, truncated, `<`/`>` escaped and placed inside an `<untrusted_event>` fence; only the recipe template is trusted; single-pass templating.

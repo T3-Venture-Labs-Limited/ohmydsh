@@ -68,11 +68,11 @@ export class RunLauncher {
     await this.deps.attachWorkspace(sessionId, recipe.cwd)
     agent.session.append('sandbox/mode', { mode: recipe.sandbox })
     this.deps.restrictRun(agent, recipe)
-    if (recipe.model !== null) this.deps.applyModel(agent, recipe.model, 'never')
+    if (recipe.model != null) this.deps.applyModel(agent, recipe.model, 'never')
     const title = (recipe.sessionTitle ?? '{{recipe}} · {{route}}').replace(/\{\{recipe\}\}/g, recipe.name).replace(/\{\{route\}\}/g, route.name).replace(/\{\{trigger\.slug\}\}/g, event.triggerSlug)
     try { this.deps.rename(agent, title.slice(0, 120)) } catch (error) { this.deps.log.warn(`composio: could not name session: ${String(error)}`) }
     const text = renderPrompt(recipe.promptTemplate, { recipeName: recipe.name, routeName: route.name, event, payload: recipe.payload })
-    agent.followup(this.deps.makeMessage(text, recipe.model !== null))
+    agent.followup(this.deps.makeMessage(text, recipe.model != null))
     if (!(await this.deps.flush(agent))) throw new Error('Session persistence did not acknowledge the trigger message')
     const current = agent.model.current()
     return { sessionId, ...(current === undefined ? {} : { model: `${current.provider}/${current.model}` }) }
@@ -100,8 +100,8 @@ export class RunLauncher {
       return { sessionId, queued: true }
     }
     this.deps.pinTurn(agent, policyOf(recipe)) // before anything the payload can influence
-    if (recipe.model !== null) this.deps.applyModel(agent, recipe.model, 'idle')
-    agent.followup(this.deps.makeMessage(text, recipe.model !== null))
+    if (recipe.model != null) this.deps.applyModel(agent, recipe.model, 'idle')
+    agent.followup(this.deps.makeMessage(text, recipe.model != null))
     if (!(await this.deps.flush(agent))) throw new Error('Session persistence did not acknowledge the trigger message')
     return { sessionId }
   }

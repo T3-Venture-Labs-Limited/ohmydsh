@@ -43,15 +43,19 @@ describe('file watcher', () => {
     await mkdir(join(root, 'old'), { recursive: true })
     await writeFile(join(root, 'old', 'transcript.md'), 'old')
     const m = memoryDeps()
-    await startWatcher(source(root), m.deps)
+    // A longer settle than the other tests: on a loaded CI runner a 150 ms window was shorter than the scheduling jitter.
+    const settle = 600
+    await startWatcher(source(root, { settleMs: settle }), m.deps)
     await mkdir(join(root, 'new1'))
     await writeFile(join(root, 'new1', 'transcript.md'), 'part 1')
-    await sleep(SETTLE / 2)
+    await sleep(settle / 4)
     await writeFile(join(root, 'new1', 'transcript.md'), 'part 1 + 2') // still being written: debounce restarts
-    await sleep(SETTLE / 2)
-    expect(m.matches).toHaveLength(0)
-    await until(() => m.matches.length === 1)
-    await sleep(SETTLE * 2)
+    const lastWrite = Date.now()
+    await sleep(settle / 4)
+    // "Not yet" is only provable while the settle window since the last write has not elapsed (a stalled runner can overshoot it).
+    if (Date.now() - lastWrite < settle - 150) expect(m.matches).toHaveLength(0)
+    await until(() => m.matches.length === 1, 5000)
+    await sleep(settle * 2)
     expect(m.matches).toHaveLength(1)
     const hit = m.matches[0] as FileMatch
     expect(hit.file).toMatchObject({ name: 'transcript.md', dirname: 'new1', dir: join(root, 'new1'), size: 10 })

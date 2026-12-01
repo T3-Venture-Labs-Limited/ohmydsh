@@ -23,11 +23,22 @@ export const READ_TOOLS: readonly string[] = ['read', 'glob', 'grep', 'skill', '
 export const readToolGuard = (exec: { name: string }): string | undefined =>
   (READ_TOOLS.includes(exec.name) ? undefined : `${exec.name} is not available in a turn started by a trigger (read-only tools only: ${READ_TOOLS.join(', ')}). The user can lift this by sending a message.`)
 
+/**
+ * Composio tools a guarded run may call when the automation has a Composio allowlist. Which slugs actually run without
+ * asking is decided by dsh-composio's approval gate from the allowlist (composio_link is never needed by a run).
+ */
+export const COMPOSIO_RUN_TOOLS: readonly string[] = ['composio_execute', 'composio_search', 'composio_status']
+
+/** Composio allowlist for a trigger run. */
+export interface ComposioRunPolicy { allowTools: string[]; allowToolkits: string[] }
+
 export interface PinPolicy {
   /** Tighten the session to this mode for the turn (restored on the next human turn). Omit to leave the mode alone. */
   sandbox?: 'read-only' | 'workspace-write' | undefined
   /** Install the read-only tool guard. */
   guard: boolean
+  /** Composio allowlist for the turn (lets the guarded run call composio_* and applies the per-run approval policy). */
+  composio?: ComposioRunPolicy | undefined
 }
 
 export interface PinnableAgent {
@@ -42,9 +53,11 @@ export interface PinDeps {
   guard?: ((exec: { name: string }) => string | undefined) | undefined
   log: { info(m: string): void; warn(m: string): void }
   persist?: PinStore | undefined
+  /** Install/clear the Composio approval policy for an agent (dsh-composio). Returns false when unavailable. */
+  setComposioPolicy?: ((agentId: string, policy: ComposioRunPolicy | undefined) => boolean) | undefined
 }
 
-interface Active { unguard: (() => void) | undefined; restoreMode: string | undefined; pinnedMode: string | undefined; sessionId: string }
+interface Active { unguard: (() => void) | undefined; restoreMode: string | undefined; pinnedMode: string | undefined; sessionId: string; composio: ComposioRunPolicy | undefined }
 
 export class PinError extends Error {}
 
@@ -65,15 +78,30 @@ export class TurnPins {
     if (policy.sandbox !== undefined && now === undefined) throw new PinError('The target chat sandbox mode is unknown; refusing to deliver untrusted event text into it.')
     let entry = this.active.get(agent.id)
     if (entry === undefined) {
-      entry = { unguard: undefined, restoreMode: undefined, pinnedMode: undefined, sessionId }
+      entry = { unguard: undefined, restoreMode: undefined, pinnedMode: undefined, sessionId, composio: undefined }
       this.active.set(agent.id, entry)
-      agent.ctx.effect(() => () => { this.active.delete(agent.id) }, 'triggers: pin cleanup')
+      agent.ctx.effect(() => () => {
+        if (this.active.get(agent.id)?.composio !== undefined) this.deps.setComposioPolicy?.(agent.id, undefined)
+        this.active.delete(agent.id)
+      }, 'triggers: pin cleanup')
+    }
+    if (policy.composio !== undefined) {
+      // Batched deliveries keep the intersection: a second event can only narrow what runs without asking.
+      const prev = entry.composio
+      entry.composio = prev === undefined ? { allowTools: [...policy.composio.allowTools], allowToolkits: [...policy.composio.allowToolkits] } : {
+        allowTools: prev.allowTools.filter((t) => policy.composio?.allowTools.includes(t)),
+        allowToolkits: prev.allowToolkits.filter((t) => policy.composio?.allowToolkits.includes(t)),
+      }
+      this.deps.setComposioPolicy?.(agent.id, entry.composio)
     }
     if (policy.guard && entry.unguard === undefined) {
       const target = entry
+      const base = this.deps.guard ?? readToolGuard
+      // composio_* pass the guard only while this turn carries a Composio allowlist; the gate in dsh-composio decides per slug.
+      const guard = (exec: { name: string }): string | undefined => (target.composio !== undefined && COMPOSIO_RUN_TOOLS.includes(exec.name) ? undefined : base(exec))
       let done = false
       agent.ctx.effect(() => {
-        const dispose = agent.ctx.tools.guard(this.deps.guard ?? readToolGuard)
+        const dispose = agent.ctx.tools.guard(guard)
         const off = (): void => { if (!done) { done = true; dispose() } }
         target.unguard = off
         return off
@@ -99,6 +127,7 @@ export class TurnPins {
     if (entry === undefined) return
     this.active.delete(agent.id)
     entry.unguard?.()
+    if (entry.composio !== undefined) this.deps.setComposioPolicy?.(agent.id, undefined)
     if (entry.restoreMode === undefined || entry.pinnedMode === undefined) return
     // If the user changed the mode themselves while the pin was on, their choice wins.
     const now = this.deps.currentMode(agent)

@@ -50,7 +50,8 @@ export class ComposioStore {
     await mkdir(this.dir, { recursive: true })
     try {
       const parsed = JSON.parse(await readFile(this.dataPath, 'utf8')) as Partial<Data>
-      if (parsed.version === 1) this.data = { version: 1, paused: parsed.paused === true, recipes: parsed.recipes ?? [], routes: parsed.routes ?? [] }
+      // A recipe written without `model` (hand-edited file, older build) means "automation default", never undefined.
+      if (parsed.version === 1) this.data = { version: 1, paused: parsed.paused === true, recipes: (parsed.recipes ?? []).map((r) => ({ ...r, model: r.model ?? null })), routes: parsed.routes ?? [] }
     } catch { /* first run */ }
     try {
       const text = await readFile(this.runsPath, 'utf8')

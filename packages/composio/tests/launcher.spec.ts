@@ -51,6 +51,28 @@ describe('new-session run', () => {
     const a = agent(); const { d } = deps(a, { flush: async () => false })
     await expect(new RunLauncher(d).launchNew(recipe, route({ mode: 'new-session' }), event)).rejects.toThrow(/acknowledge/)
   })
+  it('a recipe without a model field (hand-written file) uses the default model instead of crashing', async () => {
+    const a = agent(); const { d, applyModel } = deps(a)
+    const { model: _m, ...noModel } = recipe; void _m
+    await new RunLauncher(d).launchNew(noModel as unknown as Recipe, route({ mode: 'new-session' }), event)
+    expect(applyModel).not.toHaveBeenCalled()
+    expect(a.followups).toHaveLength(1)
+  })
+})
+
+describe('store', () => {
+  it('normalises a recipe saved without model to null on load', async () => {
+    const { mkdtemp, writeFile, rm } = await import('node:fs/promises')
+    const { tmpdir } = await import('node:os'); const { join } = await import('node:path')
+    const { ComposioStore } = await import('../src/host/store.ts')
+    const dir = await mkdtemp(join(tmpdir(), 'composio-store-'))
+    try {
+      const { model: _m, ...noModel } = recipe; void _m
+      await writeFile(join(dir, 'recipes.json'), JSON.stringify({ version: 1, paused: false, recipes: [noModel], routes: [] }))
+      const store = new ComposioStore(dir); await store.load()
+      expect(store.data.recipes[0]?.model).toBeNull()
+    } finally { await rm(dir, { recursive: true, force: true }) }
+  })
 })
 
 describe('existing-session wake', () => {

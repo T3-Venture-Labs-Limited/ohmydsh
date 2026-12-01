@@ -20,7 +20,7 @@ import { RunLauncher, type AgentLike, type SessionControllerLike } from './host/
 import { PinStore, TurnPins, type PinnableAgent } from './host/pin.ts'
 import { TriggersStore } from './host/store.ts'
 import { triggerTools } from './host/tools.ts'
-import { dshHome, errorText } from './host/util.ts'
+import { desktopNotify, dshHome, errorText } from './host/util.ts'
 
 export const name = '@t3labs/ohmydsh-triggers'
 export const inject = ['agents', 'tools', 'sessions']
@@ -69,13 +69,16 @@ export function apply(ctx: Context): void {
   }
 
   // ---------- pins (tool guard + tighten-only sandbox, lifted on a human turn) ----------
-  const pins = new TurnPins({ currentMode, log, persist: new PinStore(join(dir, 'pins.json')) })
+  let engine: TriggersEngine | undefined
+  const pins = new TurnPins({
+    currentMode, log, persist: new PinStore(join(dir, 'pins.json')),
+    setComposioPolicy: (agentId, policy) => engine?.composio.setRunPolicy(agentId, policy) ?? false,
+  })
   ctx.effect(() => events.on('agent/inbox/claimed', ((p: { agent: PinnableAgent; message: { source?: { kind?: string } } }) => { pins.onClaimed(p.agent, p.message) }) as never), 'triggers: lift pin on human turn')
   ctx.effect(() => events.on('agent/created', ((p: { agent: PinnableAgent }) => { pins.onCreated(p.agent, p.agent.id) }) as never), 'triggers: restore stale pin')
   void pins.load()
 
   // ---------- launcher ----------
-  let engine: TriggersEngine | undefined
   const launcher = new RunLauncher({
     controller: () => get<SessionControllerLike>('sessionController'),
     liveAgent: (id) => svc.agents.get(id),
@@ -121,6 +124,7 @@ export function apply(ctx: Context): void {
     workspaces: () => (registry()?.list() ?? []).map((w) => ({ path: w.path, title: w.title })),
     defaultCwd: () => registry()?.list()[0]?.path ?? homedir(),
     queuedFor: (id) => launcher.queuedFor(id),
+    notify: desktopNotify(log),
     log,
   })
   const eng = engine

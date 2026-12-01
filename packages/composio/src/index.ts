@@ -213,6 +213,15 @@ export function apply(ctx: Context): void {
     setTriggerEnabled: (instanceId: string, enabled: boolean) => api.setTriggerStatus(instanceId, enabled ? 'enable' : 'disable'),
     /** Listener state, so Triggers can warn when events cannot arrive. */
     listenerState: () => listener.current,
+    /**
+     * Per-agent approval policy for a run started by a Triggers automation: slugs on `allowTools` (unless destructive)
+     * and read-only tools of `allowToolkits` run without asking; every other Composio action asks. `undefined` clears
+     * it (Triggers clears it on the next human message, and when the agent is disposed).
+     */
+    setRunPolicy: (agentId: string, policy: RunPolicy | undefined) => {
+      if (policy === undefined) { runPolicies.delete(agentId); return }
+      runPolicies.set(agentId, { allowTools: [...policy.allowTools], allowToolkits: [...policy.allowToolkits] })
+    },
   })
 
   // ---------- automation-models source ----------

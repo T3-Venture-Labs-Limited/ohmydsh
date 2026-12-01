@@ -88,7 +88,7 @@ export const locale = defineLocale('dsh-composio', {
   close: 'Close',
   // routes
   routesTitle: 'Trigger routes',
-  routesDescription: 'A route watches one trigger on one account and hands each event to a recipe.',
+  routesDescription: 'A route watches one trigger on one account and hands each event to a recipe. For new automations prefer the Triggers page (or ask the agent): it does the same with trigger filters, Composio allowlists and agent tools (triggers_sources / triggers_save).',
   routesEmpty: 'No trigger routes',
   routesEmptyHint: 'Create a recipe first, then add a route.',
   routeEnabled: 'Enabled',

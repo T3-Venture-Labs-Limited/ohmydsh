@@ -10,10 +10,20 @@ source, webhook URL, last runs and links to the chats it created. Design notes: 
 |---|---|---|
 | Webhook | `POST /hooks/<automation-id>` on the DSH web server | Auth per automation: bearer token (`Authorization: Bearer` / `X-Trigger-Token`), HMAC-SHA256 (`X-Hub-Signature-256`, GitHub), Standard Webhooks (`webhook-id/-timestamp/-signature`), or none (loopback only). Body ≤ 1 MiB. Optional event-type filter. Reachable from your tailnet at `https://<tailnet-host>/hooks/<id>` when DSH is served with `tailscale serve`. |
 | File | A new file whose **name** matches a glob (`transcript.md`, `*.pdf`) in a watched folder, once quiet for *settle* seconds | Recursive watch plus a periodic catch-up scan. Files present when the automation is created never fire. Optional "sibling JSON field equals" condition. |
-| Composio | A Composio trigger event (Gmail, Slack, GitHub, …) received by [dsh-composio](../composio)'s realtime listener | Pick a connected account and a trigger type on the page; the trigger instance is created in Composio on save and removed on delete (unless a Composio-page route still uses it). No public URL needed. |
+| Composio | A Composio trigger event (Gmail, Slack, GitHub, …) received by [dsh-composio](../composio)'s realtime listener | Pick a connected account and a trigger type on the page, optionally with a **trigger config** (the type's filters, e.g. `{"channel_id":"C0…"}` for one Slack channel); the trigger instance is created in Composio on save, re-created when the config changes, and removed on delete (unless a Composio-page route still uses it). No public URL needed. |
 
 Each automation targets either a **new chat per event** or **one chat** that every event is added to, in a chosen
 workspace, with a model (or the profile default), file sandbox, tool set and title template.
+
+**Acting on an event without you.** A run is unattended, so any Composio action it takes would wait for your approval.
+List the actions it may take on its own in **Composio actions allowed without asking** (`target.allowTools`, e.g.
+`SLACK_SEND_MESSAGE`) and the toolkits whose read-only tools it may use in **Composio toolkits** (`target.allowToolkits`,
+e.g. `slack`). A read-only run then also gets `composio_execute` / `composio_search` / `composio_status`; every other
+Composio action still asks, destructive ones always ask, and the allowlist is lifted on your next message in that chat.
+Needs dsh-composio ≥ 0.1.2.
+
+**Failures** show in the run log and in `triggers_runs`, and a desktop notification (`notify-send` on Linux,
+`osascript` on macOS) says which automation failed and why; after 3 in a row it is switched off.
 
 ## The Triggers page
 
@@ -29,8 +39,18 @@ workspace, with a model (or the profile default), file sandbox, tool set and tit
 
 ## From a chat
 
-Agents get `triggers_list`, `triggers_save` (create, or partial update with `id`), `triggers_test`,
-`triggers_set_enabled` and `triggers_delete`. Secrets are never returned to the model: the user copies them from the page.
+Setting up an event automation from a chat is as short as a scheduled one:
+
+1. `triggers_sources` — what can fire an automation: connected Composio accounts per toolkit (with their ids), whether the
+   Composio listener is live, the webhook URL pattern and the file source. With `toolkit: "slack"` it also lists that
+   toolkit's trigger types and their config fields.
+2. `triggers_save` — create it: `source: {kind:"composio", triggerSlug, connectedAccountId, triggerConfig}` (or a
+   webhook / file source), the prompt, and `target.allowTools` / `allowToolkits` for whatever the run must do unattended.
+3. `triggers_test` — fire it once with a sample event; `triggers_runs` shows what happened to real events (delivered,
+   skipped and why, failed and the error).
+
+Plus `triggers_list`, `triggers_set_enabled` and `triggers_delete`. Secrets are never returned to the model: the user
+copies them from the page.
 
 ## Sending a webhook
 

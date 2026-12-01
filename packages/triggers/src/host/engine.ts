@@ -11,7 +11,7 @@ import {
   type Automation, type AutomationView, type FileSource, type RunRow, type SaveResponse, type TriggersState,
 } from '../shared/types.ts'
 import { generateSecret, secretHint } from './auth.ts'
-import { ComposioBridge, managedInstance, type ComposioServiceLike } from './composio.ts'
+import { ComposioBridge, managedInstance, WARN_NO_RUN_POLICY, type ComposioAccountsView, type ComposioServiceLike } from './composio.ts'
 import type { LaunchResult } from './launcher.ts'
 import { renderPrompt, renderTitle, type FileInfo, type TriggerEvent } from './prompt.ts'
 import { rateDecision, type TriggersStore } from './store.ts'
@@ -20,6 +20,15 @@ import { automationFrom, ValidationError } from './validate.ts'
 import { baselineKey, FileWatcher, scanFiles, type FileMatch } from './watcher.ts'
 
 export const MAX_FAILURES = 3
+
+/** Result of `sources()` (the `triggers_sources` tool). */
+export interface SourcesView {
+  composio: { available: boolean; listener: ComposioAccountsView['listener']; canAllowTools: boolean; toolkits: ComposioAccountsView['toolkits']; error?: string }
+  triggerTypes?: Awaited<ReturnType<ComposioBridge['triggerTypes']>>
+  triggerTypesError?: string
+  webhook: { urlPattern: string; auth: string[]; note: string }
+  file: { note: string }
+}
 
 export interface EngineDeps {
   store: TriggersStore
@@ -33,6 +42,8 @@ export interface EngineDeps {
   workspaces: () => { path: string; title: string }[]
   defaultCwd: () => string
   queuedFor?: (automationId: string) => number
+  /** Tell the user a run failed (desktop notification). Best effort. */
+  notify?: ((title: string, body: string) => void) | undefined
   log: { info(m: string): void; warn(m: string): void }
   now?: () => number
   /** File watcher catch-up interval (tests). */
@@ -133,6 +144,12 @@ export class TriggersEngine {
       this.syncComposioEnabled(automation)
     }
     this.deps.log.warn(`triggers: delivery for "${automation.name}" failed: ${message.slice(0, 200)}`)
+    try {
+      this.deps.notify?.(
+        automation.enabled ? `Trigger run failed: ${automation.name}` : `Trigger disabled: ${automation.name}`,
+        `${message.slice(0, 200)}${automation.enabled ? '' : ` (turned off after ${String(MAX_FAILURES)} failures in a row; re-enable it on the Triggers page)`}`,
+      )
+    } catch { /* best effort */ }
     await this.store.save().catch(() => {})
   }
 
@@ -279,6 +296,9 @@ export class TriggersEngine {
   /** Create or update. Returns the secret only when a new one was generated (create, or switched to a signed auth). */
   get(id: string): Automation | undefined { return this.store.get(id) }
 
+  /** Latest row per run, newest first. */
+  runs(limit = 20, automationId?: string): RunRow[] { return this.store.recentRuns(limit, automationId) }
+
   async save(body: unknown): Promise<SaveResponse> {
     const reqId = typeof (body as { id?: unknown })?.id === 'string' ? (body as { id: string }).id : undefined
     const prior = reqId === undefined ? undefined : this.store.get(reqId)
@@ -287,6 +307,15 @@ export class TriggersEngine {
     // Composio: create the trigger instance first; an error fails the save before anything is stored.
     const prepared = await this.composio.prepare(automation, prior)
     warnings.push(...prepared.warnings)
+    if (((automation.target.allowTools?.length ?? 0) > 0 || (automation.target.allowToolkits?.length ?? 0) > 0) && !this.composio.canSetRunPolicy) {
+      warnings.push(this.composio.available ? WARN_NO_RUN_POLICY : 'allowTools/allowToolkits need the Composio plugin, which is not installed.')
+    }
+    if (automation.source.kind === 'composio') {
+      const listener = this.composio.listener()
+      if (listener !== undefined && listener.state !== 'live' && listener.state !== 'standby') {
+        warnings.push(`The Composio event listener is "${listener.state}"${listener.lastError === null ? '' : ` (${listener.lastError})`}: events reach this automation only while it is live and DSH is running.`)
+      }
+    }
     let secret: string | undefined
     const list = this.store.data.automations
     const index = list.findIndex((a) => a.id === automation.id)
@@ -306,6 +335,39 @@ export class TriggersEngine {
     this.syncWatchers()
     warnings.push(...await this.composio.afterSave(automation, prior))
     return { automation: this.view(automation), ...(secret === undefined ? {} : { secret }), warnings }
+  }
+
+  /**
+   * Everything an automation can be triggered by, for the agent: connected Composio accounts per toolkit (with the
+   * listener state), the webhook ingress and the file source. With `toolkit`, also that toolkit's trigger types and
+   * their config fields.
+   */
+  async sources(toolkit?: string): Promise<SourcesView> {
+    const composio = await this.composio.accounts()
+    const wanted = toolkit?.trim().toLowerCase()
+    const toolkits = wanted === undefined || wanted === '' ? composio.toolkits : composio.toolkits.filter((t) => t.slug === wanted)
+    let triggerTypes: SourcesView['triggerTypes']
+    let triggerTypesError: string | undefined
+    if (wanted !== undefined && wanted !== '' && composio.available) {
+      try { triggerTypes = await this.composio.triggerTypes(wanted) } catch (error) { triggerTypesError = errorText(error).slice(0, 300) }
+    }
+    return {
+      composio: {
+        available: composio.available,
+        listener: composio.listener,
+        canAllowTools: this.composio.canSetRunPolicy,
+        toolkits: toolkits.map((t) => ({ slug: t.slug, name: t.name, accounts: t.accounts })),
+        ...(composio.error === undefined ? {} : { error: composio.error }),
+      },
+      ...(triggerTypes === undefined ? {} : { triggerTypes }),
+      ...(triggerTypesError === undefined ? {} : { triggerTypesError }),
+      webhook: {
+        urlPattern: `${this.deps.origin().replace(/\/$/, '')}${HOOK_BASE}/<automation-id>`,
+        auth: ['token', 'hmac-sha256', 'standard-webhooks', 'none'],
+        note: 'Saving a webhook automation returns its URL; the secret is shown only on the Triggers page.',
+      },
+      file: { note: 'Watches a folder (recursively) and fires when a file whose NAME matches the glob pattern settles.' },
+    }
   }
 
   async remove(id: string): Promise<void> {

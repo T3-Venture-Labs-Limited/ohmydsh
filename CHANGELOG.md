@@ -3,6 +3,11 @@
 Each release is one version of [`ohmydsh.json`](ohmydsh.json): the tested set of DeepSeek Harness, our plugins and the
 community plugins. Add a section here before tagging; the text under the version heading becomes the GitHub Release notes.
 
+## Unreleased
+
+- Triggers (`@t3labs/ohmydsh-triggers` 0.1.2): an agent can now set up an event-triggered automation as easily as a scheduled one. New `triggers_sources` lists what can fire an automation (connected Composio accounts with their ids, the Composio listener state, each toolkit's trigger types and their config fields, the webhook and folder sources); `triggers_save` takes a Composio **trigger config** (for example only one Slack channel) and **Composio allowlists** (`target.allowTools` such as `SLACK_SEND_MESSAGE`, `target.allowToolkits` such as `slack`) so an unattended run can reply or act without waiting for an approval nobody answers; new `triggers_runs` shows what happened to each event. The Triggers page has the same two fields. A failed run now raises a desktop notification. Every Composio action outside the allowlist still asks, destructive ones always do, and the allowlist is lifted on your next message in that chat.
+- Composio (`@t3labs/ohmydsh-composio` 0.1.2): exposes `setRunPolicy` so Triggers runs go through the same allowlist gate as Composio-page routes; a route recipe without a `model` field no longer fails every run with "Cannot read properties of undefined (reading 'provider')"; the Routes tab points to Triggers for new automations.
+
 ## 0.1.18
 
 - Studio (`@t3labs/ohmydsh-studio` 0.2.1): Studio's Grok subscription now uses the Grok login you already have in Settings > Subscriptions instead of keeping a second one. Two separate logins for the same Grok account cut each other off (every refresh invalidates the other copy), which is why Grok image jobs kept failing with "Invalid or unknown refresh token" while Grok chat worked. Studio now reads that login, refreshes it only when it is nearly out, and writes the new token back without touching the rest of the file; its settings card says "Using your Grok login from Subscriptions" and hides its own sign-in. Without a Subscriptions Grok login, Studio's own sign-in works as before, and an expired own login now says what to do instead of showing the raw token error.

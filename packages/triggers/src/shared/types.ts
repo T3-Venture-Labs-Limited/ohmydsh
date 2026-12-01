@@ -49,6 +49,11 @@ export interface ComposioSource {
   /** Composio trigger instance id (set when the trigger is created in Composio). */
   triggerInstanceId?: string | undefined
   connectedAccountId?: string | undefined
+  /**
+   * Trigger-type config sent to Composio when the instance is created, e.g. `{channel_id:"C0…"}` for
+   * SLACK_CHANNEL_MESSAGE_RECEIVED. See `triggers_sources` (toolkit) for each trigger type's fields. Empty = no filter.
+   */
+  triggerConfig?: Record<string, unknown> | undefined
 }
 
 export type Source = WebhookSource | FileSource | ComposioSource
@@ -73,6 +78,13 @@ export interface Target {
   tools: 'read' | 'standard'
   /** Session title template, e.g. `Meeting: {{file.dirname}}`. */
   title: string
+  /**
+   * Composio tool slugs the run may execute WITHOUT asking (e.g. SLACK_SEND_MESSAGE), unless Composio tags them
+   * destructive. Lets an unattended run reply or act. Requires dsh-composio. Lifted with the pin on the next human message.
+   */
+  allowTools?: string[] | undefined
+  /** Composio toolkits whose READ-ONLY tools the run may execute without asking (e.g. slack, github). */
+  allowToolkits?: string[] | undefined
   /** Set by the host for mode=reuse after the first run. */
   sessionId?: string | undefined
 }

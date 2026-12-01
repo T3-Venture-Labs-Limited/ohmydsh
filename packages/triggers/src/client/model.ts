@@ -108,12 +108,18 @@ export interface Draft {
   slug: string
   instanceId: string
   connectedAccountId: string
+  /** Composio trigger config as JSON text ('' = none). */
+  triggerConfig: string
   mode: 'new' | 'reuse'
   cwd: string
   model: ModelRoute | null
   sandbox: SandboxMode
   tools: 'read' | 'standard'
   title: string
+  /** Comma-separated Composio tool slugs the run may execute without asking. */
+  allowTools: string
+  /** Comma-separated Composio toolkits whose read-only tools run without asking. */
+  allowToolkits: string
   prompt: string
   maxPerHour: string
   minIntervalSec: string
@@ -125,7 +131,8 @@ export function draftFrom(req: SaveRequest | AutomationView): Draft {
   const d: Draft = {
     name: req.name, description: req.description ?? '', enabled: req.enabled ?? true, kind: s.kind,
     auth: 'token', events: '', path: '', pattern: '', settleSec: '8', ignoreExisting: true, sibFile: '', sibField: '', sibEquals: '',
-    slug: '', instanceId: '', connectedAccountId: '',
+    slug: '', instanceId: '', connectedAccountId: '', triggerConfig: '',
+    allowTools: (req.target.allowTools ?? []).join(', '), allowToolkits: (req.target.allowToolkits ?? []).join(', '),
     mode: req.target.mode, cwd: req.target.cwd, model: req.target.model === null ? null : { ...req.target.model },
     sandbox: req.target.sandbox, tools: req.target.tools, title: req.target.title, prompt: req.prompt,
     maxPerHour: String(req.limits?.maxPerHour ?? DEFAULT_LIMITS.maxPerHour),
@@ -138,12 +145,26 @@ export function draftFrom(req: SaveRequest | AutomationView): Draft {
     d.path = s.path; d.pattern = s.pattern; d.settleSec = String(s.settleMs / 1000); d.ignoreExisting = s.ignoreExisting
     if (s.requireSibling !== undefined) { d.sibFile = s.requireSibling.file; d.sibField = s.requireSibling.field; d.sibEquals = s.requireSibling.equals }
   }
-  if (s.kind === 'composio') { d.slug = s.triggerSlug; d.instanceId = s.triggerInstanceId ?? ''; d.connectedAccountId = s.connectedAccountId ?? '' }
+  if (s.kind === 'composio') {
+    d.slug = s.triggerSlug; d.instanceId = s.triggerInstanceId ?? ''; d.connectedAccountId = s.connectedAccountId ?? ''
+    d.triggerConfig = s.triggerConfig === undefined ? '' : JSON.stringify(s.triggerConfig, null, 2)
+  }
   return d
 }
 
-export type DraftField = 'name' | 'path' | 'pattern' | 'settleSec' | 'sibling' | 'slug' | 'cwd' | 'prompt' | 'maxPerHour' | 'minIntervalSec'
-export type DraftErrors = Partial<Record<DraftField, 'required' | 'number' | 'positive' | 'sibling'>>
+export type DraftField = 'name' | 'path' | 'pattern' | 'settleSec' | 'sibling' | 'slug' | 'triggerConfig' | 'cwd' | 'prompt' | 'maxPerHour' | 'minIntervalSec'
+export type DraftErrors = Partial<Record<DraftField, 'required' | 'number' | 'positive' | 'sibling' | 'json'>>
+
+const slugList = (text: string, upper: boolean): string[] => [...new Set(text.split(/[\s,]+/).map((x) => (upper ? x.toUpperCase() : x.toLowerCase())).filter((x) => x !== ''))]
+
+/** JSON object text -> object; '' -> undefined; anything else -> 'json' error. */
+export function parseConfigText(text: string): Record<string, unknown> | undefined | 'json' {
+  if (text.trim() === '') return undefined
+  try {
+    const v = JSON.parse(text) as unknown
+    return typeof v === 'object' && v !== null && !Array.isArray(v) ? v as Record<string, unknown> : 'json'
+  } catch { return 'json' }
+}
 
 const wholeAtLeast = (text: string, min: number): number | undefined => {
   const trimmed = text.trim()
@@ -177,10 +198,13 @@ export function toRequest(d: Draft): { request?: SaveRequest; errors: DraftError
     }
   } else {
     need('slug', d.slug)
+    const config = parseConfigText(d.triggerConfig)
+    if (config === 'json') errors.triggerConfig = 'json'
     source = {
       kind: 'composio', triggerSlug: d.slug.trim(),
       ...(d.instanceId.trim() === '' ? {} : { triggerInstanceId: d.instanceId.trim() }),
       ...(d.connectedAccountId.trim() === '' ? {} : { connectedAccountId: d.connectedAccountId.trim() }),
+      ...(config === undefined || config === 'json' ? {} : { triggerConfig: config }),
     }
   }
 
@@ -193,7 +217,11 @@ export function toRequest(d: Draft): { request?: SaveRequest; errors: DraftError
   const request: SaveRequest = {
     ...(d.id === undefined ? {} : { id: d.id }),
     name: d.name.trim(), description: d.description.trim(), enabled: d.enabled, source,
-    target: { mode: d.mode, cwd: d.cwd.trim(), model: d.model, sandbox: d.sandbox, tools: d.tools, title: d.title },
+    target: {
+      mode: d.mode, cwd: d.cwd.trim(), model: d.model, sandbox: d.sandbox, tools: d.tools, title: d.title,
+      ...(slugList(d.allowTools, true).length === 0 ? {} : { allowTools: slugList(d.allowTools, true) }),
+      ...(slugList(d.allowToolkits, false).length === 0 ? {} : { allowToolkits: slugList(d.allowToolkits, false) }),
+    },
     prompt: d.prompt,
     limits: { maxPerHour: maxPerHour ?? DEFAULT_LIMITS.maxPerHour, minIntervalSec: minIntervalSec ?? DEFAULT_LIMITS.minIntervalSec },
     ...(d.maxEventChars === undefined ? {} : { maxEventChars: d.maxEventChars }),

@@ -25,7 +25,7 @@ export interface ComposioServiceLike {
   setTriggerEnabled(instanceId: string, enabled: boolean): Promise<void>
   listenerState(): ComposioListenerState
   /**
-   * Per-agent Composio approval policy for a trigger run (dsh-composio ≥ 0.2): slugs on `allowTools` and read-only tools
+   * Per-agent Composio approval policy for a trigger run (dsh-composio ≥ 0.1.2): slugs on `allowTools` and read-only tools
    * of `allowToolkits` run without asking. `undefined` clears it. Optional so an older dsh-composio still works.
    */
   setRunPolicy?(agentId: string, policy: { allowTools: string[]; allowToolkits: string[] } | undefined): void

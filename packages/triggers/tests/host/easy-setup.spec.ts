@@ -35,7 +35,7 @@ function fakeComposio(opts: { runPolicy?: boolean; listener?: string } = {}) {
   const svc: ComposioServiceLike & { instances: typeof instances; policies: typeof policies } = {
     instances, policies,
     connections: vi.fn(async () => [
-      { slug: 'slack', name: 'Slack', accounts: [{ id: 'ca_slack', wordId: 'juice-two', alias: null, displayName: 'daryll', status: 'ACTIVE' }] },
+      { slug: 'slack', name: 'Slack', accounts: [{ id: 'ca_slack', wordId: 'juice-two', alias: null, displayName: 'alex', status: 'ACTIVE' }] },
       { slug: 'gmail', name: 'Gmail', accounts: [{ id: 'ca_mail', wordId: 'snug', alias: 'work', status: 'ACTIVE' }] },
     ]),
     triggerTypes: vi.fn(async (toolkit: string) => [{ slug: 'SLACK_CHANNEL_MESSAGE_RECEIVED', name: 'Channel Message Received', description: `msg (${toolkit})`, instructions: 'scopes', config: SLACK_CONFIG_SCHEMA }]),
@@ -224,6 +224,34 @@ describe('Composio allowlist in a trigger run', () => {
     await launcher(pins, agents).launchNew(automation({ target: { tools: 'standard', allowTools: ['GITHUB_CREATE_AN_ISSUE'] } }), { runId: 'r1', text: 'x', title: 'T' }, 's1')
     expect((agents.get('s1') as FakeAgent).guards).toHaveLength(0)
     expect(policies.get('s1')).toEqual({ allowTools: ['GITHUB_CREATE_AN_ISSUE'], allowToolkits: [] })
+  })
+})
+
+describe('allowlist hardening', () => {
+  it('a later delivery without an allowlist clears the earlier one and closes composio_* again', () => {
+    const policies = new Map<string, ComposioRunPolicy | undefined>()
+    const pins = new TurnPins({ currentMode: (x) => (x as FakeAgent).mode, log, setComposioPolicy: (id, p) => { policies.set(id, p); return true } })
+    const chat = agent('chat')
+    pins.apply(chat, 'chat', { guard: true, composio: { allowTools: ['SLACK_SEND_MESSAGE'], allowToolkits: [] } })
+    expect(chat.guards[0]?.({ name: 'composio_execute' })).toBeUndefined()
+    pins.apply(chat, 'chat', { guard: true })
+    expect(policies.get('chat')).toBeUndefined()
+    expect(chat.guards[0]?.({ name: 'composio_execute' })).toMatch(/not available/)
+  })
+
+  it('composio_* stay closed when dsh-composio cannot apply the allowlist', () => {
+    const pins = new TurnPins({ currentMode: (x) => (x as FakeAgent).mode, log, setComposioPolicy: () => false })
+    const chat = agent('chat')
+    pins.apply(chat, 'chat', { guard: true, composio: { allowTools: ['SLACK_SEND_MESSAGE'], allowToolkits: ['slack'] } })
+    expect(chat.guards[0]?.({ name: 'composio_execute' })).toMatch(/not available/)
+  })
+
+  it('an allowlist narrowed to empty by a batched delivery closes composio_*', () => {
+    const pins = new TurnPins({ currentMode: (x) => (x as FakeAgent).mode, log, setComposioPolicy: () => true })
+    const chat = agent('chat')
+    pins.apply(chat, 'chat', { guard: true, composio: { allowTools: ['SLACK_SEND_MESSAGE'], allowToolkits: [] } })
+    pins.apply(chat, 'chat', { guard: true, composio: { allowTools: ['GITHUB_CREATE_AN_ISSUE'], allowToolkits: [] } })
+    expect(chat.guards[0]?.({ name: 'composio_execute' })).toMatch(/not available/)
   })
 })
 

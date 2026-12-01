@@ -56,7 +56,7 @@ export function desktopNotify(log: { warn(m: string): void }): (title: string, b
     const t = title.slice(0, 120); const b = body.slice(0, 400)
     const [cmd, args] = process.platform === 'darwin'
       ? ['osascript', ['-e', `display notification ${JSON.stringify(b)} with title ${JSON.stringify(t)}`]] as const
-      : process.platform === 'linux' ? ['notify-send', ['--app-name=DSH Triggers', t, b]] as const : [undefined, []] as const
+      : process.platform === 'linux' ? ['notify-send', ['--app-name=DSH Triggers', '--', t, b]] as const : [undefined, []] as const
     if (cmd === undefined) return
     try {
       const child = spawn(cmd, [...args], { stdio: 'ignore', detached: false })

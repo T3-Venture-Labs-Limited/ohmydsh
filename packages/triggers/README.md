@@ -20,6 +20,8 @@ List the actions it may take on its own in **Composio actions allowed without as
 `SLACK_SEND_MESSAGE`) and the toolkits whose read-only tools it may use in **Composio toolkits** (`target.allowToolkits`,
 e.g. `slack`). A read-only run then also gets `composio_execute` / `composio_search` / `composio_status`; every other
 Composio action still asks, destructive ones always ask, and the allowlist is lifted on your next message in that chat.
+In a reused chat each delivery carries the automation's current allowlist (removing it takes effect on the next event);
+the guard opens `composio_*` only when dsh-composio actually applied a non-empty allowlist.
 Needs dsh-composio ≥ 0.1.2.
 
 **Failures** show in the run log and in `triggers_runs`, and a desktop notification (`notify-send` on Linux,

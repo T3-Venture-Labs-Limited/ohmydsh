@@ -3,10 +3,16 @@
 Each release is one version of [`ohmydsh.json`](ohmydsh.json): the tested set of DeepSeek Harness, our plugins and the
 community plugins. Add a section here before tagging; the text under the version heading becomes the GitHub Release notes.
 
-## Unreleased
+## 0.1.19
 
 - Triggers (`@t3labs/ohmydsh-triggers` 0.1.2): an agent can now set up an event-triggered automation as easily as a scheduled one. New `triggers_sources` lists what can fire an automation (connected Composio accounts with their ids, the Composio listener state, each toolkit's trigger types and their config fields, the webhook and folder sources); `triggers_save` takes a Composio **trigger config** (for example only one Slack channel) and **Composio allowlists** (`target.allowTools` such as `SLACK_SEND_MESSAGE`, `target.allowToolkits` such as `slack`) so an unattended run can reply or act without waiting for an approval nobody answers; new `triggers_runs` shows what happened to each event. The Triggers page has the same two fields. A failed run now raises a desktop notification. Every Composio action outside the allowlist still asks, destructive ones always do, and the allowlist is lifted on your next message in that chat.
 - Composio (`@t3labs/ohmydsh-composio` 0.1.2): exposes `setRunPolicy` so Triggers runs go through the same allowlist gate as Composio-page routes; a route recipe without a `model` field no longer fails every run with "Cannot read properties of undefined (reading 'provider')"; the Routes tab points to Triggers for new automations.
+
+### Followed upstream
+
+- dsh-context 0.88.0 -> 0.90.0 ([npm](https://www.npmjs.com/package/dsh-context/v/0.90.0))
+- dsh-marktext 0.1.14 -> 0.1.15 ([npm](https://www.npmjs.com/package/dsh-marktext/v/0.1.15))
+- dsh-notify-me 1.28.5 -> 1.28.7 ([npm](https://www.npmjs.com/package/dsh-notify-me/v/1.28.7))
 
 ## 0.1.18
 

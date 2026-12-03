@@ -1,8 +1,7 @@
 {
   "passed": [
-    "dsh-context@0.90.0",
-    "dsh-marktext@0.1.15",
-    "dsh-notify-me@1.28.7"
+    "dsh-context@0.90.1",
+    "dsh-model-logos@0.9.0"
   ],
   "failed": []
 }

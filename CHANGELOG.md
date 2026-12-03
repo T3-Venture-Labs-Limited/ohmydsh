@@ -3,6 +3,13 @@
 Each release is one version of [`ohmydsh.json`](ohmydsh.json): the tested set of DeepSeek Harness, our plugins and the
 community plugins. Add a section here before tagging; the text under the version heading becomes the GitHub Release notes.
 
+## 0.1.20
+
+Automatic follow-up release. Everything below passed the full install, boot and upgrade test before it was released.
+
+- dsh-context 0.90.0 -> 0.90.1 ([npm](https://www.npmjs.com/package/dsh-context/v/0.90.1))
+- dsh-model-logos 0.8.0 -> 0.9.0 ([npm](https://www.npmjs.com/package/dsh-model-logos/v/0.9.0))
+
 ## 0.1.19
 
 - Triggers (`@t3labs/ohmydsh-triggers` 0.1.2): an agent can now set up an event-triggered automation as easily as a scheduled one. New `triggers_sources` lists what can fire an automation (connected Composio accounts with their ids, the Composio listener state, each toolkit's trigger types and their config fields, the webhook and folder sources); `triggers_save` takes a Composio **trigger config** (for example only one Slack channel) and **Composio allowlists** (`target.allowTools` such as `SLACK_SEND_MESSAGE`, `target.allowToolkits` such as `slack`) so an unattended run can reply or act without waiting for an approval nobody answers; new `triggers_runs` shows what happened to each event. The Triggers page has the same two fields. A failed run now raises a desktop notification. Every Composio action outside the allowlist still asks, destructive ones always do, and the allowlist is lifted on your next message in that chat.

@@ -1,5 +1,5 @@
 {
-  "version": "0.1.21",
+  "version": "0.1.22",
   "dsh": "0.2.2-rc.5",
   "node": ">=24",
   "profile": {
@@ -16,15 +16,15 @@
     "core": {
       "dsh-plugin-subscriptions": "0.9.17",
       "@kenz1117/dsh-engram": "0.13.15",
-      "dsh-context": "0.90.1",
-      "dsh-model-logos": "0.9.0",
+      "dsh-context": "0.91.0",
+      "dsh-model-logos": "0.10.0",
       "dsh-better-sidebar": "0.33.0",
       "@changfenhuang/dsh-genui": "0.17.0",
-      "dsh-marktext": "0.1.16",
-      "@orderg-x/dsh-video-preview": "0.5.7",
+      "dsh-marktext": "0.1.17",
+      "@orderg-x/dsh-video-preview": "0.6.1",
       "@zseven-w/dsh-openpencil": "0.1.0-rc.16",
       "dsh-output-styles": "0.8.5",
-      "dsh-composer-history": "0.8.19",
+      "dsh-composer-history": "0.8.20",
       "@hellokidder/dsh-hotkey": "0.0.3",
       "dsh-sentinel": "0.15.0",
       "dsh-notify-me": "1.28.8",

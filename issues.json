@@ -1,10 +1,6 @@
 {
   "passed": [
-    "@orderg-x/dsh-video-preview@0.6.1",
-    "dsh-composer-history@0.8.20",
-    "dsh-context@0.91.0",
-    "dsh-marktext@0.1.17",
-    "dsh-model-logos@0.10.0"
+    "dsh-notify-me@1.28.9"
   ],
   "failed": []
 }

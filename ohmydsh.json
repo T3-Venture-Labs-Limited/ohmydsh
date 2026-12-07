@@ -1,5 +1,5 @@
 {
-  "version": "0.1.22",
+  "version": "0.1.23",
   "dsh": "0.2.2-rc.5",
   "node": ">=24",
   "profile": {
@@ -27,7 +27,7 @@
       "dsh-composer-history": "0.8.20",
       "@hellokidder/dsh-hotkey": "0.0.3",
       "dsh-sentinel": "0.15.0",
-      "dsh-notify-me": "1.28.8",
+      "dsh-notify-me": "1.28.9",
       "@t3labs/ohmydsh-agent-browser": "0.2.9",
       "@t3labs/ohmydsh-studio": "0.2.1",
       "@t3labs/ohmydsh-pwa": "0.3.2",

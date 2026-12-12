@@ -1,23 +1,10 @@
 {
   "passed": [
-    "dsh-composer-history@0.8.21",
-    "dsh-context@0.92.0",
-    "dsh-plugin-subscriptions@0.10.0"
+    "dsh-composer-history@0.8.22",
+    "dsh-context@0.94.0"
   ],
-  "failed": [
-    {
-      "spec": "dsh-output-styles@0.8.6",
-      "name": "dsh-output-styles",
-      "version": "0.8.6",
-      "raw": "dsh-output-styles@0.8.6",
-      "step": "setup from tarballs (fresh home, DSH installed by omd)",
-      "class": "failure",
-      "message": "omd setup failed (exit 1)",
-      "tail": "$ node /Users/runner/work/ohmydsh/ohmydsh/packages/cli/bin/omd.js setup --manifest /Users/runner/work/ohmydsh/ohmydsh/.tmp/tarballs/ohmydsh.json\n== ohmydsh 0.1.26 for DSH 0.2.2-rc.5\n== switching DeepSeek Harness to 0.2.2-rc.5\n== staging omd-next\n== installing plugins (pnpm, may take a minute)\nerror plugin install failed:\n+ @t3labs/ohmydsh-pwa 0.3.2\n+ @t3labs/ohmydsh-review-comments 0.2.0\n+ @t3labs/ohmydsh-skill-studio 0.1.2\n+ @t3labs/ohmydsh-studio 0.2.1\n+ @t3labs/ohmydsh-triggers 0.1.2\n+ @zseven-w/dsh-openpencil 0.1.0-rc.16\n+ dsh-better-sidebar 0.33.0\n+ dsh-composer-history 0.8.20\n+ dsh-context 0.91.1\n+ dsh-marktext 0.1.18\n+ dsh-model-logos 0.10.0\n+ dsh-notify-me 1.28.10\n+ dsh-output-styles 0.8.6\n+ dsh-plugin-subscriptions 0.9.17\n+ dsh-sentinel 0.15.0\n\nDone in 5.3s using pnpm v12.15.0\n\n\ndsh: installation rejected: Plugin dsh-output-styles@0.8.6 is incompatible with dsh 0.2.2-rc.5: requirements {\"engines.dsh\":\">=0.2.3-alpha.4 <0.3.0-0\"}. Running it may cause crashes or data loss. Update the plugin or install a plugin version compatible with this dsh runtime. To accept this risk explicitly, grant the exact-version exemption for dsh-output-styles@0.8.6 on dsh 0.2.2-rc.5 with `dsh plugin allow-version` or the plugin manager, then retry the installation or restart dsh. Exact-version exemption: not active.\nPlugin dsh-output-styles@0.8.6 is incompatible with dsh 0.2.2-rc.5: requirements {\"engines.dsh\":\">=0.2.3-alpha.4 <0.3.0-0\"}. Running it may cause crashes or data loss. Update the plugin or install a plugin version compatible with this dsh runtime. To accept this risk explicitly, grant the exact-version exemption for dsh-output-styles@0.8.6 on dsh 0.2.2-rc.5 with `dsh plugin allow-version` or the plugin manager, then retry the installation or restart dsh. Exact-version exemption: not active.\ndsh: restored package.json, pnpm-lock.yaml, and node_modules.\ndsh: to accept the risk, run: dsh plugin --profile omd-next allow-version dsh-output-styles@0.8.6 --dsh-version 0.2.2-rc.5 --accept-risk\ndsh: to accept the risk, run: dsh plugin --profile omd-next allow-version dsh-output-styles@0.8.6 --dsh-version 0.2.2-rc.5 --accept-risk\ndsh: plugin command failed; diagnostics: /Users/runner/work/ohmydsh/ohmydsh/.tmp/follow/04-dsh-output-styles@0.8.6/fresh/dsh/profiles/omd-next/.plugin-manager/logs/operation-TeZQdu/pnpm.log\n\n[exit 1]",
-      "os": "macos-latest"
-    }
-  ],
-  "version": "0.1.26",
+  "failed": [],
+  "version": "0.1.27",
   "oses": [
     "macos-latest",
     "ubuntu-latest"

@@ -56,6 +56,8 @@ function ensureWindow() {
   win = new BrowserWindow({
     width: 1280, height: 860, minWidth: 720, minHeight: 520,
     show: false, backgroundColor: '#0B0B0D', title: 'ohmydsh', icon: icon(),
+    // Windows/Linux draw the menu as a bar inside the window; hide it until Alt is pressed. Its shortcuts keep working.
+    autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: !HEADLESS_TEST },
   })
   win.once('ready-to-show', () => { if (!HEADLESS_TEST && !settings.startMinimized) win.show() })

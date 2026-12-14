@@ -3,6 +3,12 @@
 Each release is one version of [`ohmydsh.json`](ohmydsh.json): the tested set of DeepSeek Harness, our plugins and the
 community plugins. Add a section here before tagging; the text under the version heading becomes the GitHub Release notes.
 
+## 0.1.31
+
+- omd: the "DSH is running on this profile" check now looks for DSH itself. It used to miss a running DSH and instead
+  block `omd setup` / `update` / `rollback` (and the desktop app's start) whenever a leftover command started by an agent
+  was still alive. Running `omd setup` in a terminal while DSH runs on that profile is now refused, as documented.
+
 ## 0.1.30
 
 - Desktop app: the File / Edit / View / Window / Help bar inside the window is hidden. Press Alt to show it; its shortcuts

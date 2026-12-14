@@ -1,7 +1,7 @@
 // Health checks: compose the profile with `dsh --dump-config` and look for rows that did not apply.
 import { spawn } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { rowIds } from './managed.js'
 import { shellFor } from './util.js'
 
@@ -76,20 +76,47 @@ export function installedVersion(profileDir, name) {
 }
 
 /**
- * Is a DSH process running on this profile directory? Linux only (reads DSH_PROFILE_DIR from /proc/<pid>/environ of
- * our own processes). Returns null when we cannot tell.
+ * The profile directory a process boots, if it is the dsh launcher (`dsh <name>` / `dsh --profile <name>`), else null.
+ * `dsh plugin …` is pnpm on a profile, not a running DSH. argv and env are the process's /proc cmdline and environ.
+ */
+export function dshProfileOf(argv, env) {
+  const i = argv.findIndex((a, n) => n < 3 && (/(^|\/)dsh(\.js)?$/.test(a) || /\/@deepseek-ai\/dsh\/lib\/bin\.js$/.test(a)))
+  if (i < 0) return null
+  const rest = argv.slice(i + 1)
+  if (rest[0] === 'plugin') return null
+  const p = rest.findIndex((a) => a === '--profile' || a.startsWith('--profile='))
+  let name = rest[0]?.startsWith('-') ? null : rest[0]
+  if (p >= 0) name = rest[p].split('=')[1] ?? rest[p + 1]
+  if (!name) return null
+  const home = env.DSH_HOME || (env.HOME ? join(env.HOME, '.dsh') : null)
+  return home ? resolve(home, 'profiles', name) : null
+}
+
+/**
+ * Is a DSH process running on this profile directory? Linux only: looks for the dsh launcher among our own processes
+ * (/proc/<pid>/cmdline, with DSH_HOME from its environ). Returns null when we cannot tell.
+ *
+ * DSH_PROFILE_DIR is not a sign of DSH: DSH sets it only for the shell commands its agents run, so a leftover command
+ * (a preview server an agent started days ago) carries it while DSH itself does not.
  */
 export function isProfileRunning(profileDir, procRoot = '/proc') {
   if (!existsSync(procRoot)) return null
   let entries
   try { entries = readdirSync(procRoot) } catch { return null }
-  const needle = `DSH_PROFILE_DIR=${profileDir}\0`
+  const want = resolve(profileDir)
   let looked = 0
   for (const e of entries) {
     if (!/^\d+$/.test(e)) continue
     try {
-      if (readFileSync(join(procRoot, e, 'environ'), 'latin1').includes(needle)) return true
+      const environ = readFileSync(join(procRoot, e, 'environ'), 'latin1')
+      const argv = readFileSync(join(procRoot, e, 'cmdline'), 'utf8').split('\0').filter(Boolean)
       looked++
+      const env = {}
+      for (const kv of environ.split('\0')) {
+        const k = kv.slice(0, kv.indexOf('='))
+        if (k === 'DSH_HOME' || k === 'HOME') env[k] = kv.slice(k.length + 1)
+      }
+      if (dshProfileOf(argv, env) === want) return true
     } catch { /* not ours, or gone */ }
   }
   return looked > 0 ? false : null

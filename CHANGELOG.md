@@ -3,6 +3,11 @@
 Each release is one version of [`ohmydsh.json`](ohmydsh.json): the tested set of DeepSeek Harness, our plugins and the
 community plugins. Add a section here before tagging; the text under the version heading becomes the GitHub Release notes.
 
+## 0.1.30
+
+- Desktop app: the File / Edit / View / Window / Help bar inside the window is hidden. Press Alt to show it; its shortcuts
+  (Ctrl+Q, copy and paste, zoom, reload) keep working. macOS is unchanged.
+
 ## 0.1.29
 
 Automatic follow-up release. Everything below passed the full install, boot and upgrade test before it was released.

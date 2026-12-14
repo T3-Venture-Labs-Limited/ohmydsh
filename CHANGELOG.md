@@ -3,6 +3,14 @@
 Each release is one version of [`ohmydsh.json`](ohmydsh.json): the tested set of DeepSeek Harness, our plugins and the
 community plugins. Add a section here before tagging; the text under the version heading becomes the GitHub Release notes.
 
+## 0.1.29
+
+Automatic follow-up release. Everything below passed the full install, boot and upgrade test before it was released.
+
+- dsh-context 0.94.1 -> 0.95.0 ([npm](https://www.npmjs.com/package/dsh-context/v/0.95.0))
+- dsh-notify-me 1.28.10 -> 1.28.11 ([npm](https://www.npmjs.com/package/dsh-notify-me/v/1.28.11))
+- dsh-plugin-subscriptions 0.10.0 -> 0.11.0 ([npm](https://www.npmjs.com/package/dsh-plugin-subscriptions/v/0.11.0))
+
 ## 0.1.28
 
 Automatic follow-up release. Everything below passed the full install, boot and upgrade test before it was released.

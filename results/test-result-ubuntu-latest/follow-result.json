@@ -1,32 +1,45 @@
 {
   "passed": [
-    "@hellokidder/dsh-hotkey@0.0.5",
-    "dsh-composer-history@0.8.30",
-    "dsh-notify-me@1.28.13"
+    "dsh-context@0.96.0"
   ],
   "failed": [
     {
-      "spec": "@changfenhuang/dsh-genui@0.18.2",
-      "name": "@changfenhuang/dsh-genui",
-      "version": "0.18.2",
-      "step": "patched package",
-      "class": "needs-human",
-      "reason": "patched",
-      "message": "patched package has a new version: @changfenhuang/dsh-genui 0.17.0 -> 0.18.2. ohmydsh carries a temporary patch for @changfenhuang/dsh-genui@0.17.0 (adds the x-post and linkedin-post social post previews to GenUI); re-check https://github.com/omdsh-dev/dsh-genui/pull/470 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand.",
-      "tail": "patched package has a new version: @changfenhuang/dsh-genui 0.17.0 -> 0.18.2. ohmydsh carries a temporary patch for @changfenhuang/dsh-genui@0.17.0 (adds the x-post and linkedin-post social post previews to GenUI); re-check https://github.com/omdsh-dev/dsh-genui/pull/470 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand."
+      "spec": "@deepseek-ai/dsh@0.3.0-rc.3",
+      "name": "@deepseek-ai/dsh",
+      "version": "0.3.0-rc.3",
+      "raw": "@deepseek-ai/dsh@0.3.0-rc.3",
+      "step": "install workspace",
+      "class": "failure",
+      "message": "pnpm install failed (exit 1)",
+      "tail": "$ pnpm install --no-frozen-lockfile\nScope: all 19 workspace projects\n? Verifying lockfile against supply-chain policies (509 entries)...\n[WARN] GET https://registry.npmjs.org/@deepseek-ai/dsh-client-ui-tool/-/dsh-client-ui-tool-0.3.0-rc.3.tgz error (task 347 was cancelled) — 1\nWill retry in 10s. 1 retries left.\n✗ Lockfile failed supply-chain policy check (509 entries in 182ms)\nError: ERR_PNPM_NO_MATCHING_VERSION\n\n  × installing dependencies\n  ├─▶ Failed to resolve dependency tree: No matching version found for\n  │   @deepseek-ai/dsh-client-ui-settings-plugins@0.3.0-rc.3 while fetching it\n  │   from https://registry.npmjs.org/\n  │   \n  │   Failed to resolve @deepseek-ai/dsh-client-ui-settings-plugins@0.3.0-rc.3\n  ╰─▶ No matching version found for @deepseek-ai/dsh-client-ui-settings-\n      plugins@0.3.0-rc.3 while fetching it from https://registry.npmjs.org/\n  help: The latest release of @deepseek-ai/dsh-client-ui-settings-plugins is\n        \"0.0.1-rc.3\".\n        \n        Other releases are:\n          * alpha: 0.2.2-alpha.3\n          * next: 0.2.2-rc.5\n        \n        If you need the full list of all 45 published versions run \"pnpm view\n        @deepseek-ai/dsh-client-ui-settings-plugins versions\".\n\n\n[exit 1]"
     }
   ],
   "runs": [
     {
       "label": "all",
       "set": [
-        "@hellokidder/dsh-hotkey@0.0.5",
-        "dsh-composer-history@0.8.30",
-        "dsh-notify-me@1.28.13"
+        "@deepseek-ai/dsh@0.3.0-rc.3",
+        "dsh-context@0.96.0"
+      ],
+      "ok": false,
+      "step": "install workspace"
+    },
+    {
+      "label": "@deepseek-ai/dsh@0.3.0-rc.3",
+      "set": [
+        "@deepseek-ai/dsh@0.3.0-rc.3"
+      ],
+      "ok": false,
+      "step": "install workspace"
+    },
+    {
+      "label": "dsh-context@0.96.0",
+      "set": [
+        "dsh-context@0.96.0"
       ],
       "ok": true,
       "step": null
     }
   ],
-  "version": "0.1.33"
+  "version": "0.1.34"
 }

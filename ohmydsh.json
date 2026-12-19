@@ -1,5 +1,5 @@
 {
-  "version": "0.1.35",
+  "version": "0.1.36",
   "dsh": "0.2.2-rc.5",
   "node": ">=24",
   "profile": {
@@ -24,7 +24,7 @@
       "@orderg-x/dsh-video-preview": "0.7.2",
       "@zseven-w/dsh-openpencil": "0.1.0-rc.17",
       "dsh-output-styles": "0.8.5",
-      "dsh-composer-history": "0.8.30",
+      "dsh-composer-history": "0.8.31",
       "@hellokidder/dsh-hotkey": "0.0.5",
       "dsh-sentinel": "0.17.0",
       "dsh-notify-me": "1.28.14",

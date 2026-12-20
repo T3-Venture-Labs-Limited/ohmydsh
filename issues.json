@@ -1,39 +1,19 @@
 {
   "passed": [
-    "dsh-composer-history@0.8.31"
+    "@orderg-x/dsh-video-preview@0.7.3",
+    "dsh-composer-history@0.8.32",
+    "dsh-notify-me@1.28.15"
   ],
   "failed": [
     {
-      "spec": "@deepseek-ai/dsh@0.3.0-rc.4",
-      "name": "@deepseek-ai/dsh",
-      "version": "0.3.0-rc.4",
-      "raw": "@deepseek-ai/dsh@0.3.0-rc.4",
-      "step": "install workspace",
-      "class": "failure",
-      "message": "pnpm install failed (exit 1)",
-      "tail": "$ pnpm install --no-frozen-lockfile\nScope: all 19 workspace projects\n? Verifying lockfile against supply-chain policies (509 entries)...\n✗ Lockfile failed supply-chain policy check (509 entries in 218ms)\nError: ERR_PNPM_NO_MATCHING_VERSION\n\n  × installing dependencies\n  ├─▶ Failed to resolve dependency tree: No matching version found for\n  │   @deepseek-ai/dsh-client-ui-settings-plugins@0.3.0-rc.4 while fetching it\n  │   from https://registry.npmjs.org/\n  │   \n  │   Failed to resolve @deepseek-ai/dsh-client-ui-settings-plugins@0.3.0-rc.4\n  ╰─▶ No matching version found for @deepseek-ai/dsh-client-ui-settings-\n      plugins@0.3.0-rc.4 while fetching it from https://registry.npmjs.org/\n  help: The latest release of @deepseek-ai/dsh-client-ui-settings-plugins is\n        \"0.0.1-rc.3\".\n        \n        Other releases are:\n          * alpha: 0.2.2-alpha.3\n          * next: 0.2.2-rc.5\n        \n        If you need the full list of all 45 published versions run \"pnpm view\n        @deepseek-ai/dsh-client-ui-settings-plugins versions\".\n\n\n[exit 1]",
-      "os": "macos-latest"
-    },
-    {
-      "spec": "@kenz1117/dsh-engram@0.13.21",
-      "name": "@kenz1117/dsh-engram",
-      "version": "0.13.21",
-      "step": "patched package",
-      "class": "needs-human",
-      "reason": "patched",
-      "message": "patched package has a new version: @kenz1117/dsh-engram 0.13.15 -> 0.13.21. ohmydsh carries a temporary patch for @kenz1117/dsh-engram@0.13.15 (the memory plugin's start-up pass is delayed by 10 minutes); re-check https://github.com/kenz1117/dsh-engram/issues/64 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand.",
-      "tail": "patched package has a new version: @kenz1117/dsh-engram 0.13.15 -> 0.13.21. ohmydsh carries a temporary patch for @kenz1117/dsh-engram@0.13.15 (the memory plugin's start-up pass is delayed by 10 minutes); re-check https://github.com/kenz1117/dsh-engram/issues/64 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand.",
-      "os": "macos-latest"
-    },
-    {
-      "spec": "dsh-output-styles@0.8.13",
+      "spec": "dsh-output-styles@0.8.14",
       "name": "dsh-output-styles",
-      "version": "0.8.13",
-      "raw": "dsh-output-styles@0.8.13",
+      "version": "0.8.14",
+      "raw": "dsh-output-styles@0.8.14",
       "step": "setup from tarballs (fresh home, DSH installed by omd)",
       "class": "failure",
       "message": "omd setup failed (exit 1)",
-      "tail": "$ node /Users/runner/work/ohmydsh/ohmydsh/packages/cli/bin/omd.js setup --manifest /Users/runner/work/ohmydsh/ohmydsh/.tmp/tarballs/ohmydsh.json\n== ohmydsh 0.1.36 for DSH 0.2.2-rc.5\n== switching DeepSeek Harness to 0.2.2-rc.5\n== staging omd-next\n== installing plugins (pnpm, may take a minute)\nerror plugin install failed:\n+ @t3labs/ohmydsh-pwa 0.3.2\n+ @t3labs/ohmydsh-review-comments 0.2.0\n+ @t3labs/ohmydsh-skill-studio 0.1.2\n+ @t3labs/ohmydsh-studio 0.2.1\n+ @t3labs/ohmydsh-triggers 0.1.2\n+ @zseven-w/dsh-openpencil 0.1.0-rc.17\n+ dsh-better-sidebar 0.33.0\n+ dsh-composer-history 0.8.30\n+ dsh-context 0.97.0\n+ dsh-marktext 0.1.18\n+ dsh-model-logos 0.10.0\n+ dsh-notify-me 1.28.14\n+ dsh-output-styles 0.8.13\n+ dsh-plugin-subscriptions 0.11.1\n+ dsh-sentinel 0.17.0\n\nDone in 5.2s using pnpm v12.15.0\n\n\ndsh: installation rejected: Plugin dsh-output-styles@0.8.13 is incompatible with dsh 0.2.2-rc.5: requirements {\"engines.dsh\":\">=0.2.3-alpha.4 <0.3.0-0 || >=0.3.0-0 <0.4.0-0\"}. Running it may cause crashes or data loss. Update the plugin or install a plugin version compatible with this dsh runtime. To accept this risk explicitly, grant the exact-version exemption for dsh-output-styles@0.8.13 on dsh 0.2.2-rc.5 with `dsh plugin allow-version` or the plugin manager, then retry the installation or restart dsh. Exact-version exemption: not active.\nPlugin dsh-output-styles@0.8.13 is incompatible with dsh 0.2.2-rc.5: requirements {\"engines.dsh\":\">=0.2.3-alpha.4 <0.3.0-0 || >=0.3.0-0 <0.4.0-0\"}. Running it may cause crashes or data loss. Update the plugin or install a plugin version compatible with this dsh runtime. To accept this risk explicitly, grant the exact-version exemption for dsh-output-styles@0.8.13 on dsh 0.2.2-rc.5 with `dsh plugin allow-version` or the plugin manager, then retry the installation or restart dsh. Exact-version exemption: not active.\ndsh: restored package.json, pnpm-lock.yaml, and node_modules.\ndsh: to accept the risk, run: dsh plugin --profile omd-next allow-version dsh-output-styles@0.8.13 --dsh-version 0.2.2-rc.5 --accept-risk\ndsh: to accept the risk, run: dsh plugin --profile omd-next allow-version dsh-output-styles@0.8.13 --dsh-version 0.2.2-rc.5 --accept-risk\ndsh: plugin command failed; diagnostics: /Users/runner/work/ohmydsh/ohmydsh/.tmp/follow/04-dsh-output-styles@0.8.13/fresh/dsh/profiles/omd-next/.plugin-manager/logs/operation-HMW7y0/pnpm.log\n\n[exit 1]",
+      "tail": "$ node /Users/runner/work/ohmydsh/ohmydsh/packages/cli/bin/omd.js setup --manifest /Users/runner/work/ohmydsh/ohmydsh/.tmp/tarballs/ohmydsh.json\n== ohmydsh 0.1.37 for DSH 0.2.2-rc.5\n== switching DeepSeek Harness to 0.2.2-rc.5\n== staging omd-next\n== installing plugins (pnpm, may take a minute)\nerror plugin install failed:\n+ @t3labs/ohmydsh-pwa 0.3.2\n+ @t3labs/ohmydsh-review-comments 0.2.0\n+ @t3labs/ohmydsh-skill-studio 0.1.2\n+ @t3labs/ohmydsh-studio 0.2.1\n+ @t3labs/ohmydsh-triggers 0.1.2\n+ @zseven-w/dsh-openpencil 0.1.0-rc.17\n+ dsh-better-sidebar 0.33.0\n+ dsh-composer-history 0.8.31\n+ dsh-context 0.97.0\n+ dsh-marktext 0.1.18\n+ dsh-model-logos 0.10.0\n+ dsh-notify-me 1.28.14\n+ dsh-output-styles 0.8.14\n+ dsh-plugin-subscriptions 0.11.1\n+ dsh-sentinel 0.17.0\n\nDone in 9.3s using pnpm v12.15.0\n\n\ndsh: installation rejected: Plugin dsh-output-styles@0.8.14 is incompatible with dsh 0.2.2-rc.5: requirements {\"engines.dsh\":\">=0.2.3-alpha.4 <0.3.0-0 || >=0.3.0-0 <0.4.0-0\"}. Running it may cause crashes or data loss. Update the plugin or install a plugin version compatible with this dsh runtime. To accept this risk explicitly, grant the exact-version exemption for dsh-output-styles@0.8.14 on dsh 0.2.2-rc.5 with `dsh plugin allow-version` or the plugin manager, then retry the installation or restart dsh. Exact-version exemption: not active.\nPlugin dsh-output-styles@0.8.14 is incompatible with dsh 0.2.2-rc.5: requirements {\"engines.dsh\":\">=0.2.3-alpha.4 <0.3.0-0 || >=0.3.0-0 <0.4.0-0\"}. Running it may cause crashes or data loss. Update the plugin or install a plugin version compatible with this dsh runtime. To accept this risk explicitly, grant the exact-version exemption for dsh-output-styles@0.8.14 on dsh 0.2.2-rc.5 with `dsh plugin allow-version` or the plugin manager, then retry the installation or restart dsh. Exact-version exemption: not active.\ndsh: restored package.json, pnpm-lock.yaml, and node_modules.\ndsh: to accept the risk, run: dsh plugin --profile omd-next allow-version dsh-output-styles@0.8.14 --dsh-version 0.2.2-rc.5 --accept-risk\ndsh: to accept the risk, run: dsh plugin --profile omd-next allow-version dsh-output-styles@0.8.14 --dsh-version 0.2.2-rc.5 --accept-risk\ndsh: plugin command failed; diagnostics: /Users/runner/work/ohmydsh/ohmydsh/.tmp/follow/05-dsh-output-styles@0.8.14/fresh/dsh/profiles/omd-next/.plugin-manager/logs/operation-StRP9C/pnpm.log\n\n[exit 1]",
       "os": "macos-latest"
     }
   ]

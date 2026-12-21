@@ -15,6 +15,7 @@ const { chooseNodeRuntime } = require('./node-runtime')
 const { Supervisor } = require('./supervisor')
 const { startUpdater } = require('./updater')
 const { planOpen } = require('./app-url')
+const { allowPermission } = require('./permissions')
 const pkg = require('../package.json')
 
 const HEADLESS_TEST = process.argv.includes('--headless-test')
@@ -74,6 +75,9 @@ function ensureWindow() {
 
 function isOurs(url) {
   try { return appUrl !== undefined && new URL(url).origin === new URL(appUrl).origin } catch { return false }
+}
+function originOf(url) {
+  try { return new URL(url).origin } catch { return 'unknown page' }
 }
 function openExternal(url) {
   try { const u = new URL(url); if (u.protocol === 'https:' || u.protocol === 'http:' || u.protocol === 'mailto:') shell.openExternal(u.href) } catch { /* ignore */ }
@@ -336,8 +340,14 @@ if (!HEADLESS_TEST && !app.requestSingleInstanceLock()) {
     logger = createLogger(paths.logs)
     nodeRuntime = chooseNodeRuntime({ resources: resources(), execPath: process.execPath })
     log(`ohmydsh ${pkg.version} starting (electron ${process.versions.electron}, ${process.platform}-${process.arch}); DSH home ${paths.dshHome}`)
-    // The window may only load our own DSH or the local loading page; never grant device permissions silently.
-    session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(['clipboard-sanitized-write', 'notifications', 'fullscreen'].includes(permission)))
+    // The window may only load our own DSH or the local loading page. Electron shows no prompt, so this answer is final:
+    // harmless permissions, plus the microphone for our own DSH (voice input); camera and other devices stay denied.
+    session.defaultSession.setPermissionRequestHandler((wc, permission, cb, details) => {
+      const ok = allowPermission({ permission, requestingUrl: details?.requestingUrl ?? wc?.getURL(), appUrl, mediaTypes: details?.mediaTypes })
+      // Origin only: a page URL can still carry the launch token, which never goes into the log.
+      if (!ok && permission === 'media') log(`denied media (${(details?.mediaTypes ?? []).join('+') || 'none'}) to ${originOf(details?.requestingUrl)}`)
+      cb(ok)
+    })
     if (!HEADLESS_TEST) { setupMenu(); setupTray(); ensureWindow() }
     boot()
     if (!HEADLESS_TEST) {

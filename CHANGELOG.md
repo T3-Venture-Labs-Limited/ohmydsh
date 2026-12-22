@@ -3,6 +3,12 @@
 Each release is one version of [`ohmydsh.json`](ohmydsh.json): the tested set of DeepSeek Harness, our plugins and the
 community plugins. Add a section here before tagging; the text under the version heading becomes the GitHub Release notes.
 
+## 0.1.39
+
+Automatic follow-up release. Everything below passed the full install, boot and upgrade test before it was released.
+
+- dsh-context 0.97.0 -> 0.99.0 ([npm](https://www.npmjs.com/package/dsh-context/v/0.99.0))
+
 ## 0.1.38
 
 - Desktop app: voice input (Dictate) works. The app refused every microphone request, so the microphone button always

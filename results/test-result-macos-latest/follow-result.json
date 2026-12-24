@@ -1,83 +1,30 @@
 {
   "passed": [
-    "dsh-notify-me@1.28.16"
+    "dsh-context@0.99.1",
+    "dsh-marktext@0.1.19"
   ],
   "failed": [
     {
-      "spec": "dsh-better-sidebar@0.36.0",
-      "name": "dsh-better-sidebar",
-      "version": "0.36.0",
-      "raw": "dsh-better-sidebar@0.36.0",
-      "step": "setup from tarballs (fresh home, DSH installed by omd)",
-      "class": "failure",
-      "message": "omd setup failed (exit 1)",
-      "tail": "$ node /Users/runner/work/ohmydsh/ohmydsh/packages/cli/bin/omd.js setup --manifest /Users/runner/work/ohmydsh/ohmydsh/.tmp/tarballs/ohmydsh.json\n== ohmydsh 0.1.40 for DSH 0.2.2-rc.5\n== switching DeepSeek Harness to 0.2.2-rc.5\n== staging omd-next\n== installing plugins (pnpm, may take a minute)\nerror plugin install failed:\n+ @t3labs/ohmydsh-pwa 0.3.2\n+ @t3labs/ohmydsh-review-comments 0.2.0\n+ @t3labs/ohmydsh-skill-studio 0.1.2\n+ @t3labs/ohmydsh-studio 0.2.1\n+ @t3labs/ohmydsh-triggers 0.1.2\n+ @zseven-w/dsh-openpencil 0.1.0-rc.17\n+ dsh-better-sidebar 0.36.0\n+ dsh-composer-history 0.8.32\n+ dsh-context 0.99.0\n+ dsh-marktext 0.1.18\n+ dsh-model-logos 0.10.0\n+ dsh-notify-me 1.28.15\n+ dsh-output-styles 0.8.5\n+ dsh-plugin-subscriptions 0.11.1\n+ dsh-sentinel 0.17.0\n\nDone in 3.6s using pnpm v12.15.0\n\n\ndsh: installation rejected: Plugin dsh-better-sidebar@0.36.0 is incompatible with dsh 0.2.2-rc.5: requirements {\"engines.dsh\":\">=0.3.0-rc.1 <0.4.0\"}. Running it may cause crashes or data loss. Update the plugin or install a plugin version compatible with this dsh runtime. To accept this risk explicitly, grant the exact-version exemption for dsh-better-sidebar@0.36.0 on dsh 0.2.2-rc.5 with `dsh plugin allow-version` or the plugin manager, then retry the installation or restart dsh. Exact-version exemption: not active.\nPlugin dsh-better-sidebar@0.36.0 is incompatible with dsh 0.2.2-rc.5: requirements {\"engines.dsh\":\">=0.3.0-rc.1 <0.4.0\"}. Running it may cause crashes or data loss. Update the plugin or install a plugin version compatible with this dsh runtime. To accept this risk explicitly, grant the exact-version exemption for dsh-better-sidebar@0.36.0 on dsh 0.2.2-rc.5 with `dsh plugin allow-version` or the plugin manager, then retry the installation or restart dsh. Exact-version exemption: not active.\ndsh: restored package.json, pnpm-lock.yaml, and node_modules.\ndsh: to accept the risk, run: dsh plugin --profile omd-next allow-version dsh-better-sidebar@0.36.0 --dsh-version 0.2.2-rc.5 --accept-risk\ndsh: to accept the risk, run: dsh plugin --profile omd-next allow-version dsh-better-sidebar@0.36.0 --dsh-version 0.2.2-rc.5 --accept-risk\ndsh: plugin command failed; diagnostics: /Users/runner/work/ohmydsh/ohmydsh/.tmp/follow/02-dsh-better-sidebar@0.36.0/fresh/dsh/profiles/omd-next/.plugin-manager/logs/operation-TP5r7K/pnpm.log\n\n[exit 1]"
-    },
-    {
-      "spec": "dsh-composer-history@0.8.34",
-      "name": "dsh-composer-history",
-      "version": "0.8.34",
-      "raw": "dsh-composer-history@0.8.34",
-      "step": "setup from tarballs (fresh home, DSH installed by omd)",
-      "class": "failure",
-      "message": "omd setup failed (exit 1)",
-      "tail": "$ node /Users/runner/work/ohmydsh/ohmydsh/packages/cli/bin/omd.js setup --manifest /Users/runner/work/ohmydsh/ohmydsh/.tmp/tarballs/ohmydsh.json\n== ohmydsh 0.1.40 for DSH 0.2.2-rc.5\n== switching DeepSeek Harness to 0.2.2-rc.5\n== staging omd-next\n== installing plugins (pnpm, may take a minute)\nerror plugin install failed:\n+ @t3labs/ohmydsh-pwa 0.3.2\n+ @t3labs/ohmydsh-review-comments 0.2.0\n+ @t3labs/ohmydsh-skill-studio 0.1.2\n+ @t3labs/ohmydsh-studio 0.2.1\n+ @t3labs/ohmydsh-triggers 0.1.2\n+ @zseven-w/dsh-openpencil 0.1.0-rc.17\n+ dsh-better-sidebar 0.33.0\n+ dsh-composer-history 0.8.34\n+ dsh-context 0.99.0\n+ dsh-marktext 0.1.18\n+ dsh-model-logos 0.10.0\n+ dsh-notify-me 1.28.15\n+ dsh-output-styles 0.8.5\n+ dsh-plugin-subscriptions 0.11.1\n+ dsh-sentinel 0.17.0\n\nDone in 3.8s using pnpm v12.15.0\n\n\ndsh: installation rejected: Plugin dsh-composer-history@0.8.34 is incompatible with dsh 0.2.2-rc.5: requirements {\"engines.dsh\":\">=0.3.0-rc.4 <0.4.0-0\"}. Running it may cause crashes or data loss. Update the plugin or install a plugin version compatible with this dsh runtime. To accept this risk explicitly, grant the exact-version exemption for dsh-composer-history@0.8.34 on dsh 0.2.2-rc.5 with `dsh plugin allow-version` or the plugin manager, then retry the installation or restart dsh. Exact-version exemption: not active.\nPlugin dsh-composer-history@0.8.34 is incompatible with dsh 0.2.2-rc.5: requirements {\"engines.dsh\":\">=0.3.0-rc.4 <0.4.0-0\"}. Running it may cause crashes or data loss. Update the plugin or install a plugin version compatible with this dsh runtime. To accept this risk explicitly, grant the exact-version exemption for dsh-composer-history@0.8.34 on dsh 0.2.2-rc.5 with `dsh plugin allow-version` or the plugin manager, then retry the installation or restart dsh. Exact-version exemption: not active.\ndsh: restored package.json, pnpm-lock.yaml, and node_modules.\ndsh: to accept the risk, run: dsh plugin --profile omd-next allow-version dsh-composer-history@0.8.34 --dsh-version 0.2.2-rc.5 --accept-risk\ndsh: to accept the risk, run: dsh plugin --profile omd-next allow-version dsh-composer-history@0.8.34 --dsh-version 0.2.2-rc.5 --accept-risk\ndsh: plugin command failed; diagnostics: /Users/runner/work/ohmydsh/ohmydsh/.tmp/follow/03-dsh-composer-history@0.8.34/fresh/dsh/profiles/omd-next/.plugin-manager/logs/operation-KpRLdQ/pnpm.log\n\n[exit 1]"
-    },
-    {
-      "spec": "dsh-output-styles@0.8.16",
-      "name": "dsh-output-styles",
-      "version": "0.8.16",
-      "raw": "dsh-output-styles@0.8.16",
-      "step": "setup from tarballs (fresh home, DSH installed by omd)",
-      "class": "failure",
-      "message": "omd setup failed (exit 1)",
-      "tail": "$ node /Users/runner/work/ohmydsh/ohmydsh/packages/cli/bin/omd.js setup --manifest /Users/runner/work/ohmydsh/ohmydsh/.tmp/tarballs/ohmydsh.json\n== ohmydsh 0.1.40 for DSH 0.2.2-rc.5\n== switching DeepSeek Harness to 0.2.2-rc.5\n== staging omd-next\n== installing plugins (pnpm, may take a minute)\nerror plugin install failed:\n+ @t3labs/ohmydsh-pwa 0.3.2\n+ @t3labs/ohmydsh-review-comments 0.2.0\n+ @t3labs/ohmydsh-skill-studio 0.1.2\n+ @t3labs/ohmydsh-studio 0.2.1\n+ @t3labs/ohmydsh-triggers 0.1.2\n+ @zseven-w/dsh-openpencil 0.1.0-rc.17\n+ dsh-better-sidebar 0.33.0\n+ dsh-composer-history 0.8.32\n+ dsh-context 0.99.0\n+ dsh-marktext 0.1.18\n+ dsh-model-logos 0.10.0\n+ dsh-notify-me 1.28.15\n+ dsh-output-styles 0.8.16\n+ dsh-plugin-subscriptions 0.11.1\n+ dsh-sentinel 0.17.0\n\nDone in 3.8s using pnpm v12.15.0\n\n\ndsh: installation rejected: Plugin dsh-output-styles@0.8.16 is incompatible with dsh 0.2.2-rc.5: requirements {\"engines.dsh\":\">=0.3.0-rc.4 <0.4.0-0\"}. Running it may cause crashes or data loss. Update the plugin or install a plugin version compatible with this dsh runtime. To accept this risk explicitly, grant the exact-version exemption for dsh-output-styles@0.8.16 on dsh 0.2.2-rc.5 with `dsh plugin allow-version` or the plugin manager, then retry the installation or restart dsh. Exact-version exemption: not active.\nPlugin dsh-output-styles@0.8.16 is incompatible with dsh 0.2.2-rc.5: requirements {\"engines.dsh\":\">=0.3.0-rc.4 <0.4.0-0\"}. Running it may cause crashes or data loss. Update the plugin or install a plugin version compatible with this dsh runtime. To accept this risk explicitly, grant the exact-version exemption for dsh-output-styles@0.8.16 on dsh 0.2.2-rc.5 with `dsh plugin allow-version` or the plugin manager, then retry the installation or restart dsh. Exact-version exemption: not active.\ndsh: restored package.json, pnpm-lock.yaml, and node_modules.\ndsh: to accept the risk, run: dsh plugin --profile omd-next allow-version dsh-output-styles@0.8.16 --dsh-version 0.2.2-rc.5 --accept-risk\ndsh: to accept the risk, run: dsh plugin --profile omd-next allow-version dsh-output-styles@0.8.16 --dsh-version 0.2.2-rc.5 --accept-risk\ndsh: plugin command failed; diagnostics: /Users/runner/work/ohmydsh/ohmydsh/.tmp/follow/05-dsh-output-styles@0.8.16/fresh/dsh/profiles/omd-next/.plugin-manager/logs/operation-PDSQVI/pnpm.log\n\n[exit 1]"
+      "spec": "@kenz1117/dsh-engram@0.13.22",
+      "name": "@kenz1117/dsh-engram",
+      "version": "0.13.22",
+      "step": "patched package",
+      "class": "needs-human",
+      "reason": "patched",
+      "message": "patched package has a new version: @kenz1117/dsh-engram 0.13.15 -> 0.13.22. ohmydsh carries a temporary patch for @kenz1117/dsh-engram@0.13.15 (the memory plugin's start-up pass is delayed by 10 minutes); re-check https://github.com/kenz1117/dsh-engram/issues/64 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand.",
+      "tail": "patched package has a new version: @kenz1117/dsh-engram 0.13.15 -> 0.13.22. ohmydsh carries a temporary patch for @kenz1117/dsh-engram@0.13.15 (the memory plugin's start-up pass is delayed by 10 minutes); re-check https://github.com/kenz1117/dsh-engram/issues/64 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand."
     }
   ],
   "runs": [
     {
       "label": "all",
       "set": [
-        "dsh-better-sidebar@0.36.0",
-        "dsh-composer-history@0.8.34",
-        "dsh-notify-me@1.28.16",
-        "dsh-output-styles@0.8.16"
-      ],
-      "ok": false,
-      "step": "setup from tarballs (fresh home, DSH installed by omd)"
-    },
-    {
-      "label": "dsh-better-sidebar@0.36.0",
-      "set": [
-        "dsh-better-sidebar@0.36.0"
-      ],
-      "ok": false,
-      "step": "setup from tarballs (fresh home, DSH installed by omd)"
-    },
-    {
-      "label": "dsh-composer-history@0.8.34",
-      "set": [
-        "dsh-composer-history@0.8.34"
-      ],
-      "ok": false,
-      "step": "setup from tarballs (fresh home, DSH installed by omd)"
-    },
-    {
-      "label": "dsh-notify-me@1.28.16",
-      "set": [
-        "dsh-notify-me@1.28.16"
+        "dsh-context@0.99.1",
+        "dsh-marktext@0.1.19"
       ],
       "ok": true,
       "step": null
-    },
-    {
-      "label": "dsh-output-styles@0.8.16",
-      "set": [
-        "dsh-output-styles@0.8.16"
-      ],
-      "ok": false,
-      "step": "setup from tarballs (fresh home, DSH installed by omd)"
     }
   ],
-  "version": "0.1.40"
+  "version": "0.1.41"
 }

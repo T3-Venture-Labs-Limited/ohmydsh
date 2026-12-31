@@ -1,95 +1,40 @@
 {
   "passed": [
-    "dsh-context@0.101.3",
-    "dsh-marktext@0.1.21",
-    "dsh-notify-me@1.28.21"
+    "dsh-context@0.102.0",
+    "dsh-notify-me@1.28.22"
   ],
   "failed": [
     {
-      "spec": "@changfenhuang/dsh-genui@0.23.0",
+      "spec": "@changfenhuang/dsh-genui@0.23.1",
       "name": "@changfenhuang/dsh-genui",
-      "version": "0.23.0",
+      "version": "0.23.1",
       "step": "patched package",
       "class": "needs-human",
       "reason": "patched",
-      "message": "patched package has a new version: @changfenhuang/dsh-genui 0.17.0 -> 0.23.0. ohmydsh carries a temporary patch for @changfenhuang/dsh-genui@0.17.0 (adds the x-post and linkedin-post social post previews to GenUI); re-check https://github.com/omdsh-dev/dsh-genui/pull/470 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand.",
-      "tail": "patched package has a new version: @changfenhuang/dsh-genui 0.17.0 -> 0.23.0. ohmydsh carries a temporary patch for @changfenhuang/dsh-genui@0.17.0 (adds the x-post and linkedin-post social post previews to GenUI); re-check https://github.com/omdsh-dev/dsh-genui/pull/470 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand."
+      "message": "patched package has a new version: @changfenhuang/dsh-genui 0.17.0 -> 0.23.1. ohmydsh carries a temporary patch for @changfenhuang/dsh-genui@0.17.0 (adds the x-post and linkedin-post social post previews to GenUI); re-check https://github.com/omdsh-dev/dsh-genui/pull/470 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand.",
+      "tail": "patched package has a new version: @changfenhuang/dsh-genui 0.17.0 -> 0.23.1. ohmydsh carries a temporary patch for @changfenhuang/dsh-genui@0.17.0 (adds the x-post and linkedin-post social post previews to GenUI); re-check https://github.com/omdsh-dev/dsh-genui/pull/470 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand."
     },
     {
-      "spec": "@kenz1117/dsh-engram@0.13.27",
+      "spec": "@kenz1117/dsh-engram@0.13.28",
       "name": "@kenz1117/dsh-engram",
-      "version": "0.13.27",
+      "version": "0.13.28",
       "step": "patched package",
       "class": "needs-human",
       "reason": "patched",
-      "message": "patched package has a new version: @kenz1117/dsh-engram 0.13.15 -> 0.13.27. ohmydsh carries a temporary patch for @kenz1117/dsh-engram@0.13.15 (the memory plugin's start-up pass is delayed by 10 minutes); re-check https://github.com/kenz1117/dsh-engram/issues/64 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand.",
-      "tail": "patched package has a new version: @kenz1117/dsh-engram 0.13.15 -> 0.13.27. ohmydsh carries a temporary patch for @kenz1117/dsh-engram@0.13.15 (the memory plugin's start-up pass is delayed by 10 minutes); re-check https://github.com/kenz1117/dsh-engram/issues/64 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand."
-    },
-    {
-      "spec": "@deepseek-ai/dsh@0.4.0-rc.2",
-      "name": "@deepseek-ai/dsh",
-      "version": "0.4.0-rc.2",
-      "raw": "@deepseek-ai/dsh@0.4.0-rc.2",
-      "step": "install workspace",
-      "class": "failure",
-      "message": "pnpm install failed (exit 1)",
-      "tail": "$ pnpm install --no-frozen-lockfile\nScope: all 19 workspace projects\n? Verifying lockfile against supply-chain policies (509 entries)...\n✗ Lockfile failed supply-chain policy check (509 entries in 309ms)\nError: ERR_PNPM_NO_MATCHING_VERSION\n\n  × installing dependencies\n  ├─▶ Failed to resolve dependency tree: No matching version found for\n  │   @deepseek-ai/dsh-client-ui-settings-plugins@0.4.0-rc.2 while fetching it\n  │   from https://registry.npmjs.org/\n  │   \n  │   Failed to resolve @deepseek-ai/dsh-client-ui-settings-plugins@0.4.0-rc.2\n  ╰─▶ No matching version found for @deepseek-ai/dsh-client-ui-settings-\n      plugins@0.4.0-rc.2 while fetching it from https://registry.npmjs.org/\n  help: The latest release of @deepseek-ai/dsh-client-ui-settings-plugins is\n        \"0.0.1-rc.3\".\n        \n        Other releases are:\n          * alpha: 0.2.2-alpha.3\n          * next: 0.2.2-rc.5\n        \n        If you need the full list of all 45 published versions run \"pnpm view\n        @deepseek-ai/dsh-client-ui-settings-plugins versions\".\n\n\n[exit 1]"
+      "message": "patched package has a new version: @kenz1117/dsh-engram 0.13.15 -> 0.13.28. ohmydsh carries a temporary patch for @kenz1117/dsh-engram@0.13.15 (the memory plugin's start-up pass is delayed by 10 minutes); re-check https://github.com/kenz1117/dsh-engram/issues/64 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand.",
+      "tail": "patched package has a new version: @kenz1117/dsh-engram 0.13.15 -> 0.13.28. ohmydsh carries a temporary patch for @kenz1117/dsh-engram@0.13.15 (the memory plugin's start-up pass is delayed by 10 minutes); re-check https://github.com/kenz1117/dsh-engram/issues/64 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand."
     }
   ],
   "runs": [
     {
       "label": "all",
       "set": [
-        "@deepseek-ai/dsh@0.4.0-rc.2",
-        "dsh-context@0.101.3",
-        "dsh-marktext@0.1.21",
-        "dsh-notify-me@1.28.21"
-      ],
-      "ok": false,
-      "step": "install workspace"
-    },
-    {
-      "label": "@deepseek-ai/dsh@0.4.0-rc.2",
-      "set": [
-        "@deepseek-ai/dsh@0.4.0-rc.2"
-      ],
-      "ok": false,
-      "step": "install workspace"
-    },
-    {
-      "label": "dsh-context@0.101.3",
-      "set": [
-        "dsh-context@0.101.3"
-      ],
-      "ok": true,
-      "step": null
-    },
-    {
-      "label": "dsh-marktext@0.1.21",
-      "set": [
-        "dsh-marktext@0.1.21"
-      ],
-      "ok": true,
-      "step": null
-    },
-    {
-      "label": "dsh-notify-me@1.28.21",
-      "set": [
-        "dsh-notify-me@1.28.21"
-      ],
-      "ok": true,
-      "step": null
-    },
-    {
-      "label": "passing-together",
-      "set": [
-        "dsh-context@0.101.3",
-        "dsh-marktext@0.1.21",
-        "dsh-notify-me@1.28.21"
+        "dsh-context@0.102.0",
+        "dsh-notify-me@1.28.22"
       ],
       "ok": true,
       "step": null
     }
   ],
-  "version": "0.1.45"
+  "version": "0.1.46"
 }

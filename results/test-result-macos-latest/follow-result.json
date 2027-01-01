@@ -1,40 +1,42 @@
 {
   "passed": [
-    "dsh-context@0.102.0",
-    "dsh-notify-me@1.28.22"
+    "@hellokidder/dsh-hotkey@0.0.6",
+    "dsh-context@0.103.0",
+    "dsh-notify-me@1.29.1"
   ],
   "failed": [
     {
-      "spec": "@changfenhuang/dsh-genui@0.23.1",
+      "spec": "@changfenhuang/dsh-genui@0.23.2",
       "name": "@changfenhuang/dsh-genui",
-      "version": "0.23.1",
+      "version": "0.23.2",
       "step": "patched package",
       "class": "needs-human",
       "reason": "patched",
-      "message": "patched package has a new version: @changfenhuang/dsh-genui 0.17.0 -> 0.23.1. ohmydsh carries a temporary patch for @changfenhuang/dsh-genui@0.17.0 (adds the x-post and linkedin-post social post previews to GenUI); re-check https://github.com/omdsh-dev/dsh-genui/pull/470 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand.",
-      "tail": "patched package has a new version: @changfenhuang/dsh-genui 0.17.0 -> 0.23.1. ohmydsh carries a temporary patch for @changfenhuang/dsh-genui@0.17.0 (adds the x-post and linkedin-post social post previews to GenUI); re-check https://github.com/omdsh-dev/dsh-genui/pull/470 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand."
+      "message": "patched package has a new version: @changfenhuang/dsh-genui 0.17.0 -> 0.23.2. ohmydsh carries a temporary patch for @changfenhuang/dsh-genui@0.17.0 (adds the x-post and linkedin-post social post previews to GenUI); re-check https://github.com/omdsh-dev/dsh-genui/pull/470 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand.",
+      "tail": "patched package has a new version: @changfenhuang/dsh-genui 0.17.0 -> 0.23.2. ohmydsh carries a temporary patch for @changfenhuang/dsh-genui@0.17.0 (adds the x-post and linkedin-post social post previews to GenUI); re-check https://github.com/omdsh-dev/dsh-genui/pull/470 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand."
     },
     {
-      "spec": "@kenz1117/dsh-engram@0.13.28",
+      "spec": "@kenz1117/dsh-engram@0.14.0",
       "name": "@kenz1117/dsh-engram",
-      "version": "0.13.28",
+      "version": "0.14.0",
       "step": "patched package",
       "class": "needs-human",
       "reason": "patched",
-      "message": "patched package has a new version: @kenz1117/dsh-engram 0.13.15 -> 0.13.28. ohmydsh carries a temporary patch for @kenz1117/dsh-engram@0.13.15 (the memory plugin's start-up pass is delayed by 10 minutes); re-check https://github.com/kenz1117/dsh-engram/issues/64 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand.",
-      "tail": "patched package has a new version: @kenz1117/dsh-engram 0.13.15 -> 0.13.28. ohmydsh carries a temporary patch for @kenz1117/dsh-engram@0.13.15 (the memory plugin's start-up pass is delayed by 10 minutes); re-check https://github.com/kenz1117/dsh-engram/issues/64 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand."
+      "message": "patched package has a new version: @kenz1117/dsh-engram 0.13.15 -> 0.14.0. ohmydsh carries a temporary patch for @kenz1117/dsh-engram@0.13.15 (the memory plugin's start-up pass is delayed by 10 minutes); re-check https://github.com/kenz1117/dsh-engram/issues/64 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand.",
+      "tail": "patched package has a new version: @kenz1117/dsh-engram 0.13.15 -> 0.14.0. ohmydsh carries a temporary patch for @kenz1117/dsh-engram@0.13.15 (the memory plugin's start-up pass is delayed by 10 minutes); re-check https://github.com/kenz1117/dsh-engram/issues/64 and drop or regenerate the patch (ohmydsh.json \"patches\", profile/patches/), then pin the new version by hand."
     }
   ],
   "runs": [
     {
       "label": "all",
       "set": [
-        "dsh-context@0.102.0",
-        "dsh-notify-me@1.28.22"
+        "@hellokidder/dsh-hotkey@0.0.6",
+        "dsh-context@0.103.0",
+        "dsh-notify-me@1.29.1"
       ],
       "ok": true,
       "step": null
     }
   ],
-  "version": "0.1.46"
+  "version": "0.1.47"
 }
